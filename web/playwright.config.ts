@@ -1,4 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
+import path from "node:path";
+
+const python = process.env.E2E_PYTHON ?? path.resolve(process.cwd(), "../backend/.venv/Scripts/python.exe");
 
 export default defineConfig({
   testDir: "./e2e",
@@ -15,8 +18,7 @@ export default defineConfig({
   },
   webServer: [
     {
-      command:
-        "D:\\英语1\\.tools\\venv-el\\Scripts\\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000",
+      command: `"${python}" -m uvicorn app.main:app --host 127.0.0.1 --port 8000`,
       cwd: "../backend",
       url: "http://127.0.0.1:8000/api/health",
       reuseExistingServer: true,

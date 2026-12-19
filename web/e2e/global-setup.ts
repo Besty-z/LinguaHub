@@ -1,8 +1,7 @@
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 
-const PYTHON =
-  process.env.E2E_PYTHON ?? "D:\\英语1\\.tools\\venv-el\\Scripts\\python.exe";
+const PYTHON = process.env.E2E_PYTHON ?? path.resolve(process.cwd(), "../backend/.venv/Scripts/python.exe");
 
 /** 每次端到端实测前重置演示数据，保证收藏、错题与测评状态可重复。 */
 export default function globalSetup() {
