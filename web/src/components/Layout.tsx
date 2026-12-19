@@ -11,7 +11,6 @@ import {
   Layers,
   Plus,
   PenTool,
-  Pencil,
 } from 'lucide-react'
 import { t } from '../i18n'
 
