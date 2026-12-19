@@ -1,0 +1,108 @@
+import { beforeEach, describe, expect, test } from 'vitest'
+import { createFixtureApi } from '../apiFixture'
+
+describe('Fixture PlanApi', () => {
+  beforeEach(() => {
+    localStorage.clear()
+  })
+
+  const api = createFixtureApi()
+
+  test('create 返回的 planNo 格式、status、createdAt', async () => {
+    const plan = await api.create({
+      exam: 'CET4',
+      startLevel: 'CET-4 450',
+      targetScore: 550,
+      weeks: 12,
+      dailyMinutes: 60,
+    })
+    expect(plan.planNo).toMatch(/^PLN-\d{4}-\d{4}$/)
+    expect(plan.status).toBe('Active')
+    expect(new Date(plan.createdAt).toISOString()).toBe(plan.createdAt)
+  })
+
+  test('create 两个计划，list 返回 2 个，序号 +1', async () => {
+    const a = await api.create({
+      exam: 'CET4',
+      startLevel: '450',
+      targetScore: 550,
+      weeks: 12,
+      dailyMinutes: 60,
+    })
+    const b = await api.create({
+      exam: 'IELTS',
+      startLevel: '5.5',
+      targetScore: 6.5,
+      weeks: 10,
+      dailyMinutes: 90,
+    })
+    const list = await api.list()
+    expect(list).toHaveLength(2)
+    expect(list[0].planNo).toBe(a.planNo)
+    expect(list[1].planNo).toBe(b.planNo)
+    // 序号递增（去掉 PLN-YYYY- 前缀后数字 +1）
+    const [, , seqA] = a.planNo.split('-')
+    const [, , seqB] = b.planNo.split('-')
+    expect(parseInt(seqB, 10)).toBe(parseInt(seqA, 10) + 1)
+  })
+
+  test('get(planNo) 返回计划；get(不存在) -> null', async () => {
+    const plan = await api.create({
+      exam: 'CET4',
+      startLevel: '450',
+      targetScore: 550,
+      weeks: 12,
+      dailyMinutes: 60,
+    })
+    const found = await api.get(plan.planNo)
+    expect(found).not.toBeNull()
+    expect(found?.planNo).toBe(plan.planNo)
+
+    const missing = await api.get('PLN-2099-0001')
+    expect(missing).toBeNull()
+  })
+
+  test('update 修改成功，其他字段保留', async () => {
+    const plan = await api.create({
+      exam: 'IELTS',
+      startLevel: '5.5',
+      targetScore: 6.5,
+      weeks: 10,
+      dailyMinutes: 60,
+    })
+    const updated = await api.update(plan.planNo, { targetScore: 7 })
+    expect(updated).not.toBeNull()
+    expect(updated?.targetScore).toBe(7)
+    // 其他字段保留
+    expect(updated?.exam).toBe('IELTS')
+    expect(updated?.startLevel).toBe('5.5')
+    expect(updated?.weeks).toBe(10)
+    expect(updated?.dailyMinutes).toBe(60)
+  })
+
+  test('update 不存在的 planNo -> null', async () => {
+    const result = await api.update('PLN-2099-0001', { targetScore: 7 })
+    expect(result).toBeNull()
+  })
+
+  test('overview：无 plan 时 currentPlan=null，skillProgress 全 0，reviewCount=0', async () => {
+    const overview = await api.overview()
+    expect(overview.currentPlan).toBeNull()
+    expect(overview.skillProgress.every((sp) => sp.percent === 0)).toBe(true)
+    expect(overview.reviewCount).toBe(0)
+  })
+
+  test('overview：有 plan 时 currentPlan 非空、skillProgress 非全 0', async () => {
+    await api.create({
+      exam: 'CET6',
+      startLevel: '500',
+      targetScore: 580,
+      weeks: 16,
+      dailyMinutes: 90,
+    })
+    const overview = await api.overview()
+    expect(overview.currentPlan).not.toBeNull()
+    expect(overview.skillProgress.some((sp) => sp.percent > 0)).toBe(true)
+    expect(overview.reviewCount).toBeGreaterThan(0)
+  })
+})
