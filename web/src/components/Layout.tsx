@@ -1,49 +1,94 @@
 import { NavLink, Outlet } from 'react-router-dom'
-import { BookOpen, Plus } from 'lucide-react'
+import {
+  BookOpen,
+  BookMarked,
+  BrainCircuit,
+  CircleAlert,
+  FileLineChart,
+  FolderOpen,
+  GraduationCap,
+  Headphones,
+  Layers,
+  Plus,
+  PenTool,
+} from 'lucide-react'
 import { t } from '../i18n'
 
+// 我们负责（TASK-EL-001）
+const PLAN_NAV = [
+  { to: '/', label: t('nav.home'), icon: BookOpen, end: true },
+  { to: '/plans/new', label: t('nav.newPlan'), icon: Plus, end: false },
+]
+
+// 队友负责（TASK-EL-003）的学习模块入口，图标替换为 lucide-react 映射
+const LEARNING_NAV = [
+  { to: '/practice/listening', label: '听力精听', icon: Headphones },
+  { to: '/practice/reading', label: '阅读练习', icon: BookMarked },
+  { to: '/practice/writing', label: '写作练习', icon: PenTool },
+  { to: '/practice/speaking', label: '口语练习', icon: BrainCircuit },
+  { to: '/vocabulary/search', label: '单词查询', icon: BookOpen },
+  { to: '/vocabulary/review', label: '生词复习', icon: Layers },
+  { to: '/review/mistakes', label: '错题复习', icon: CircleAlert },
+  { to: '/resources', label: '学习资料', icon: FolderOpen },
+  { to: '/progress', label: '学习进展', icon: FileLineChart },
+  { to: '/exam-results', label: '外部成绩', icon: GraduationCap },
+]
+
 export default function Layout() {
-  const navLinkBase =
-    'inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition'
-  const navLinkInactive = `${navLinkBase} text-gray-600 hover:bg-gray-100 hover:text-gray-900`
-  const navLinkActive = `${navLinkBase} bg-brand-50 text-brand-700`
+  const linkBase =
+    'inline-flex items-center gap-1.5 rounded-md px-2 sm:px-3 py-1.5 text-sm transition'
+  const linkActive = `${linkBase} bg-brand-50 text-brand-700`
+  const linkInactive = `${linkBase} text-slate-600 hover:bg-slate-100 hover:text-slate-900`
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-10 border-b border-gray-200 bg-white/90 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-          <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-white">
-              <BookOpen size={18} />
-            </div>
-            <span className="text-lg font-semibold text-gray-900">{t('app.title')}</span>
-          </div>
-          <nav className="flex items-center gap-1">
-            <NavLink
-              to="/"
-              end
-              className={({ isActive }) => (isActive ? navLinkActive : navLinkInactive)}
-            >
-              <BookOpen size={16} />
-              <span className="hidden sm:inline">{t('nav.home')}</span>
-            </NavLink>
-            <NavLink
-              to="/plans/new"
-              className={({ isActive }) => (isActive ? navLinkActive : navLinkInactive)}
-            >
-              <Plus size={16} />
-              <span className="hidden sm:inline">{t('nav.newPlan')}</span>
-            </NavLink>
+    <div className="min-h-full flex flex-col">
+      <header className="sticky top-0 z-10 bg-white/90 backdrop-blur border-b border-slate-200">
+        <div className="max-w-5xl mx-auto px-4 h-14 flex items-center gap-4">
+          <NavLink to="/" className="flex items-center gap-2 font-bold text-brand-700">
+            <BookOpen className="w-5 h-5" />
+            <span>{t('app.title')}</span>
+            <span className="hidden md:inline text-xs text-slate-400 font-normal">
+              {t('app.subtitle')}
+            </span>
+          </NavLink>
+
+          <nav className="flex items-center gap-1 ml-auto text-sm flex-wrap">
+            {PLAN_NAV.map((item) => {
+              const Icon = item.icon
+              return (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.end}
+                  className={({ isActive }) => (isActive ? linkActive : linkInactive)}
+                >
+                  <Icon className="w-4 h-4" />
+                  <span className="hidden sm:inline">{item.label}</span>
+                </NavLink>
+              )
+            })}
+            <span className="w-px h-5 bg-slate-200 mx-1 hidden md:inline" />
+            {LEARNING_NAV.map((item) => {
+              const Icon = item.icon
+              return (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  className={({ isActive }) => (isActive ? linkActive : linkInactive)}
+                >
+                  <Icon className="w-4 h-4" />
+                  <span className="hidden md:inline">{item.label}</span>
+                </NavLink>
+              )
+            })}
           </nav>
         </div>
       </header>
-
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6">
+      <main className="flex-1 max-w-5xl w-full mx-auto px-4 py-6">
         <Outlet />
       </main>
-
-      <footer className="border-t border-gray-100 bg-white py-4 text-center text-xs text-gray-400">
-        LinguaHub 网页端 · 学习计划与总览
+      <footer className="border-t border-slate-200 py-4 text-center text-xs text-slate-400">
+        LinguaHub · 资料仅登记来源与链接，不复制未授权原文
       </footer>
     </div>
   )

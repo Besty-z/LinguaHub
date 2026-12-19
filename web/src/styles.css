@@ -1,0 +1,183 @@
+/* 全局视觉变量：与 Bootstrap 主题配合，避免页面各自硬编码颜色 */
+:root {
+  --lh-bg: #f5f7fa;
+  --lh-ink: #1f2937;
+  --lh-muted: #6b7280;
+  --lh-primary: #3b5bdb;
+  --lh-primary-soft: #edf2ff;
+  --lh-border: #e5e7eb;
+  --lh-marked: #fff4e6;
+  --lh-marked-border: #f59f00;
+}
+
+body {
+  background: var(--lh-bg);
+  color: var(--lh-ink);
+  font-family: "Segoe UI", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+}
+
+/* 顶部导航：窄屏可横向滚动，避免菜单折叠后无法访问 */
+.lh-navbar {
+  background: #ffffff;
+  border-bottom: 1px solid var(--lh-border);
+}
+
+.lh-nav-scroll {
+  display: flex;
+  gap: 0.25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.lh-nav-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* 导航项：当前路由使用浅色底突出，不改变字体粗细以防抖动 */
+.lh-nav-link {
+  white-space: nowrap;
+  border-radius: 0.5rem;
+  padding: 0.45rem 0.7rem;
+  color: var(--lh-muted);
+  text-decoration: none;
+  font-size: 0.92rem;
+}
+
+.lh-nav-link:hover {
+  background: #f1f3f5;
+  color: var(--lh-ink);
+}
+
+.lh-nav-link.active {
+  background: var(--lh-primary-soft);
+  color: var(--lh-primary);
+  font-weight: 600;
+}
+
+/* 页面通用卡片 */
+.lh-card {
+  background: #fff;
+  border: 1px solid var(--lh-border);
+  border-radius: 0.9rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+/* 首页模块入口：悬停轻微上浮，纯 CSS 过渡 */
+.lh-module-card {
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.lh-module-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+}
+
+.lh-icon-box {
+  width: 2.6rem;
+  height: 2.6rem;
+  display: grid;
+  place-items: center;
+  border-radius: 0.7rem;
+  background: var(--lh-primary-soft);
+  color: var(--lh-primary);
+}
+
+/* 逐句原文行：可点击定位，带左侧高亮条 */
+.lh-segment {
+  cursor: pointer;
+  border-left: 3px solid transparent;
+  border-radius: 0.4rem;
+  padding: 0.5rem 0.75rem;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.lh-segment:hover {
+  background: #f8f9fb;
+}
+
+.lh-segment-active {
+  background: var(--lh-primary-soft);
+  border-left-color: var(--lh-primary);
+}
+
+/* 已标记的问题句：暖色底，与当前播放句区分 */
+.lh-segment-marked {
+  background: var(--lh-marked);
+}
+
+.lh-segment-marked.lh-segment-active {
+  border-left-color: var(--lh-marked-border);
+}
+
+/* 轻量淡入，避免内容切换时突兀 */
+.lh-fade-in {
+  animation: lhFade 0.24s ease both;
+}
+
+@keyframes lhFade {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 统计数字与标签 */
+.lh-score {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.lh-delta-up {
+  color: #2b8a3e;
+}
+
+.lh-delta-down {
+  color: #c92a2a;
+}
+
+.lh-muted {
+  color: var(--lh-muted);
+}
+
+/* 选项按钮：选中时只改边框与底色，保持行高稳定 */
+.lh-option {
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--lh-border);
+  background: #fff;
+  border-radius: 0.6rem;
+  padding: 0.6rem 0.75rem;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.lh-option:hover {
+  border-color: #adb5bd;
+}
+
+.lh-option-selected {
+  border-color: var(--lh-primary);
+  background: var(--lh-primary-soft);
+}
+
+/* 播放进度条使用细线 */
+.lh-progress {
+  height: 4px;
+}
+
+/* 资源来源说明：弱化但可读 */
+.lh-source {
+  font-size: 0.85rem;
+  color: var(--lh-muted);
+}
+
+/* 小屏适配：播放器与列表改为纵向排列 */
+@media (max-width: 768px) {
+  .lh-icon-box {
+    width: 2.2rem;
+    height: 2.2rem;
+  }
+}
