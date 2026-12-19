@@ -1,0 +1,2990 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "LinguaHub EL 学习模块 API",
+    "description": "学习练习、资料与测评模块接口。第一版未接入登录，按配置使用演示学习者；口语与写作不提供自动评分，相关成绩标注为待评分。",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/me": {
+      "get": {
+        "tags": [
+          "学习者"
+        ],
+        "summary": "当前演示学习者",
+        "operationId": "read_me_api_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Read Me Api Me Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health": {
+      "get": {
+        "tags": [
+          "学习者"
+        ],
+        "summary": "健康检查",
+        "operationId": "health_api_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Health Api Health Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/resources": {
+      "get": {
+        "tags": [
+          "学习资料"
+        ],
+        "summary": "资料目录（按考试/技能/水平/关键词筛选）",
+        "operationId": "list_resources_api_resources_get",
+        "parameters": [
+          {
+            "name": "exam_track",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Exam Track"
+            }
+          },
+          {
+            "name": "skill",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Skill"
+            }
+          },
+          {
+            "name": "level",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Level"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 60
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ResourceOut"
+                  },
+                  "title": "Response List Resources Api Resources Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/resources/{resource_no}": {
+      "get": {
+        "tags": [
+          "学习资料"
+        ],
+        "summary": "资料详情（含来源与使用条件）",
+        "operationId": "get_resource_api_resources__resource_no__get",
+        "parameters": [
+          {
+            "name": "resource_no",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Resource No"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Get Resource Api Resources  Resource No  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/practice/questions": {
+      "get": {
+        "tags": [
+          "学习练习"
+        ],
+        "summary": "按技能获取练习题目",
+        "operationId": "list_questions_api_practice_questions_get",
+        "parameters": [
+          {
+            "name": "skill",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Skill"
+            }
+          },
+          {
+            "name": "exam_track",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Exam Track"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/QuestionOut"
+                  },
+                  "title": "Response List Questions Api Practice Questions Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/practice/questions/{question_no}": {
+      "get": {
+        "tags": [
+          "学习练习"
+        ],
+        "summary": "题目详情",
+        "operationId": "read_question_api_practice_questions__question_no__get",
+        "parameters": [
+          {
+            "name": "question_no",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Question No"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/practice/questions/{question_no}/attempts": {
+      "post": {
+        "tags": [
+          "学习练习"
+        ],
+        "summary": "提交练习答案（客观题判分、主观题待评分）",
+        "operationId": "submit_attempt_api_practice_questions__question_no__attempts_post",
+        "parameters": [
+          {
+            "name": "question_no",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Question No"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PracticeSubmitIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PracticeResultOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/practice/listening/{question_no}": {
+      "get": {
+        "tags": [
+          "学习练习"
+        ],
+        "summary": "逐句精听：题目、句段与已标记问题句",
+        "operationId": "listening_detail_api_practice_listening__question_no__get",
+        "parameters": [
+          {
+            "name": "question_no",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Question No"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListeningDetailOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/practice/listening/{question_no}/marks": {
+      "post": {
+        "tags": [
+          "学习练习"
+        ],
+        "summary": "标记/取消标记问题句",
+        "operationId": "toggle_listening_mark_api_practice_listening__question_no__marks_post",
+        "parameters": [
+          {
+            "name": "question_no",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Question No"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ListeningMarkIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListeningMarksOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/vocabulary/search": {
+      "get": {
+        "tags": [
+          "词汇"
+        ],
+        "summary": "单词查询",
+        "operationId": "search_vocabulary_api_vocabulary_search_get",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 60
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/VocabularyOut"
+                  },
+                  "title": "Response Search Vocabulary Api Vocabulary Search Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/vocabulary/{vocabulary_no}/favorite": {
+      "post": {
+        "tags": [
+          "词汇"
+        ],
+        "summary": "收藏生词",
+        "operationId": "favorite_vocabulary_api_vocabulary__vocabulary_no__favorite_post",
+        "parameters": [
+          {
+            "name": "vocabulary_no",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Vocabulary No"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VocabularyOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "词汇"
+        ],
+        "summary": "取消收藏",
+        "operationId": "unfavorite_vocabulary_api_vocabulary__vocabulary_no__favorite_delete",
+        "parameters": [
+          {
+            "name": "vocabulary_no",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Vocabulary No"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VocabularyOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/vocabulary/review": {
+      "get": {
+        "tags": [
+          "词汇"
+        ],
+        "summary": "生词复习列表",
+        "operationId": "review_list_api_vocabulary_review_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/VocabularyOut"
+                  },
+                  "type": "array",
+                  "title": "Response Review List Api Vocabulary Review Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/vocabulary/review/{vocabulary_no}": {
+      "patch": {
+        "tags": [
+          "词汇"
+        ],
+        "summary": "更新生词复习状态",
+        "operationId": "update_review_status_api_vocabulary_review__vocabulary_no__patch",
+        "parameters": [
+          {
+            "name": "vocabulary_no",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Vocabulary No"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VocabularyStatusIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VocabularyOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mistakes": {
+      "get": {
+        "tags": [
+          "错题复习"
+        ],
+        "summary": "错题列表",
+        "operationId": "list_mistakes_api_mistakes_get",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MistakeOut"
+                  },
+                  "title": "Response List Mistakes Api Mistakes Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mistakes/{mistake_no}": {
+      "get": {
+        "tags": [
+          "错题复习"
+        ],
+        "summary": "错题详情与解析",
+        "operationId": "read_mistake_api_mistakes__mistake_no__get",
+        "parameters": [
+          {
+            "name": "mistake_no",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Mistake No"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MistakeOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "错题复习"
+        ],
+        "summary": "更新错题状态",
+        "operationId": "update_mistake_status_api_mistakes__mistake_no__patch",
+        "parameters": [
+          {
+            "name": "mistake_no",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Mistake No"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MistakeStatusIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MistakeOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mistakes/{mistake_no}/retry": {
+      "post": {
+        "tags": [
+          "错题复习"
+        ],
+        "summary": "错题重练",
+        "operationId": "retry_mistake_api_mistakes__mistake_no__retry_post",
+        "parameters": [
+          {
+            "name": "mistake_no",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Mistake No"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MistakeRetryIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MistakeRetryOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/assessment-blueprints": {
+      "get": {
+        "tags": [
+          "测评"
+        ],
+        "summary": "测评蓝图列表（按考试方向）",
+        "operationId": "list_blueprints_api_assessment_blueprints_get",
+        "parameters": [
+          {
+            "name": "exam_track",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Exam Track"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BlueprintOut"
+                  },
+                  "title": "Response List Blueprints Api Assessment Blueprints Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/assessment-blueprints/{blueprint_no}": {
+      "get": {
+        "tags": [
+          "测评"
+        ],
+        "summary": "测评蓝图详情",
+        "operationId": "read_blueprint_api_assessment_blueprints__blueprint_no__get",
+        "parameters": [
+          {
+            "name": "blueprint_no",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Blueprint No"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlueprintOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/assessments/attempts/{attempt_no}": {
+      "get": {
+        "tags": [
+          "测评"
+        ],
+        "summary": "测评结果与逐题回显",
+        "operationId": "read_attempt_api_assessments_attempts__attempt_no__get",
+        "parameters": [
+          {
+            "name": "attempt_no",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Attempt No"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttemptResultOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/assessments/{blueprint_no}/{phase}": {
+      "get": {
+        "tags": [
+          "测评"
+        ],
+        "summary": "加载前测/后测试卷（A 卷前测、B 卷后测）",
+        "operationId": "read_assessment_api_assessments__blueprint_no___phase__get",
+        "parameters": [
+          {
+            "name": "blueprint_no",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Blueprint No"
+            }
+          },
+          {
+            "name": "phase",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Phase"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssessmentFormOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/assessments/{blueprint_no}/{phase}/attempts": {
+      "post": {
+        "tags": [
+          "测评"
+        ],
+        "summary": "提交前测/后测并计算分项成绩",
+        "operationId": "submit_assessment_api_assessments__blueprint_no___phase__attempts_post",
+        "parameters": [
+          {
+            "name": "blueprint_no",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Blueprint No"
+            }
+          },
+          {
+            "name": "phase",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Phase"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssessmentSubmitIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttemptResultOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/progress": {
+      "get": {
+        "tags": [
+          "学习进展"
+        ],
+        "summary": "按考试方向查看前后测分项变化",
+        "operationId": "get_progress_api_progress_get",
+        "parameters": [
+          {
+            "name": "exam_track",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Exam Track"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgressOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/progress/overview": {
+      "get": {
+        "tags": [
+          "学习进展"
+        ],
+        "summary": "全部考试方向的前后测变化（四六级与雅思分开）",
+        "operationId": "progress_overview_api_progress_overview_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ProgressOut"
+                  },
+                  "type": "array",
+                  "title": "Response Progress Overview Api Progress Overview Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/exam-results": {
+      "get": {
+        "tags": [
+          "外部考试成绩"
+        ],
+        "summary": "外部考试成绩列表",
+        "operationId": "list_results_api_exam_results_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ExternalExamResultOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Results Api Exam Results Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "外部考试成绩"
+        ],
+        "summary": "录入外部考试成绩",
+        "operationId": "create_result_api_exam_results_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExternalExamResultIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExternalExamResultOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/exam-results/{result_no}": {
+      "delete": {
+        "tags": [
+          "外部考试成绩"
+        ],
+        "summary": "删除外部考试成绩",
+        "operationId": "delete_result_api_exam_results__result_no__delete",
+        "parameters": [
+          {
+            "name": "result_no",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Result No"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Delete Result Api Exam Results  Result No  Delete"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AnswerIn": {
+        "properties": {
+          "question_no": {
+            "type": "string",
+            "title": "Question No"
+          },
+          "answer": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 0,
+            "title": "Answer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "question_no",
+          "answer"
+        ],
+        "title": "AnswerIn"
+      },
+      "AssessmentFormOut": {
+        "properties": {
+          "blueprint": {
+            "$ref": "#/components/schemas/BlueprintOut"
+          },
+          "form_no": {
+            "type": "string",
+            "title": "Form No"
+          },
+          "variant": {
+            "type": "string",
+            "title": "Variant"
+          },
+          "phase": {
+            "type": "string",
+            "enum": [
+              "pre",
+              "post"
+            ],
+            "title": "Phase"
+          },
+          "duration_minutes": {
+            "type": "integer",
+            "title": "Duration Minutes"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/AssessmentQuestionOut"
+            },
+            "type": "array",
+            "title": "Questions"
+          },
+          "latest_attempt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AttemptSummaryOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "notice": {
+            "type": "string",
+            "title": "Notice"
+          }
+        },
+        "type": "object",
+        "required": [
+          "blueprint",
+          "form_no",
+          "variant",
+          "phase",
+          "duration_minutes",
+          "questions",
+          "notice"
+        ],
+        "title": "AssessmentFormOut"
+      },
+      "AssessmentQuestionOut": {
+        "properties": {
+          "question_no": {
+            "type": "string",
+            "title": "Question No"
+          },
+          "exam_track": {
+            "type": "string",
+            "enum": [
+              "CET4",
+              "CET6",
+              "IELTS"
+            ],
+            "title": "Exam Track"
+          },
+          "skill_type": {
+            "type": "string",
+            "enum": [
+              "listening",
+              "speaking",
+              "reading",
+              "writing",
+              "vocabulary",
+              "combined"
+            ],
+            "title": "Skill Type"
+          },
+          "difficulty": {
+            "type": "string",
+            "title": "Difficulty"
+          },
+          "content_type": {
+            "type": "string",
+            "title": "Content Type"
+          },
+          "prompt": {
+            "type": "string",
+            "title": "Prompt"
+          },
+          "passage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Passage"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/OptionOut"
+            },
+            "type": "array",
+            "title": "Options"
+          },
+          "knowledge_tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Knowledge Tags"
+          },
+          "score_value": {
+            "type": "number",
+            "title": "Score Value"
+          },
+          "audio_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audio Url"
+          },
+          "segments": {
+            "items": {
+              "$ref": "#/components/schemas/SegmentOut"
+            },
+            "type": "array",
+            "title": "Segments"
+          },
+          "guiding_points": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Guiding Points"
+          },
+          "resource_no": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resource No"
+          },
+          "resource_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resource Title"
+          },
+          "position": {
+            "type": "integer",
+            "title": "Position"
+          },
+          "points": {
+            "type": "number",
+            "title": "Points"
+          }
+        },
+        "type": "object",
+        "required": [
+          "question_no",
+          "exam_track",
+          "skill_type",
+          "difficulty",
+          "content_type",
+          "prompt",
+          "score_value",
+          "position",
+          "points"
+        ],
+        "title": "AssessmentQuestionOut"
+      },
+      "AssessmentSubmitIn": {
+        "properties": {
+          "answers": {
+            "items": {
+              "$ref": "#/components/schemas/AnswerIn"
+            },
+            "type": "array",
+            "title": "Answers"
+          }
+        },
+        "type": "object",
+        "title": "AssessmentSubmitIn"
+      },
+      "AttemptQuestionResult": {
+        "properties": {
+          "question_no": {
+            "type": "string",
+            "title": "Question No"
+          },
+          "position": {
+            "type": "integer",
+            "title": "Position"
+          },
+          "skill_type": {
+            "type": "string",
+            "title": "Skill Type"
+          },
+          "prompt": {
+            "type": "string",
+            "title": "Prompt"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/OptionOut"
+            },
+            "type": "array",
+            "title": "Options"
+          },
+          "points": {
+            "type": "number",
+            "title": "Points"
+          },
+          "answer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer"
+          },
+          "answer_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer Key"
+          },
+          "is_correct": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Correct"
+          },
+          "explanation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Explanation"
+          },
+          "content_type": {
+            "type": "string",
+            "title": "Content Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "question_no",
+          "position",
+          "skill_type",
+          "prompt",
+          "options",
+          "points",
+          "answer",
+          "answer_key",
+          "is_correct",
+          "explanation",
+          "content_type"
+        ],
+        "title": "AttemptQuestionResult"
+      },
+      "AttemptResultOut": {
+        "properties": {
+          "test_attempt_no": {
+            "type": "string",
+            "title": "Test Attempt No"
+          },
+          "phase": {
+            "type": "string",
+            "enum": [
+              "pre",
+              "post"
+            ],
+            "title": "Phase"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "total_score": {
+            "type": "number",
+            "title": "Total Score"
+          },
+          "max_total": {
+            "type": "number",
+            "title": "Max Total"
+          },
+          "scale_id": {
+            "type": "string",
+            "title": "Scale Id"
+          },
+          "rubric_version": {
+            "type": "string",
+            "title": "Rubric Version"
+          },
+          "submitted_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submitted At"
+          },
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/SkillScoreOut"
+            },
+            "type": "array",
+            "title": "Skills"
+          },
+          "pending_skills": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Pending Skills"
+          },
+          "answers": {
+            "items": {
+              "$ref": "#/components/schemas/AttemptQuestionResult"
+            },
+            "type": "array",
+            "title": "Answers"
+          }
+        },
+        "type": "object",
+        "required": [
+          "test_attempt_no",
+          "phase",
+          "status",
+          "total_score",
+          "max_total",
+          "scale_id",
+          "rubric_version",
+          "submitted_at",
+          "skills",
+          "pending_skills",
+          "answers"
+        ],
+        "title": "AttemptResultOut"
+      },
+      "AttemptSummaryOut": {
+        "properties": {
+          "test_attempt_no": {
+            "type": "string",
+            "title": "Test Attempt No"
+          },
+          "phase": {
+            "type": "string",
+            "enum": [
+              "pre",
+              "post"
+            ],
+            "title": "Phase"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "total_score": {
+            "type": "number",
+            "title": "Total Score"
+          },
+          "max_total": {
+            "type": "number",
+            "title": "Max Total"
+          },
+          "scale_id": {
+            "type": "string",
+            "title": "Scale Id"
+          },
+          "rubric_version": {
+            "type": "string",
+            "title": "Rubric Version"
+          },
+          "submitted_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submitted At"
+          },
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/SkillScoreOut"
+            },
+            "type": "array",
+            "title": "Skills"
+          },
+          "pending_skills": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Pending Skills"
+          }
+        },
+        "type": "object",
+        "required": [
+          "test_attempt_no",
+          "phase",
+          "status",
+          "total_score",
+          "max_total",
+          "scale_id",
+          "rubric_version",
+          "submitted_at",
+          "skills",
+          "pending_skills"
+        ],
+        "title": "AttemptSummaryOut"
+      },
+      "BlueprintOut": {
+        "properties": {
+          "blueprint_no": {
+            "type": "string",
+            "title": "Blueprint No"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "exam_track": {
+            "type": "string",
+            "enum": [
+              "CET4",
+              "CET6",
+              "IELTS"
+            ],
+            "title": "Exam Track"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "skill_type": {
+            "type": "string",
+            "enum": [
+              "listening",
+              "speaking",
+              "reading",
+              "writing",
+              "vocabulary",
+              "combined"
+            ],
+            "title": "Skill Type"
+          },
+          "question_count": {
+            "type": "integer",
+            "title": "Question Count"
+          },
+          "total_points": {
+            "type": "number",
+            "title": "Total Points"
+          },
+          "duration_minutes": {
+            "type": "integer",
+            "title": "Duration Minutes"
+          },
+          "rubric_version": {
+            "type": "string",
+            "title": "Rubric Version"
+          },
+          "form_variants": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Form Variants"
+          }
+        },
+        "type": "object",
+        "required": [
+          "blueprint_no",
+          "title",
+          "exam_track",
+          "version",
+          "skill_type",
+          "question_count",
+          "total_points",
+          "duration_minutes",
+          "rubric_version"
+        ],
+        "title": "BlueprintOut"
+      },
+      "ExternalExamResultIn": {
+        "properties": {
+          "exam_track": {
+            "type": "string",
+            "enum": [
+              "CET4",
+              "CET6",
+              "IELTS"
+            ],
+            "title": "Exam Track"
+          },
+          "exam_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Exam Date"
+          },
+          "total_score": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Total Score"
+          },
+          "evidence_ref": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Ref"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "exam_track",
+          "exam_date",
+          "total_score"
+        ],
+        "title": "ExternalExamResultIn"
+      },
+      "ExternalExamResultOut": {
+        "properties": {
+          "result_no": {
+            "type": "string",
+            "title": "Result No"
+          },
+          "exam_track": {
+            "type": "string",
+            "enum": [
+              "CET4",
+              "CET6",
+              "IELTS"
+            ],
+            "title": "Exam Track"
+          },
+          "exam_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Exam Date"
+          },
+          "total_score": {
+            "type": "number",
+            "title": "Total Score"
+          },
+          "scale_id": {
+            "type": "string",
+            "title": "Scale Id"
+          },
+          "evidence_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Ref"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "result_no",
+          "exam_track",
+          "exam_date",
+          "total_score",
+          "scale_id",
+          "evidence_ref",
+          "note",
+          "created_at"
+        ],
+        "title": "ExternalExamResultOut"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "ListeningDetailOut": {
+        "properties": {
+          "question": {
+            "$ref": "#/components/schemas/QuestionOut"
+          },
+          "marked_positions": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Marked Positions"
+          },
+          "marks": {
+            "items": {
+              "$ref": "#/components/schemas/ListeningMarkOut"
+            },
+            "type": "array",
+            "title": "Marks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "question",
+          "marked_positions",
+          "marks"
+        ],
+        "title": "ListeningDetailOut"
+      },
+      "ListeningMarkIn": {
+        "properties": {
+          "segment_position": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Segment Position"
+          },
+          "marked": {
+            "type": "boolean",
+            "title": "Marked"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "segment_position",
+          "marked"
+        ],
+        "title": "ListeningMarkIn"
+      },
+      "ListeningMarkOut": {
+        "properties": {
+          "segment_position": {
+            "type": "integer",
+            "title": "Segment Position"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "marked_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Marked At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "segment_position",
+          "note",
+          "marked_at"
+        ],
+        "title": "ListeningMarkOut"
+      },
+      "ListeningMarksOut": {
+        "properties": {
+          "question_no": {
+            "type": "string",
+            "title": "Question No"
+          },
+          "marked_positions": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Marked Positions"
+          },
+          "marks": {
+            "items": {
+              "$ref": "#/components/schemas/ListeningMarkOut"
+            },
+            "type": "array",
+            "title": "Marks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "question_no",
+          "marked_positions",
+          "marks"
+        ],
+        "title": "ListeningMarksOut"
+      },
+      "MistakeOut": {
+        "properties": {
+          "mistake_no": {
+            "type": "string",
+            "title": "Mistake No"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "wrong_count": {
+            "type": "integer",
+            "title": "Wrong Count"
+          },
+          "last_reviewed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Reviewed At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "question": {
+            "$ref": "#/components/schemas/MistakeQuestionOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mistake_no",
+          "status",
+          "wrong_count",
+          "last_reviewed_at",
+          "created_at",
+          "question"
+        ],
+        "title": "MistakeOut"
+      },
+      "MistakeQuestionOut": {
+        "properties": {
+          "question_no": {
+            "type": "string",
+            "title": "Question No"
+          },
+          "exam_track": {
+            "type": "string",
+            "enum": [
+              "CET4",
+              "CET6",
+              "IELTS"
+            ],
+            "title": "Exam Track"
+          },
+          "skill_type": {
+            "type": "string",
+            "enum": [
+              "listening",
+              "speaking",
+              "reading",
+              "writing",
+              "vocabulary",
+              "combined"
+            ],
+            "title": "Skill Type"
+          },
+          "difficulty": {
+            "type": "string",
+            "title": "Difficulty"
+          },
+          "content_type": {
+            "type": "string",
+            "title": "Content Type"
+          },
+          "prompt": {
+            "type": "string",
+            "title": "Prompt"
+          },
+          "passage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Passage"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/OptionOut"
+            },
+            "type": "array",
+            "title": "Options"
+          },
+          "knowledge_tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Knowledge Tags"
+          },
+          "score_value": {
+            "type": "number",
+            "title": "Score Value"
+          },
+          "audio_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audio Url"
+          },
+          "segments": {
+            "items": {
+              "$ref": "#/components/schemas/SegmentOut"
+            },
+            "type": "array",
+            "title": "Segments"
+          },
+          "guiding_points": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Guiding Points"
+          },
+          "resource_no": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resource No"
+          },
+          "resource_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resource Title"
+          },
+          "answer_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer Key"
+          },
+          "explanation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Explanation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "question_no",
+          "exam_track",
+          "skill_type",
+          "difficulty",
+          "content_type",
+          "prompt",
+          "score_value"
+        ],
+        "title": "MistakeQuestionOut"
+      },
+      "MistakeRetryIn": {
+        "properties": {
+          "answer": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 0,
+            "title": "Answer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "answer"
+        ],
+        "title": "MistakeRetryIn"
+      },
+      "MistakeRetryOut": {
+        "properties": {
+          "mistake_no": {
+            "type": "string",
+            "title": "Mistake No"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "is_correct": {
+            "type": "boolean",
+            "title": "Is Correct"
+          },
+          "answer_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer Key"
+          },
+          "explanation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Explanation"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mistake_no",
+          "status",
+          "is_correct",
+          "answer_key",
+          "explanation",
+          "message"
+        ],
+        "title": "MistakeRetryOut"
+      },
+      "MistakeStatusIn": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "new",
+              "reviewing",
+              "cleared"
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "MistakeStatusIn"
+      },
+      "OptionOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "text"
+        ],
+        "title": "OptionOut"
+      },
+      "PracticeResultOut": {
+        "properties": {
+          "attempt_no": {
+            "type": "string",
+            "title": "Attempt No"
+          },
+          "question_no": {
+            "type": "string",
+            "title": "Question No"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "is_correct": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Correct"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          },
+          "score_value": {
+            "type": "number",
+            "title": "Score Value"
+          },
+          "answer_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer Key"
+          },
+          "explanation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Explanation"
+          },
+          "mistake_no": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mistake No"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "attempt_no",
+          "question_no",
+          "status",
+          "is_correct",
+          "score",
+          "score_value",
+          "answer_key",
+          "explanation",
+          "message"
+        ],
+        "title": "PracticeResultOut"
+      },
+      "PracticeSubmitIn": {
+        "properties": {
+          "answer": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 0,
+            "title": "Answer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "answer"
+        ],
+        "title": "PracticeSubmitIn"
+      },
+      "ProgressOut": {
+        "properties": {
+          "exam_track": {
+            "type": "string",
+            "enum": [
+              "CET4",
+              "CET6",
+              "IELTS"
+            ],
+            "title": "Exam Track"
+          },
+          "scale_id": {
+            "type": "string",
+            "title": "Scale Id"
+          },
+          "pre": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AttemptSummaryOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "post": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AttemptSummaryOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "delta": {
+            "type": "object",
+            "title": "Delta"
+          },
+          "pending_skills": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Pending Skills"
+          },
+          "notice": {
+            "type": "string",
+            "title": "Notice"
+          }
+        },
+        "type": "object",
+        "required": [
+          "exam_track",
+          "scale_id",
+          "pre",
+          "post",
+          "delta",
+          "pending_skills",
+          "notice"
+        ],
+        "title": "ProgressOut"
+      },
+      "QuestionOut": {
+        "properties": {
+          "question_no": {
+            "type": "string",
+            "title": "Question No"
+          },
+          "exam_track": {
+            "type": "string",
+            "enum": [
+              "CET4",
+              "CET6",
+              "IELTS"
+            ],
+            "title": "Exam Track"
+          },
+          "skill_type": {
+            "type": "string",
+            "enum": [
+              "listening",
+              "speaking",
+              "reading",
+              "writing",
+              "vocabulary",
+              "combined"
+            ],
+            "title": "Skill Type"
+          },
+          "difficulty": {
+            "type": "string",
+            "title": "Difficulty"
+          },
+          "content_type": {
+            "type": "string",
+            "title": "Content Type"
+          },
+          "prompt": {
+            "type": "string",
+            "title": "Prompt"
+          },
+          "passage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Passage"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/OptionOut"
+            },
+            "type": "array",
+            "title": "Options"
+          },
+          "knowledge_tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Knowledge Tags"
+          },
+          "score_value": {
+            "type": "number",
+            "title": "Score Value"
+          },
+          "audio_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audio Url"
+          },
+          "segments": {
+            "items": {
+              "$ref": "#/components/schemas/SegmentOut"
+            },
+            "type": "array",
+            "title": "Segments"
+          },
+          "guiding_points": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Guiding Points"
+          },
+          "resource_no": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resource No"
+          },
+          "resource_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resource Title"
+          }
+        },
+        "type": "object",
+        "required": [
+          "question_no",
+          "exam_track",
+          "skill_type",
+          "difficulty",
+          "content_type",
+          "prompt",
+          "score_value"
+        ],
+        "title": "QuestionOut"
+      },
+      "ResourceOut": {
+        "properties": {
+          "resource_no": {
+            "type": "string",
+            "title": "Resource No"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "source_name": {
+            "type": "string",
+            "title": "Source Name"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
+          "exam_tracks": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Exam Tracks"
+          },
+          "skill_types": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Skill Types"
+          },
+          "level_range": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level Range"
+          },
+          "format": {
+            "type": "string",
+            "title": "Format"
+          },
+          "access_method": {
+            "type": "string",
+            "title": "Access Method"
+          },
+          "permission_status": {
+            "type": "string",
+            "title": "Permission Status"
+          },
+          "permission_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Permission Note"
+          },
+          "question_count": {
+            "type": "integer",
+            "title": "Question Count",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "resource_no",
+          "title",
+          "summary",
+          "source_name",
+          "source_url",
+          "exam_tracks",
+          "skill_types",
+          "level_range",
+          "format",
+          "access_method",
+          "permission_status",
+          "permission_note"
+        ],
+        "title": "ResourceOut"
+      },
+      "SegmentOut": {
+        "properties": {
+          "position": {
+            "type": "integer",
+            "title": "Position"
+          },
+          "start_ms": {
+            "type": "integer",
+            "title": "Start Ms"
+          },
+          "end_ms": {
+            "type": "integer",
+            "title": "End Ms"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "position",
+          "start_ms",
+          "end_ms",
+          "text"
+        ],
+        "title": "SegmentOut"
+      },
+      "SkillScoreOut": {
+        "properties": {
+          "skill_type": {
+            "type": "string",
+            "title": "Skill Type"
+          },
+          "score": {
+            "type": "number",
+            "title": "Score"
+          },
+          "max_score": {
+            "type": "number",
+            "title": "Max Score"
+          },
+          "scale_id": {
+            "type": "string",
+            "title": "Scale Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "skill_type",
+          "score",
+          "max_score",
+          "scale_id"
+        ],
+        "title": "SkillScoreOut"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "VocabularyOut": {
+        "properties": {
+          "vocabulary_no": {
+            "type": "string",
+            "title": "Vocabulary No"
+          },
+          "lemma": {
+            "type": "string",
+            "title": "Lemma"
+          },
+          "phonetic": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phonetic"
+          },
+          "part_of_speech": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Part Of Speech"
+          },
+          "definitions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Definitions"
+          },
+          "examples": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Examples"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "saved": {
+            "type": "boolean",
+            "title": "Saved",
+            "default": false
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "vocabulary_no",
+          "lemma",
+          "phonetic",
+          "part_of_speech",
+          "definitions",
+          "examples",
+          "source"
+        ],
+        "title": "VocabularyOut"
+      },
+      "VocabularyStatusIn": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "new",
+              "reviewing",
+              "mastered"
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "VocabularyStatusIn"
+      }
+    }
+  }
+}
