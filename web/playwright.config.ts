@@ -1,7 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 import path from "node:path";
 
-const python = process.env.E2E_PYTHON ?? path.resolve(process.cwd(), "../backend/.venv/Scripts/python.exe");
+const python =
+  process.env.E2E_PYTHON ?? path.resolve(process.cwd(), "../backend/.venv/Scripts/python.exe");
 
 export default defineConfig({
   testDir: "./e2e",
