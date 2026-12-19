@@ -1,6 +1,6 @@
-# LinguaHub 运行说明（EL 学习模块）
+# LinguaHub 运行说明
 
-本文件说明当前集成版本的网页、学习计划 API、学习模块 API、数据库和测试运行方式。
+本文件说明当前集成版本的网页（TASK-EL-001 + TASK-EL-003）、学习计划 API（TASK-EL-002）、数据库和测试运行方式。
 
 ## 1. 目录结构
 
@@ -9,15 +9,21 @@ LinguaHub/
 ├── AGENTS.md              # 项目协作规则
 ├── run.md                 # 本文件
 ├── pmdocs/EL/             # 澄清、需求、本体、页面、PRD、任务、检查与场景文档
-├── backend/               # FastAPI + SQLAlchemy + Alembic（本模块所需接口）
-│   ├── app/               # 路由、模型、服务、种子数据
+├── pmdocs/EL/adr/         # 技术决策记录（ADR-EL-001 技术栈与契约、ADR-EL-002 学习模块）
+├── backend/               # FastAPI + SQLAlchemy + Alembic
+│   ├── app/               # 路由、模型、服务、种子数据（含 plans 路由 TASK-EL-002）
 │   ├── migrations/        # Alembic 迁移
 │   ├── media/listening/   # 运行时生成的合成听力音频（不提交）
-│   └── tests/             # 单元测试 + 真实 PostgreSQL 集成测试
-└── web/                   # React + TypeScript + Vite 学习模块页面
-    ├── src/pages/         # 听力、阅读、写作、口语、词汇、错题、资料、测评、进展
-    ├── src/components/    # 逐句播放器、公共状态组件
-    ├── src/logic/         # 可单测的纯逻辑
+│   └── tests/             # 单元测试 + 真实 PostgreSQL 集成测试（含 plan_api 测试）
+└── web/                   # React + TypeScript + Vite
+    ├── src/
+    │   ├── pages/         # 学习模块（听力、阅读、写作、口语、词汇、错题、资料、测评、进展）
+    │   │                # + 计划模块（HomePage、PlanNewPage、PlanDetailPage、PlanEditPage）
+    │   ├── plans/         # 计划模块：types / mapper / planNo / validation / api(fixture+http) / context / PlanForm
+    │   ├── components/    # Layout、Card（TASK-EL-001 维护）+ SentencePlayer、Status、SubjectivePractice
+    │   ├── i18n/          # 中文枚举映射（单一事实源）
+    │   ├── logic/         # 学习模块可单测的纯逻辑
+    │   └── __tests__/     # mapper / validation / api fixture 单元测试
     └── e2e/               # Playwright 浏览器实测与截图
 ```
 
@@ -60,7 +66,7 @@ Compose 会创建 `lingualab_el` 开发库和 `englishlearn_test` 测试库。�
 & "$env:TEMP\el-pg\pgsql\bin\postgres.exe" -D "$env:TEMP\el-pg\data" -p 55432 -h 127.0.0.1
 ```
 
-4. 用任意 PostgreSQL 客户端创建角色与库（上述 SQL），或执行：
+4. 用任意 PostgreSQL 客户端创建角色与库：
 
 ```powershell
 python - <<'PY'
@@ -89,9 +95,10 @@ py -3.12 -m venv .venv
 - 健康检查：`GET http://127.0.0.1:8000/api/health`
 - 接口文档：`http://127.0.0.1:8000/docs`，契约快照：`backend/openapi.json`
 - 种子数据：13 条资料、10 个词条、36 道题、3 份蓝图（四/六级与雅思各 A/B 卷）
+- 计划 API：`/api/plans`（CRUD）+ `/api/overview`（学习总览），见 ADR-EL-001 §计划 API 契约
 - `--reset` 会清空并重建演示数据；不传则追加（重复执行会因学习者编号唯一而失败，演示环境请始终带 `--reset`）
 
-环境变量模板见仓库根目录 `.env.example`。前端计划页使用 `/api/plans` 与 `/api/overview`；学习模块共用同一 FastAPI 应用和 PostgreSQL 数据库。
+环境变量模板见仓库根目录 `.env.example`。
 
 第一版未接入登录，后端按 `DEMO_LEARNER_NO` 使用固定演示学习者；认证方案确认后替换 `get_learner` 依赖即可。
 
@@ -101,9 +108,29 @@ py -3.12 -m venv .venv
 cd web
 npm install
 npm run dev
+# 访问 http://localhost:5173
 ```
 
-访问 `http://127.0.0.1:5173`。前端通过 `VITE_API_BASE` 指定 API 地址，默认 `http://127.0.0.1:8000`。
+### 前端 API 适配器（fixture 默认 + HTTP 可切换）
+
+默认使用 localStorage fixture（离线可用，后端未启动也能完整跑通计划流程）。接入真实后端时：
+
+```powershell
+Copy-Item .env.example .env
+# 编辑 .env
+VITE_API_BASE_URL=http://localhost:8000
+npm run dev   # 自动走真实 HTTP，页面代码一行不改
+```
+
+工厂函数 `getPlanApi()` 在 `import.meta.env.VITE_API_BASE_URL` 为空时走 fixture（`localStorage['linguahub:plans']`），否则走 fetch HTTP。
+
+### 前端路由
+
+| 路径 | 模块 | 负责人 |
+| --- | --- | --- |
+| `/` | 学习总览（计划+技能+待复习） | TASK-EL-001 |
+| `/plans/new`、`/plans/:planNo`、`/plans/:planNo/edit` | 计划创建/详情/修改 | TASK-EL-001 |
+| `/practice/*`、`/vocabulary/*`、`/review/*`、`/resources/*`、`/assessments/*`、`/progress`、`/exam-results` | 学习模块 | TASK-EL-003 |
 
 ## 6. 测试
 
@@ -112,32 +139,33 @@ npm run dev
 cd backend
 \.venv\Scripts\python.exe -m pytest
 
-# 前端：逻辑与中文标签映射单元测试
+# 前端：计划模块单元 + fixture 集成测试（Vitest）
 cd ..\web
-npm test
-
-# 类型检查与生产构建
-npm run build
+npm test            # 计划模块全部用例
+npm run typecheck   # TypeScript strict 零告警
+npm run build       # 类型检查 + vite build
+npm run preview     # 本地预览 dist/
 
 # 浏览器端到端实测（自动启动后端/前端，截图输出到 web/e2e/screenshots）
 npm run e2e
 ```
 
-E2E 覆盖：逐句播放与问题句标记持久化、查词收藏与生词状态、错题解析与重练、前后测 A/B 提交与分项结果、四六级成绩隔离、窄屏布局、资料详情来源、写作待评分提示、外部成绩录入/删除。
+前端 Vitest 测试文件：
+- `src/plans/__tests__/mapper.test.ts` — 中文标签映射 + 量尺范围（16 用例）
+- `src/plans/__tests__/validation.test.ts` — 表单校验空值/量尺/周数/时长（9 用例）
+- `src/plans/__tests__/api.test.ts` — fixture 集成 create/list/get/update/overview/编号格式（7 用例）
 
-## 7. 数据与内容边界
+## 7. ADR 参考
 
-- 听力音频为**合成提示音**，仅用于验证逐句播放与时间轴，不含真题录音。
-- 题目、解析、词条均为自编示例；资料目录只登记来源名称与官方链接，不复制未授权原文。
-- 口语与写作提交后只保存作答记录并标记「待评分」，系统不提供自动评分，也不显示自动得分。
-- 外部考试成绩独立存储，学习进展页不将其与软件内前后测混算。
+| 文档 | 说明 |
+| --- | --- |
+| `pmdocs/EL/adr/ADR-EL-001-tech-stack.md` | 技术栈选型、枚举契约、计划编号、API 契约 |
+| `pmdocs/EL/adr/ADR-EL-002-learning-module.md` | 学习模块 |
 
-## 8. 常见问题
+## 8. 负责人 / 分支
 
-| 现象 | 原因 | 处理 |
+| 任务 | 分支 | 负责人 |
 | --- | --- | --- |
-| `initdb` 报 `invalid byte sequence for encoding "UTF8"` | 安装/数据目录含中文路径 | 换到纯 ASCII 路径重新初始化 |
-| API 启动报连接失败 | PostgreSQL 未运行或端口不符 | 检查 55432 监听与 `DATABASE_URL` |
-| 前端请求 CORS 失败 | 端口不在允许列表 | 在 `.env` 的 `CORS_ORIGINS` 增加来源 |
-| 听力无声 | 浏览器自动播放限制 | 点击「播放全文」或任意句子触发用户手势 |
-| 集成测试建库失败 | `el_app` 无 `CREATEDB` | 执行 `ALTER ROLE el_app CREATEDB` |
+| TASK-EL-001 网页骨架 + 学习总览 + 计划流程 | `task-001-web-shell` | 人员 1 |
+| TASK-EL-002 后端 API（FastAPI + PostgreSQL） | 合入 main | 人员 2 |
+| TASK-EL-003 学习模块页面 | 合入 main | 人员 3 |
