@@ -1,0 +1,262 @@
+from datetime import date, datetime
+from decimal import Decimal
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+ExamTrack = Literal["CET4", "CET6", "IELTS"]
+SkillType = Literal["listening", "speaking", "reading", "writing", "vocabulary", "combined"]
+Phase = Literal["pre", "post"]
+
+
+class ORMModel(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+
+class MeOut(ORMModel):
+    learner_no: str
+    display_name: str
+
+
+class SegmentOut(BaseModel):
+    position: int
+    start_ms: int
+    end_ms: int
+    text: str
+
+
+class OptionOut(BaseModel):
+    key: str
+    text: str
+
+
+class QuestionOut(BaseModel):
+    question_no: str
+    exam_track: ExamTrack
+    skill_type: SkillType
+    difficulty: str
+    content_type: str
+    prompt: str
+    passage: str | None = None
+    options: list[OptionOut] = Field(default_factory=list)
+    knowledge_tags: list[str] = Field(default_factory=list)
+    score_value: float
+    audio_url: str | None = None
+    segments: list[SegmentOut] = Field(default_factory=list)
+    guiding_points: list[str] = Field(default_factory=list)
+    resource_no: str | None = None
+    resource_title: str | None = None
+
+
+class MistakeQuestionOut(QuestionOut):
+    answer_key: str | None = None
+    explanation: str | None = None
+
+
+class ResourceOut(BaseModel):
+    resource_no: str
+    title: str
+    summary: str
+    source_name: str
+    source_url: str | None
+    exam_tracks: list[str]
+    skill_types: list[str]
+    level_range: str | None
+    format: str
+    access_method: str
+    permission_status: str
+    permission_note: str | None
+    question_count: int = 0
+
+
+class PracticeSubmitIn(BaseModel):
+    answer: str = Field(min_length=0, max_length=4000)
+
+
+class PracticeResultOut(BaseModel):
+    attempt_no: str
+    question_no: str
+    status: str
+    is_correct: bool | None
+    score: float | None
+    score_value: float
+    answer_key: str | None
+    explanation: str | None
+    mistake_no: str | None = None
+    message: str
+
+
+class ListeningMarkIn(BaseModel):
+    segment_position: int = Field(ge=0)
+    marked: bool
+    note: str | None = Field(default=None, max_length=300)
+
+
+class ListeningMarkOut(BaseModel):
+    segment_position: int
+    note: str | None
+    marked_at: datetime
+
+
+class ListeningMarksOut(BaseModel):
+    question_no: str
+    marked_positions: list[int]
+    marks: list[ListeningMarkOut]
+
+
+class ListeningDetailOut(BaseModel):
+    question: QuestionOut
+    marked_positions: list[int]
+    marks: list[ListeningMarkOut]
+
+
+class VocabularyOut(BaseModel):
+    vocabulary_no: str
+    lemma: str
+    phonetic: str | None
+    part_of_speech: str | None
+    definitions: list[str]
+    examples: list[str]
+    source: str
+    saved: bool = False
+    status: str | None = None
+
+
+class VocabularyStatusIn(BaseModel):
+    status: Literal["new", "reviewing", "mastered"]
+
+
+class MistakeOut(BaseModel):
+    mistake_no: str
+    status: str
+    wrong_count: int
+    last_reviewed_at: datetime | None
+    created_at: datetime
+    question: MistakeQuestionOut
+
+
+class MistakeRetryIn(BaseModel):
+    answer: str = Field(min_length=0, max_length=4000)
+
+
+class MistakeRetryOut(BaseModel):
+    mistake_no: str
+    status: str
+    is_correct: bool
+    answer_key: str | None
+    explanation: str | None
+    message: str
+
+
+class MistakeStatusIn(BaseModel):
+    status: Literal["new", "reviewing", "cleared"]
+
+
+class BlueprintOut(ORMModel):
+    blueprint_no: str
+    title: str
+    exam_track: ExamTrack
+    version: str
+    skill_type: SkillType
+    question_count: int
+    total_points: float
+    duration_minutes: int
+    rubric_version: str
+    form_variants: list[str] = Field(default_factory=list)
+
+
+class AssessmentQuestionOut(QuestionOut):
+    position: int
+    points: float
+
+
+class SkillScoreOut(BaseModel):
+    skill_type: str
+    score: float
+    max_score: float
+    scale_id: str
+
+
+class AttemptSummaryOut(BaseModel):
+    test_attempt_no: str
+    phase: Phase
+    status: str
+    total_score: float
+    max_total: float
+    scale_id: str
+    rubric_version: str
+    submitted_at: datetime | None
+    skills: list[SkillScoreOut]
+    pending_skills: list[str]
+
+
+class AssessmentFormOut(BaseModel):
+    blueprint: BlueprintOut
+    form_no: str
+    variant: str
+    phase: Phase
+    duration_minutes: int
+    questions: list[AssessmentQuestionOut]
+    latest_attempt: AttemptSummaryOut | None = None
+    notice: str
+
+
+class AnswerIn(BaseModel):
+    question_no: str
+    answer: str = Field(min_length=0, max_length=4000)
+
+
+class AssessmentSubmitIn(BaseModel):
+    answers: list[AnswerIn] = Field(default_factory=list)
+
+
+class AttemptQuestionResult(BaseModel):
+    question_no: str
+    position: int
+    skill_type: str
+    prompt: str
+    options: list[OptionOut]
+    points: float
+    answer: str | None
+    answer_key: str | None
+    is_correct: bool | None
+    explanation: str | None
+    content_type: str
+
+
+class AttemptResultOut(AttemptSummaryOut):
+    answers: list[AttemptQuestionResult]
+
+
+class ProgressOut(BaseModel):
+    exam_track: ExamTrack
+    scale_id: str
+    pre: AttemptSummaryOut | None
+    post: AttemptSummaryOut | None
+    delta: dict
+    pending_skills: list[str]
+    notice: str
+
+
+class ExternalExamResultIn(BaseModel):
+    exam_track: ExamTrack
+    exam_date: date
+    total_score: float = Field(ge=0)
+    evidence_ref: str | None = Field(default=None, max_length=200)
+    note: str | None = Field(default=None, max_length=300)
+
+
+class ExternalExamResultOut(ORMModel):
+    result_no: str
+    exam_track: ExamTrack
+    exam_date: date
+    total_score: float
+    scale_id: str
+    evidence_ref: str | None
+    note: str | None
+    created_at: datetime
+
+
+class ExerciseSetOut(BaseModel):
+    resource: ResourceOut | None
+    questions: list[QuestionOut]
