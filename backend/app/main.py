@@ -5,7 +5,17 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from .config import settings
-from .routers import assessments, common, exam_results, mistakes, practice, progress, resources, vocabulary
+from .routers import (
+    assessments,
+    common,
+    exam_results,
+    mistakes,
+    plans,
+    practice,
+    progress,
+    resources,
+    vocabulary,
+)
 
 app = FastAPI(
     title="LinguaHub EL 学习模块 API",
@@ -30,6 +40,7 @@ app.mount("/media", StaticFiles(directory=str(media_dir)), name="media")
 
 for router in (
     common.router,
+    plans.router,
     resources.router,
     practice.router,
     vocabulary.router,

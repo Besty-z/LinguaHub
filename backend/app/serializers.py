@@ -9,7 +9,6 @@ from .models import (
     Resource,
     SkillScore,
     TestAttempt,
-    TestForm,
     TestFormQuestion,
 )
 from .services.scoring import is_objective

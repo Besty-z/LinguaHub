@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from ..constants import EXAM_TRACKS, SKILLS
 from ..db import get_db
 from ..models import ExerciseQuestion, Resource
-from ..schemas import QuestionOut, ResourceOut
+from ..schemas import ResourceOut
 from ..serializers import count_questions, question_payload, resource_payload
 from .common import get_learner  # noqa: F401  确保演示学习者存在
 

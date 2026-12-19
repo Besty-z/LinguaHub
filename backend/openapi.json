@@ -56,6 +56,342 @@
         }
       }
     },
+    "/api/plans": {
+      "get": {
+        "tags": [
+          "学习计划"
+        ],
+        "summary": "学习计划列表",
+        "operationId": "list_plans_api_plans_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PlanOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Plans Api Plans Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "学习计划"
+        ],
+        "summary": "创建学习计划",
+        "operationId": "create_plan_api_plans_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanCreateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/plans/{plan_no}": {
+      "get": {
+        "tags": [
+          "学习计划"
+        ],
+        "summary": "学习计划详情",
+        "operationId": "read_plan_api_plans__plan_no__get",
+        "parameters": [
+          {
+            "name": "plan_no",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Plan No"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "学习计划"
+        ],
+        "summary": "修改学习计划",
+        "operationId": "update_plan_api_plans__plan_no__patch",
+        "parameters": [
+          {
+            "name": "plan_no",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Plan No"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanUpdateIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/plans/{plan_no}/activities": {
+      "get": {
+        "tags": [
+          "学习计划"
+        ],
+        "summary": "List Activities",
+        "operationId": "list_activities_api_plans__plan_no__activities_get",
+        "parameters": [
+          {
+            "name": "plan_no",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Plan No"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PlanActivityOut"
+                  },
+                  "title": "Response List Activities Api Plans  Plan No  Activities Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "学习计划"
+        ],
+        "summary": "Create Activity",
+        "operationId": "create_activity_api_plans__plan_no__activities_post",
+        "parameters": [
+          {
+            "name": "plan_no",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Plan No"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanActivityCreateIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanActivityOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/plans/{plan_no}/activities/{activity_no}": {
+      "patch": {
+        "tags": [
+          "学习计划"
+        ],
+        "summary": "Update Activity",
+        "operationId": "update_activity_api_plans__plan_no__activities__activity_no__patch",
+        "parameters": [
+          {
+            "name": "plan_no",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Plan No"
+            }
+          },
+          {
+            "name": "activity_no",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Activity No"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanActivityStatusIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanActivityOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/overview": {
+      "get": {
+        "tags": [
+          "学习计划"
+        ],
+        "summary": "学习总览",
+        "operationId": "overview_api_overview_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Overview Api Overview Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/resources": {
       "get": {
         "tags": [
@@ -183,6 +519,7 @@
               "application/json": {
                 "schema": {
                   "type": "object",
+                  "additionalProperties": true,
                   "title": "Response Get Resource Api Resources  Resource No  Get"
                 }
               }
@@ -2401,6 +2738,312 @@
         ],
         "title": "OptionOut"
       },
+      "PlanActivityCreateIn": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "skill": {
+            "type": "string",
+            "enum": [
+              "LISTENING",
+              "SPEAKING",
+              "READING",
+              "WRITING",
+              "VOCABULARY"
+            ],
+            "title": "Skill"
+          },
+          "scheduledDate": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scheduleddate"
+          },
+          "sortOrder": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Sortorder",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "skill"
+        ],
+        "title": "PlanActivityCreateIn"
+      },
+      "PlanActivityOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "skill": {
+            "type": "string",
+            "enum": [
+              "LISTENING",
+              "SPEAKING",
+              "READING",
+              "WRITING",
+              "VOCABULARY"
+            ],
+            "title": "Skill"
+          },
+          "done": {
+            "type": "boolean",
+            "title": "Done"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "skill",
+          "done"
+        ],
+        "title": "PlanActivityOut"
+      },
+      "PlanActivityStatusIn": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "in_progress",
+              "completed",
+              "skipped"
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "PlanActivityStatusIn"
+      },
+      "PlanCreateIn": {
+        "properties": {
+          "exam": {
+            "type": "string",
+            "enum": [
+              "CET4",
+              "CET6",
+              "IELTS"
+            ],
+            "title": "Exam"
+          },
+          "startLevel": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Startlevel"
+          },
+          "targetScore": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Targetscore"
+          },
+          "weeks": {
+            "type": "integer",
+            "maximum": 52.0,
+            "minimum": 1.0,
+            "title": "Weeks"
+          },
+          "dailyMinutes": {
+            "type": "integer",
+            "maximum": 600.0,
+            "minimum": 15.0,
+            "title": "Dailyminutes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "exam",
+          "startLevel",
+          "targetScore",
+          "weeks",
+          "dailyMinutes"
+        ],
+        "title": "PlanCreateIn"
+      },
+      "PlanOut": {
+        "properties": {
+          "exam": {
+            "type": "string",
+            "enum": [
+              "CET4",
+              "CET6",
+              "IELTS"
+            ],
+            "title": "Exam"
+          },
+          "startLevel": {
+            "type": "string",
+            "title": "Startlevel"
+          },
+          "targetScore": {
+            "type": "number",
+            "title": "Targetscore"
+          },
+          "weeks": {
+            "type": "integer",
+            "title": "Weeks"
+          },
+          "dailyMinutes": {
+            "type": "integer",
+            "title": "Dailyminutes"
+          },
+          "planNo": {
+            "type": "string",
+            "title": "Planno"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "Draft",
+              "Active",
+              "Paused",
+              "Completed",
+              "Cancelled"
+            ],
+            "title": "Status"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "exam",
+          "startLevel",
+          "targetScore",
+          "weeks",
+          "dailyMinutes",
+          "planNo",
+          "status",
+          "createdAt"
+        ],
+        "title": "PlanOut"
+      },
+      "PlanUpdateIn": {
+        "properties": {
+          "exam": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "CET4",
+                  "CET6",
+                  "IELTS"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exam"
+          },
+          "startLevel": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 32,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Startlevel"
+          },
+          "targetScore": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Targetscore"
+          },
+          "weeks": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 52.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weeks"
+          },
+          "dailyMinutes": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 600.0,
+                "minimum": 15.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dailyminutes"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "Draft",
+                  "Active",
+                  "Paused",
+                  "Completed",
+                  "Cancelled"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "title": "PlanUpdateIn"
+      },
       "PracticeResultOut": {
         "properties": {
           "attempt_no": {
@@ -2544,6 +3187,7 @@
             ]
           },
           "delta": {
+            "additionalProperties": true,
             "type": "object",
             "title": "Delta"
           },
@@ -2878,6 +3522,13 @@
           "type": {
             "type": "string",
             "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
           }
         },
         "type": "object",

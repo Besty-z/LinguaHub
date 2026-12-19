@@ -2,7 +2,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 ExamTrack = Literal["CET4", "CET6", "IELTS"]
 SkillType = Literal["listening", "speaking", "reading", "writing", "vocabulary", "combined"]
@@ -16,6 +16,70 @@ class ORMModel(BaseModel):
 class MeOut(ORMModel):
     learner_no: str
     display_name: str
+
+
+class PlanCreateIn(BaseModel):
+    exam: ExamTrack
+    startLevel: str = Field(min_length=1, max_length=32)
+    targetScore: Decimal = Field(gt=0)
+    weeks: int = Field(ge=1, le=52)
+    dailyMinutes: int = Field(ge=15, le=600)
+
+    @model_validator(mode="after")
+    def validate_score_scale(self) -> "PlanCreateIn":
+        if not self.startLevel.strip():
+            raise ValueError("请填写英语起点")
+        maximum = Decimal("9") if self.exam == "IELTS" else Decimal("710")
+        minimum = Decimal("0") if self.exam == "IELTS" else Decimal("220")
+        if self.targetScore < minimum:
+            raise ValueError("目标分数低于当前考试量尺下限")
+        if self.targetScore > maximum:
+            raise ValueError("目标分数超出当前考试量尺")
+        if self.exam == "IELTS" and self.targetScore * 2 != (
+            self.targetScore * 2
+        ).to_integral_value():
+            raise ValueError("雅思目标分数按 0.5 分递增")
+        if self.exam != "IELTS" and self.targetScore != self.targetScore.to_integral_value():
+            raise ValueError("四六级目标分数必须为整数")
+        return self
+
+
+class PlanUpdateIn(BaseModel):
+    exam: ExamTrack | None = None
+    startLevel: str | None = Field(default=None, min_length=1, max_length=32)
+    targetScore: Decimal | None = Field(default=None, gt=0)
+    weeks: int | None = Field(default=None, ge=1, le=52)
+    dailyMinutes: int | None = Field(default=None, ge=15, le=600)
+    status: Literal["Draft", "Active", "Paused", "Completed", "Cancelled"] | None = None
+
+
+class PlanOut(BaseModel):
+    exam: ExamTrack
+    startLevel: str
+    targetScore: float
+    weeks: int
+    dailyMinutes: int
+    planNo: str
+    status: Literal["Draft", "Active", "Paused", "Completed", "Cancelled"]
+    createdAt: datetime
+
+
+class PlanActivityCreateIn(BaseModel):
+    title: str = Field(min_length=1, max_length=120)
+    skill: Literal["LISTENING", "SPEAKING", "READING", "WRITING", "VOCABULARY"]
+    scheduledDate: date | None = None
+    sortOrder: int = Field(default=0, ge=0)
+
+
+class PlanActivityStatusIn(BaseModel):
+    status: Literal["pending", "in_progress", "completed", "skipped"]
+
+
+class PlanActivityOut(BaseModel):
+    id: str
+    title: str
+    skill: Literal["LISTENING", "SPEAKING", "READING", "WRITING", "VOCABULARY"]
+    done: bool
 
 
 class SegmentOut(BaseModel):

@@ -5,7 +5,7 @@ from sqlalchemy.engine import make_url
 
 ADMIN_URL = os.environ.get(
     "TEST_DATABASE_URL",
-    "postgresql+psycopg://el_app:el_app_pwd@127.0.0.1:55432/postgres",
+    "postgresql+psycopg://englishlearn:englishlearn@127.0.0.1:55433/englishlearn_test",
 )
 TEST_DB = "lingualab_el_test"
 _admin = make_url(ADMIN_URL)

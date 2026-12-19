@@ -9,10 +9,10 @@ class Settings(BaseSettings):
     """运行配置。第一版不接入登录，使用固定演示学习者。"""
 
     database_url: str = (
-        "postgresql+psycopg://el_app:el_app_pwd@127.0.0.1:55432/lingualab_el"
+        "postgresql+psycopg://englishlearn:englishlearn@127.0.0.1:55432/lingualab_el"
     )
     test_database_url: str = (
-        "postgresql+psycopg://el_app:el_app_pwd@127.0.0.1:55432/postgres"
+        "postgresql+psycopg://englishlearn:englishlearn@127.0.0.1:55433/englishlearn_test"
     )
     demo_learner_no: str = "LRN-2026-0001"
     cors_origins: str = "http://127.0.0.1:5173,http://localhost:5173"

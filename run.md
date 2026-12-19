@@ -1,6 +1,6 @@
 # LinguaHub 运行说明（EL 学习模块）
 
-本文件说明学习练习、资料与测评模块（TASK-EL-003）的运行、测试与验证方式。学习总览与学习计划页面由网页负责人维护，本模块不修改其文件。
+本文件说明当前集成版本的网页、学习计划 API、学习模块 API、数据库和测试运行方式。
 
 ## 1. 目录结构
 
@@ -38,16 +38,16 @@ LinguaHub/
 postgresql+psycopg://el_app:el_app_pwd@127.0.0.1:55432/lingualab_el
 ```
 
-### 方式 A：Docker Compose（推荐给其他成员）
+### 方式 A：Docker Compose（推荐）
 
-由后端负责人维护的 Compose 服务暴露 5432 或 55432，然后创建角色与库：
+在仓库根目录启动开发库和隔离的测试库：
 
-```sql
-CREATE ROLE el_app LOGIN PASSWORD 'el_app_pwd' CREATEDB;
-CREATE DATABASE lingualab_el OWNER el_app;
+```powershell
+docker compose -f backend/docker-compose.yml up -d db test-db
+Copy-Item .env.example .env
 ```
 
-> 集成测试使用 `TEST_DATABASE_URL` 连接同一实例的 `postgres` 库，并自动创建/删除 `lingualab_el_test` 与 `lingualab_el_migration`，因此 `el_app` 需要 `CREATEDB` 权限。
+Compose 会创建 `lingualab_el` 开发库和 `englishlearn_test` 测试库。集成测试只在测试库容器中创建和删除临时数据库，不会清理开发库。
 
 ### 方式 B：本地二进制（本机实际使用）
 
@@ -78,12 +78,12 @@ PY
 ## 4. 后端启动
 
 ```powershell
-cd backend
-py -3.12 -m venv ..\.venv
-..\.venv\Scripts\python.exe -m pip install -i https://mirrors.aliyun.com/pypi/simple/ -r requirements.txt
-..\.venv\Scripts\python.exe -m alembic upgrade head
-..\.venv\Scripts\python.exe -m app.seed --reset
-..\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+Set-Location backend
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -i https://mirrors.aliyun.com/pypi/simple/ -e ".[dev]"
+.\.venv\Scripts\alembic.exe upgrade head
+.\.venv\Scripts\python.exe -m app.seed --reset
+.\.venv\Scripts\uvicorn.exe app.main:app --host 127.0.0.1 --port 8000
 ```
 
 - 健康检查：`GET http://127.0.0.1:8000/api/health`
@@ -91,14 +91,7 @@ py -3.12 -m venv ..\.venv
 - 种子数据：13 条资料、10 个词条、36 道题、3 份蓝图（四/六级与雅思各 A/B 卷）
 - `--reset` 会清空并重建演示数据；不传则追加（重复执行会因学习者编号唯一而失败，演示环境请始终带 `--reset`）
 
-### 环境变量（项目根目录 `.env`）
-
-```text
-DATABASE_URL=postgresql+psycopg://el_app:el_app_pwd@127.0.0.1:55432/lingualab_el
-TEST_DATABASE_URL=postgresql+psycopg://el_app:el_app_pwd@127.0.0.1:55432/postgres
-DEMO_LEARNER_NO=LRN-2026-0001
-CORS_ORIGINS=http://127.0.0.1:5173,http://localhost:5173
-```
+环境变量模板见仓库根目录 `.env.example`。前端计划页使用 `/api/plans` 与 `/api/overview`；学习模块共用同一 FastAPI 应用和 PostgreSQL 数据库。
 
 第一版未接入登录，后端按 `DEMO_LEARNER_NO` 使用固定演示学习者；认证方案确认后替换 `get_learner` 依赖即可。
 
@@ -117,7 +110,7 @@ npm run dev
 ```powershell
 # 后端：单元 + 真实 PostgreSQL 集成 + 迁移上下滚动
 cd backend
-..\.venv\Scripts\python.exe -m pytest
+\.venv\Scripts\python.exe -m pytest
 
 # 前端：逻辑与中文标签映射单元测试
 cd ..\web

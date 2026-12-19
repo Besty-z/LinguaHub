@@ -60,6 +60,7 @@ class LearningPlan(TimestampMixin, Base):
     exam_track: Mapped[str] = mapped_column(String(8), nullable=False)
     start_level: Mapped[str] = mapped_column(String(32), nullable=False)
     target_score: Mapped[Decimal] = mapped_column(Numeric(6, 1), nullable=False)
+    daily_minutes: Mapped[int] = mapped_column(Integer, nullable=False, default=60)
     scale_id: Mapped[str] = mapped_column(String(24), nullable=False)
     start_date: Mapped[date] = mapped_column(Date, nullable=False)
     end_date: Mapped[date] = mapped_column(Date, nullable=False)
