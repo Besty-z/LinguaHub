@@ -10,3 +10,4 @@
   - 文档：`run.md`、`ADR-EL-002`、`4-checklist-EL.md`、`5-scenario-EL.md`、变更单 CHG-2026-12-19-001。
 - 边界：演示数据为自编示例，听力音频为合成提示音；资料仅登记来源链接；口语/写作未接入自动评分。
 - feat(EL)：集成 TASK-EL-002 后端计划 API，与学习模块共用 FastAPI、PostgreSQL 和 Alembic；新增每日学习分钟字段及计划活动/总览接口，前端路径和字段对齐 `/api/plans` 契约。
+- fix(EL)：合并最新网页后端集成并修复运行问题；恢复 Bootstrap/Font Awesome 样式与 Playwright 依赖，修正 E2E Python 路径和 Vitest 测试范围。验证后端 55 项、前端 42 项、Chromium E2E 7 项及生产构建均通过（CHG-2026-12-19-003）。
