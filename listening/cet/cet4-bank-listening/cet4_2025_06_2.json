@@ -1,0 +1,364 @@
+{
+  "level": "cet4",
+  "id": "2025_06_2",
+  "title": "2025年6月 第2套",
+  "year": 2025,
+  "month": 6,
+  "set": "2",
+  "hasAudio": true,
+  "counts": {
+    "listening": 25
+  },
+  "questions": [
+    {
+      "no": 1,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "1",
+      "options": {
+        "A": "They are young teenagers from Atlanta",
+        "C": "They completed the race in less than 40 minutes",
+        "B": "They won this year’s 7 Mile Bridge Run",
+        "D": "They are both students at Marathon High School"
+      },
+      "answer": "B",
+      "groupNote": "Questions 1 and 2 are based on the news report you have just heard"
+    },
+    {
+      "no": 2,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "2",
+      "options": {
+        "A": "It drew competitors from more than 40 countries",
+        "B": "It is watched live online by fans all over the world",
+        "C": "It closed the city of Big Pine Key to traffic for three hours",
+        "D": "It is one of the most popular running events in the southeastern U.S."
+      },
+      "answer": "D",
+      "groupNote": "Questions 1 and 2 are based on the news report you have just heard"
+    },
+    {
+      "no": 3,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "3",
+      "options": {
+        "A": "He was once a full-time ambassador",
+        "C": "He became an astronaut in 2015",
+        "B": "He was soon to retire from the army",
+        "D": "He used to be a helicopter pilot"
+      },
+      "answer": "D",
+      "groupNote": "Questions 3 and 4 are based on the news report you have just heard"
+    },
+    {
+      "no": 4,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "4",
+      "options": {
+        "A": "It has been unbelievably exciting and rewarding",
+        "B": "It has been extraordinarily tough and demanding",
+        "C": "It has contributed a great deal to human flights to space",
+        "D": "It has given him exceptional privilege as an ambassador."
+      },
+      "answer": "A",
+      "groupNote": "Questions 3 and 4 are based on the news report you have just heard"
+    },
+    {
+      "no": 5,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "5",
+      "options": {
+        "A": "They are known for their loyalty to their owners",
+        "C": "They are regular visitors to the store",
+        "B": "They are brought in by the store’s customers",
+        "D": "They are pets kept by the store staff"
+      },
+      "answer": "C",
+      "groupNote": "Questions 5 to 7 are based on the news report you have just heard"
+    },
+    {
+      "no": 6,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "6",
+      "options": {
+        "A": "It might be a nuisance to the loyal shoppers",
+        "C": "It might be 12 months old",
+        "B": "It might have been abandoned by its owner",
+        "D": "It might have got lost"
+      },
+      "answer": "D",
+      "groupNote": "Questions 5 to 7 are based on the news report you have just heard"
+    },
+    {
+      "no": 7,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "7",
+      "options": {
+        "A": "Feed the cats",
+        "C": "Sit in the shop aisles",
+        "B": "Remove any store signs",
+        "D": "Bring in pets with them"
+      },
+      "answer": "A",
+      "groupNote": "Questions 5 to 7 are based on the news report you have just heard"
+    },
+    {
+      "no": 8,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "8",
+      "options": {
+        "A": "Sharing her room with friends",
+        "C": "Living off campus",
+        "B": "Cutting down her living expenses",
+        "D": "Moving to the city center"
+      },
+      "answer": "C",
+      "groupNote": "Questions 8 to 11 are based on the conversation you have just heard"
+    },
+    {
+      "no": 9,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "9",
+      "options": {
+        "A": "The facilities available",
+        "C": "Changes in living conditions",
+        "B": "Various costs involved",
+        "D": "The distance to her home"
+      },
+      "answer": "B",
+      "groupNote": "Questions 8 to 11 are based on the conversation you have just heard"
+    },
+    {
+      "no": 10,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "10",
+      "options": {
+        "A": "Went through much trouble",
+        "C": "Studied on the bus",
+        "B": "Commuted to save money",
+        "D": "Lived on campus"
+      },
+      "answer": "C",
+      "groupNote": "Questions 8 to 11 are based on the conversation you have just heard"
+    },
+    {
+      "no": 11,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "11",
+      "options": {
+        "A": "Discuss the matter with the woman’s mother",
+        "C": "Try his best to persuade his wife",
+        "B": "Make a decision within a few days",
+        "D": "Weigh the benefits against the disadvantages."
+      },
+      "answer": "A",
+      "groupNote": "Questions 8 to 11 are based on the conversation you have just heard"
+    },
+    {
+      "no": 12,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "12",
+      "options": {
+        "A": "Interviewing the man",
+        "C": "Choosing a present for her nephew",
+        "B": "Looking for Lawrence",
+        "D": "Helping the man with his shopping"
+      },
+      "answer": "C",
+      "groupNote": "Questions 12 to 15 are based on the conversation you have just heard"
+    },
+    {
+      "no": 13,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "13",
+      "options": {
+        "A": "Quite educational",
+        "C": "Driven by batteries",
+        "B": "Incredibly popular",
+        "D": "Obviously childish"
+      },
+      "answer": "B",
+      "groupNote": "Questions 12 to 15 are based on the conversation you have just heard"
+    },
+    {
+      "no": 14,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "14",
+      "options": {
+        "A": "One he loves for helping exercise his mind",
+        "C": "One he finds interesting and challenging",
+        "B": "One he can play together with his sister",
+        "D": "One he can play either alone or in a group"
+      },
+      "answer": "B",
+      "groupNote": "Questions 12 to 15 are based on the conversation you have just heard"
+    },
+    {
+      "no": 15,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "15",
+      "options": {
+        "A": "It has been enjoyed by kids for decades",
+        "C": "It has been played both indoors and outdoors",
+        "B": "It always reminds people of times of war",
+        "D": "It distinguishes itself as one of the oldest games"
+      },
+      "answer": "A",
+      "groupNote": "Questions 12 to 15 are based on the conversation you have just heard"
+    },
+    {
+      "no": 16,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "16",
+      "options": {
+        "A": "A display of a variety of products increases consumers’ interest",
+        "B": "Too many choices decrease one’s desire to buy",
+        "C": "Fewer choices lead to lower customer satisfaction",
+        "D": "Customers given more choices are more likely to get confused"
+      },
+      "answer": "B",
+      "groupNote": "Questions 16 to 18 are based on the passage you have just heard"
+    },
+    {
+      "no": 17,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "17",
+      "options": {
+        "A": "What kind of display results in more sales",
+        "B": "What kind of display creates more interest",
+        "C": "What kind of display attracts a greater crowd of customers",
+        "D": "What kind of display leads to greater customer satisfaction"
+      },
+      "answer": "A",
+      "groupNote": "Questions 16 to 18 are based on the passage you have just heard"
+    },
+    {
+      "no": 18,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "18",
+      "options": {
+        "A": "There are situations where customers buy nothing",
+        "B": "There are tricks to increase customer satisfaction",
+        "C": "There are ways to predict customer preferences:",
+        "D": "There are rules that motivate customers to buy"
+      },
+      "answer": "D",
+      "groupNote": "Questions 16 to 18 are based on the passage you have just heard"
+    },
+    {
+      "no": 19,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "19",
+      "options": {
+        "A": "Stressful",
+        "C": "Worthwhile",
+        "B": "Burdensome",
+        "D": "Energy-boosting"
+      },
+      "answer": "C",
+      "groupNote": "Questions 19 to 21 are based on the passage you have just heard"
+    },
+    {
+      "no": 20,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "20",
+      "options": {
+        "A": "By linking it with employees’ salary",
+        "C": "By improving work schedules",
+        "B": "By taking it as the New Year resolution",
+        "D": "By making it part of the job"
+      },
+      "answer": "D",
+      "groupNote": "Questions 19 to 21 are based on the passage you have just heard"
+    },
+    {
+      "no": 21,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "21",
+      "options": {
+        "A": "It was very important to their well-being",
+        "C": "It was an outlet for their personal fulfillment",
+        "B": "It had taken little of their spare time",
+        "D": "It helped improve their working environment."
+      },
+      "answer": "A",
+      "groupNote": "Questions 19 to 21 are based on the passage you have just heard"
+    },
+    {
+      "no": 22,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "22",
+      "options": {
+        "A": "It amounts to 2,000 tons daily",
+        "C": "It is estimated at 11% of the UK’s total food supply",
+        "B": "It mostly comes from supermarkets",
+        "D": "It has a lot to do with independent luxury food suppliers"
+      },
+      "answer": "B",
+      "groupNote": "Questions 22 to 25 are based on the passage you have just heard"
+    },
+    {
+      "no": 23,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "23",
+      "options": {
+        "A": "It rents bicycles to deliver food",
+        "C": "It delivers luxury hand-made food",
+        "B": "It sells sought-after coffee beans",
+        "D": "It recycles waste food from the city"
+      },
+      "answer": "C",
+      "groupNote": "Questions 22 to 25 are based on the passage you have just heard"
+    },
+    {
+      "no": 24,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "24",
+      "options": {
+        "A": "It pays special attention to the size and shape of its products",
+        "B": "It tries to escape the constraints of the current food system",
+        "C": "It cooperates closely with local producers",
+        "D": "It aims to provide high-quality products"
+      },
+      "answer": "D",
+      "groupNote": "Questions 22 to 25 are based on the passage you have just heard"
+    },
+    {
+      "no": 25,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "25",
+      "options": {
+        "A": "To ensure a regular supply",
+        "C": "To make up for the waste products",
+        "B": "To maintain a unique menu",
+        "D": "To meet customers’ urgent demand"
+      },
+      "answer": "A",
+      "groupNote": "Questions 22 to 25 are based on the passage you have just heard"
+    }
+  ]
+}

@@ -11,6 +11,8 @@ listening/
     tracks.json            听力题库索引（套次 → 原文/时间轴/音频路径）
     cet6-transcripts/      六级 37 套听力原文与句级时间轴
     cet4-transcripts/      四级 15 套听力原文与逐题解析摘要
+    cet6-zhenti-listening/ 从六级真题文本拆出的 39 套听力题干
+    cet4-bank-listening/   从四级题库拆出的 8 套听力题 JSON
     audio/
       cet4/<年>_<月>_<套>/listening.mp3   四级 29 套听力音频
       cet6/<年>_<月>_<套>/listening.mp3   六级 37 套听力音频（2017-06 至 2025-12）
@@ -28,6 +30,8 @@ listening/
 | `tracks.json` | 37 套六级听力索引，含 `markdown`、`transcript`、`timings`、`audio` 路径 |
 | `cet6-transcripts/` | 37 套六级听力：`*.md` 原文（按 Conversation / Passage / Recording 分段）、`*.transcript.json` 句级结构、`*.timings.json` 句级时间轴 |
 | `cet4-transcripts/` | 四级 15 套听力原文与逐题解析摘要（2023-03 至 2026-06，按套次命名 `2025-06-1.md`） |
+| `cet6-zhenti-listening/` | 从 `../reading/cet/cet6-zhenti-txt/` 拆出的 39 套六级听力题干（Section A–C 题目与选项），按套次命名 `2024-06_01.txt` |
+| `cet4-bank-listening/` | 从 `../reading/cet/cet4-bank-json/` 拆出的 8 套四级听力题 JSON，每套 25 题（`questions` 含题干、选项、答案） |
 | `audio/cet4/`、`audio/cet6/` | 四级 29 套、六级 37 套听力音频（`<年>_<月>_<套>/listening.mp3`），合计约 420 MB |
 
 来源：

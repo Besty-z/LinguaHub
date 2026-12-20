@@ -1,0 +1,364 @@
+{
+  "level": "cet4",
+  "id": "2024_06_1",
+  "title": "2024年6月 第1套",
+  "year": 2024,
+  "month": 6,
+  "set": "1",
+  "hasAudio": true,
+  "counts": {
+    "listening": 25
+  },
+  "questions": [
+    {
+      "no": 1,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "1",
+      "options": {
+        "A": "Due to a fire alarm in their apartments",
+        "C": "Due to the water used to extinguish the flames",
+        "B": "Because of the smoke and heat damage",
+        "D": "Because of the collapse of the three-story building"
+      },
+      "answer": "B",
+      "groupNote": "Questions 1 and 2 are based on the news report you have just heard"
+    },
+    {
+      "no": 2,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "2",
+      "options": {
+        "A": "Investigating the cause of the incident",
+        "C": "Rescuing he businessmen trapped in the building",
+        "B": "Helping search for the suspect of the crime",
+        "D": "Checking town records for the property developer."
+      },
+      "answer": "A",
+      "groupNote": "Questions 1 and 2 are based on the news report you have just heard"
+    },
+    {
+      "no": 3,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "3",
+      "options": {
+        "A": "It plays a less important role in one's health than nutrient intake",
+        "B": "It impacts people’s health to a lesser degree than sun exposure",
+        "C": "It is associated with people’s mental health conditions",
+        "D": "It is linked with older adult’s symptoms of depression"
+      },
+      "answer": "C",
+      "groupNote": "Questions 3 and 4 are based on the news report you have just heard"
+    },
+    {
+      "no": 4,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "4",
+      "options": {
+        "A": "It was indefinite",
+        "C": "It was straightforward",
+        "B": "It was systematic",
+        "D": "It was insignificant."
+      },
+      "answer": "D",
+      "groupNote": "Questions 3 and 4 are based on the news report you have just heard"
+    },
+    {
+      "no": 5,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "5",
+      "options": {
+        "A": "It has helped solve several murder cases",
+        "C": "It has surpassed its mother in performance",
+        "B": "It has become a star police dog in Beijing",
+        "D": "it has done better than naturally born dogs"
+      },
+      "answer": "D",
+      "groupNote": "Questions 5 to 7 are based on the news report you have just heard"
+    },
+    {
+      "no": 6,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "6",
+      "options": {
+        "A": "To speed up investigation into criminal cases",
+        "C": "To cut down training expenses",
+        "B": "To test the feasibility of cloning technology",
+        "D": "To reduce their training time"
+      },
+      "answer": "D",
+      "groupNote": "Questions 5 to 7 are based on the news report you have just heard"
+    },
+    {
+      "no": 7,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "7",
+      "options": {
+        "A": "Cloning is too complicated a process",
+        "C": "Cloning is ethically controversial",
+        "B": "The technology is yet to be accepted",
+        "D": "The technology is too expensive"
+      },
+      "answer": "D",
+      "groupNote": "Questions 5 to 7 are based on the news report you have just heard"
+    },
+    {
+      "no": 8,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "8",
+      "options": {
+        "A": "He read it somewhere online",
+        "C": "He read an article reviewing it",
+        "B": "He heard about it from a coworker",
+        "D": "He watched a TV series based on it"
+      },
+      "answer": "B",
+      "groupNote": "Questions 8 to 11 are based on the conversation you have just heard"
+    },
+    {
+      "no": 9,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "9",
+      "options": {
+        "A": "His publications",
+        "C": "His address",
+        "B": "His first book",
+        "D": "His name"
+      },
+      "answer": "D",
+      "groupNote": "Questions 8 to 11 are based on the conversation you have just heard"
+    },
+    {
+      "no": 10,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "10",
+      "options": {
+        "A": "Collect a lot more data",
+        "C": "Clarify many new concepts",
+        "B": "Relax a bit less often",
+        "D": "Read more reference books"
+      },
+      "answer": "A",
+      "groupNote": "Questions 8 to 11 are based on the conversation you have just heard"
+    },
+    {
+      "no": 11,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "11",
+      "options": {
+        "A": "Find out the show's most interesting episodes",
+        "C": "Get an e-Copy of the book to read",
+        "B": "Watch the series together with the woman",
+        "D": "Check to see when the show starts."
+      },
+      "answer": "C",
+      "groupNote": "Questions 8 to 11 are based on the conversation you have just heard"
+    },
+    {
+      "no": 12,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "12",
+      "options": {
+        "A": "To check the prices of his farm produce",
+        "C": "To inquire about the vegetarian food festival",
+        "B": "To ask the way to the Newcastle City Hall",
+        "D": "To seek the man's help with her work on the farm"
+      },
+      "answer": "C",
+      "groupNote": "Questions 12 to 15 are based on the conversation you have just heard"
+    },
+    {
+      "no": 13,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "13",
+      "options": {
+        "A": "Bakers",
+        "C": "Vegetarians",
+        "B": "Vendors",
+        "D": "Organisers"
+      },
+      "answer": "B",
+      "groupNote": "Questions 12 to 15 are based on the conversation you have just heard"
+    },
+    {
+      "no": 14,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "14",
+      "options": {
+        "A": "The issuing of certificates to vendors",
+        "C": "The festival they are organising",
+        "B": "The completion of the baking task",
+        "D": "The deadline for application"
+      },
+      "answer": "D",
+      "groupNote": "Questions 12 to 15 are based on the conversation you have just heard"
+    },
+    {
+      "no": 15,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "15",
+      "options": {
+        "A": "The closing date of submission",
+        "C": "The details of the ceremony",
+        "B": "The website of his company",
+        "D": "The organiser’s address"
+      },
+      "answer": "A",
+      "groupNote": "Questions 12 to 15 are based on the conversation you have just heard"
+    },
+    {
+      "no": 16,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "16",
+      "options": {
+        "A": "Most scenic sites have been closed",
+        "C": "Health experts advise going outdoors",
+        "B": "Access to official campsites is limited",
+        "D": "People have more time during the summer"
+      },
+      "answer": "B",
+      "groupNote": "Questions 16 to 18 are based on the passage you have just heard"
+    },
+    {
+      "no": 17,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "17",
+      "options": {
+        "A": "It is strongly opposed by nearby residents",
+        "C": "It has caused environmental concerns",
+        "B": "It leads to much waste of public money",
+        "D": "It has created conflicts among campers"
+      },
+      "answer": "C",
+      "groupNote": "Questions 16 to 18 are based on the passage you have just heard"
+    },
+    {
+      "no": 18,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "18",
+      "options": {
+        "A": "Look for open land in Scotland",
+        "C": "Avoid getting close to wilderness",
+        "B": "Leave no trace of their camping",
+        "D": "Ask for permission from authorities."
+      },
+      "answer": "B",
+      "groupNote": "Questions 16 to 18 are based on the passage you have just heard"
+    },
+    {
+      "no": 19,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "19",
+      "options": {
+        "A": "They outcompete mythical creatures",
+        "C": "They truly exist in the Amazon region",
+        "B": "They usually mind their own business",
+        "D": "They resemble alarmingly large snakes"
+      },
+      "answer": "C",
+      "groupNote": "Questions 19 to 21 are based on the passage you have just heard"
+    },
+    {
+      "no": 20,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "20",
+      "options": {
+        "A": "Scar tissue from dolphins' fighting",
+        "C": "Unhealed wounds from snake bites",
+        "B": "Skin infection from water pollution",
+        "D": "Swimming along in seasonal floods"
+      },
+      "answer": "A",
+      "groupNote": "Questions 19 to 21 are based on the passage you have just heard"
+    },
+    {
+      "no": 21,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "21",
+      "options": {
+        "A": "It has been shrinking at an astonishing pace",
+        "B": "It has been placed under international protection",
+        "C": "It has been appealing to both freshwater and sea dolphins",
+        "D": "It has been abandoned as a battleground for male dolphins."
+      },
+      "answer": "B",
+      "groupNote": "Questions 19 to 21 are based on the passage you have just heard"
+    },
+    {
+      "no": 22,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "22",
+      "options": {
+        "A": "About 58% of young adults call parental support the new normal",
+        "B": "Most adult children enjoy increasing sources of financial support",
+        "C": "A full 70% of the young adults cannot afford to buy a car by themselves",
+        "D": "Most early adults cannot sustain their lifestyles without parental support"
+      },
+      "answer": "D",
+      "groupNote": "Questions 22 to 25 are based on the passage you have just heard"
+    },
+    {
+      "no": 23,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "23",
+      "options": {
+        "A": "It renders them dependent",
+        "C": "It makes them mentally immature",
+        "B": "It causes them to lose dignity",
+        "D": "It hinders them from getting ahead"
+      },
+      "answer": "A",
+      "groupNote": "Questions 22 to 25 are based on the passage you have just heard"
+    },
+    {
+      "no": 24,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "24",
+      "options": {
+        "A": "It challenges one's willpower",
+        "C": "It calls for due assistance",
+        "B": "It results from education",
+        "D": "It defines adulthood"
+      },
+      "answer": "D",
+      "groupNote": "Questions 22 to 25 are based on the passage you have just heard"
+    },
+    {
+      "no": 25,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "25",
+      "options": {
+        "A": "Current lifestyles",
+        "C": "College loans",
+        "B": "Poor budgeting",
+        "D": "Emergency expenses"
+      },
+      "answer": "C",
+      "groupNote": "Questions 22 to 25 are based on the passage you have just heard"
+    }
+  ]
+}
