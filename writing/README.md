@@ -7,9 +7,11 @@
 ```text
 writing/
   cet/
+    cet6-zhenti-writing/  六级真题中的作文与翻译部分（按套次）
     essays/        四六级作文范文（按主题与级别分册）
-    templates/     写作模板、例证库、翻译高频词表
-    methods/       题型方法、翻译素材、模拟卷（JSON）
+    templates/     写作模板与例证库
+    methods/       题型方法与模拟卷写作部分（JSON）
+    translation/   翻译方法与高频词表
   ielts/
     ielts-materials-writing/   Task 1 / Task 2 方法、话题、评分标准
     band-and-samples-task1/    Task 1 评分标准与教师范文（C15–C17）
@@ -20,20 +22,22 @@ writing/
 
 | 路径 | 说明 |
 | --- | --- |
+| `cet6-zhenti-writing/` | 从六级真题中拆出的 62 套作文题（Part I Writing：题目、要求与提纲）与翻译题（Part IV Translation），按套次命名 `2019-06_01.txt` |
 | `essays/adversity_cet4.pdf` 等 10 个文件 | 5 个主题 × 四/六级各一册：逆境、协作、勇气、创新、坚持，含题目与范文 |
 | `templates/四级写作万能模板.pdf` | 四级作文结构与句型模板 |
 | `templates/十大例证大全.pdf` | 通用论证例证素材 |
-| `templates/六级翻译高频词汇表 (2).xlsx` | 六级翻译高频词汇表 |
 | `methods/writing.json` | 作文题型分类（现象解释、观点选择、问题解决等）、每类结构、步骤与失分点 |
-| `methods/translation.json` | 翻译题型素材与方法 |
-| `methods/papers-cet4.json`、`papers-cet6.json` | 四/六级全真模拟卷，含 Writing 题目、写作提示与参考范文 |
+| `methods/mock-writing-cet4.json`、`mock-writing-cet6.json` | 四/六级模拟卷的写作部分（题目、写作提示与参考范文），已从整卷中拆出 |
+| `translation/translation.json` | 翻译题型素材与方法 |
+| `translation/六级翻译高频词汇表.xlsx` | 六级翻译高频词汇表 |
 
 来源与许可证：
 
 - `ZhaoyuanLiu23/CET-Prompt-Hub`，MIT，见 `LICENSE-CET-Prompt-Hub.txt`。
 - `inter-world999/cet46-sprint`，MIT，见 `LICENSE-cet46-sprint.txt`。
+- `cet6-zhenti-writing/` 来自 `AndrewYuZhenYu/cet6_exam_questions_txt_collection`（未声明开源许可证，仅用于个人学习），与 `../reading/cet/cet6-zhenti-txt/` 同源，已按题型拆开。
 
-真题作文题目另见 `../reading/cet/cet6-zhenti-txt/` 中每套试卷的 Writing 部分。
+翻译同属卷面输出题，单独放在 `translation/`，不与作文混放。
 
 ## ielts/：雅思写作
 

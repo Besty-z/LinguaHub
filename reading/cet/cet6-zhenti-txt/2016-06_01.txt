@@ -1,9 +1,3 @@
-2016年6月英语六级真题(第1套)
-2016 年 6 月大学英语六级第 1 套真题
-Part I Writing (30 minutes)
-Directions: For this part, you are allowed 30 minutes to write a short essay on living in the virtual world. Tryto
-imagine what will happen when people spend more and more time in the virtual world instead ofinteracting in the real
-world. You are required to write at least 150 words but no more than 200 words.
 Part III Reading Comprehension (40 minutes)
 Section A
 Directions: In this section, there is a passage with ten blanks. You are required to select one word for each blank
@@ -138,43 +132,3 @@ employment in almost all industries has soared. Unemployment has surged in every
 Only three states, with a combined population not much larger than that of Brooklyn, have unemployment rates
 below 5%. So the evidence contradicts the claim that we’re mainly suffering from structural unemployment. Why,
 then, has this claim become so popular?
-Part of the answer is that this is what always happens during periods of high unemployment—in part because
-experts and analysts believe that declaring the problem deeply rooted, with no easy answers, makes them sound
-serious.
-it was almost identical to what Very Serious People are saying now. Unemployment cannot be brought down rapidly,
-declared one 1935 analysis, because the workforce is “unadaptable and untrained. It cannot respond to the
-opportunities which industry may offer.” A few years later, a large defense buildup finally provided a fiscal stimulus
-adequate to the economy’s needs—and suddenly industry was eager to employ those “unadaptable and untrained”
-workers.
-But now, as then, powerful forces are ideologically opposed to the whole idea of government action on a
-sufficient scale to jump-start the economy. And that, fundamentally, is why claims that we face huge structural
-economy and our society.
-So what you need to know is that there’s no evidence whatsoever to back these claims. We aren’t suffering from
-a shortage of needed skills; we’re suffering from a lack of policy resolve. As I said, structural unemployment isn’t a
-real problem, it’s an excuse—a reason not to act on America’s problems at a time when action is desperately needed.
-51. What does the author think is the root cause of mass unemployment in America?
-A) Corporate mismanagement. B) Insufficient demand.
-C) Technological advances. D) Workers’ slow adaptation.
-52. What does the author think of the experts’ claim concerning unemployment?
-A) Self-evident. B) Thought-provoking.
-C) Irrational. D) Groundless.
-53. What does the author say helped bring down unemployment during the Great Depression?
-A) The booming defense industry. B) The wise heads’ benefit package.
-C) Nationwide training of workers. D) Thorough restructuring of industries.
-54. What has caused claims of huge structural problems to multiply?
-A) Powerful opposition to government’s stimulus efforts.
-B) Very Serious People’s attempt to cripple the economy.
-C) Evidence gathered from many sectors of the industries.
-D) Economists’ failure to detect the problems in time.
-55. What is the author’s purpose in writing the passage?
-A) To testify to the experts’ analysis of America’s problems.
-B) To offer a feasible solution to the structural unemployment.
-C) To show the urgent need for the government to take action.
-D) To alert American workers to the urgency for adaptation.
-Part IV Translation (30 minutes)
-Directions: For this part, you are allowed 30 minutes to translate a passage from Chinese into English. You
-shouldwrite your answer on Answer Sheet 2.
-中国的创新正以前所未有的速度蓬勃发展。为了在科学技术上尽快赶超世界发达国家，中国近年来大幅
-度增加了研究开发资金。中国的大学和研究所正在积极开展创新研究，这些研究覆盖了从大数据到生物化学、
-从新能源到机器人等高科技领域。它们还与各地的科技园合作，使创新成果商业化。与此同时，无论在产品
-还是商业模式上，中国企业家也在努力争做创新的先锋，以适应国内外消费市场不断变化和增长的需求。
