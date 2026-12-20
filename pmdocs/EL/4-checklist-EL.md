@@ -309,3 +309,32 @@ npm run e2e
 - 浏览器截图发现窄屏 sticky 导航换行遮挡内容；改为手机端单行横向滚动、桌面端自适应高度，并复测 390px 视口通过。
 - 修复 assistant 回复/总结格式校验测试夹具，确保无结构输出不会被当成成功保存。
 - 新增 ASR 内容来源迁移、Ogg Opus 120 秒页粒度校验、TTS 仅允许结构化英文对话段；复查无敏感内容写入音频表/文件/日志。
+
+## N. 首页自律与排行榜卡片（CHG-2026-12-20-009）
+
+- [x] N1 页面边界：复用首页 `/`，没有添加路由、API 或存储对象（`HomePage.tsx`、`HomeEngagementWidget.tsx`）。
+- [x] N2 数据展示：展示现有接口返回的连续天数、累计天数、个人排名和前三名；名称、排名和天数均为中文展示（`HomeEngagementWidget.tsx`）。
+- [x] N3 交互与失败态：完整榜单链接打开 `/leaderboard`；请求失败出现中文 `role=alert`（Chromium E2E、组件实现）。
+- [x] N4 响应式：1440×900 卡片上边框与“生词复习”入口上边框对齐；390×844 保持紧凑并在视口内（`home-engagement.spec.ts` 断言与截图）。
+- [x] N5 验收：Vite/TypeScript build 通过；首页 Chromium 2 项用例通过（正常展示/跳转 + API 故障提示）并留桌面、窄屏截图。
+
+### CHG-2026-12-20-009 检查记录
+
+- 发现首页卡片 E2E 榜单模拟响应未稳定命中，修正为独立匹配摘要和排行榜路由后用例通过。
+- 确认首页仅挂载自律组件；个人汇总和榜单继续由既有 API 提供，错误状态可见且不显示原始接口错误码。
+
+## O. 全站夜间模式（CHG-2026-12-20-010）
+
+- [x] O1 需求/文档一致性：REQ-EL-UI-001、PRD-FUNC-EL-UI-001、TASK-EL-016 与本地存储实现一致；自动确认授权已记录。
+- [x] O2 架构/数据边界：主题仅存储于 `linguahub:theme`，无数据库/API/权限变更；ThemeProvider 包裹路由应用。
+- [x] O3 代码/错误处理：localStorage 不可用时安全降级浅色；根属性和系统 color-scheme 同步；主题色集中覆盖常见 Tailwind/Bootstrap 表面。
+- [x] O4 测试/UI/可访问性：Vitest 53 项通过；Chromium 实测菜单切换、页面跳转、刷新持久化、切回浅色、390px 窄屏；控件提供中文名称；截图 `web/e2e/screenshots/23-night-mode-desktop.png`、`23-night-mode-mobile.png`。
+- [x] O5 运行/最终回归：typecheck、build、E2E 通过；5174 端口原有进程未停止，E2E 在 5175/8002 运行；仅使用项目专用 E2E 数据库。
+
+### CHG-2026-12-20-010 五轮检查记录
+
+1. 需求/文档：需求、页面清单、PRD、任务均注明自动确认，范围为现有页面且无新增 API。
+2. 架构/状态：唯一状态源为 ThemeProvider；只有 light/dark；localStorage 为浏览器本地显示偏好。
+3. 代码/安全：无外部请求或敏感信息；storage 访问受 try/catch 保护。浏览器发现 body 被错误套用表面背景，已拆分为背景变量并回归验证。
+4. 测试/UI：Vitest 53/53；Chromium 1/1，通过切换/跨路由/刷新/恢复/390px 窄屏；截图 `web/e2e/screenshots/23-night-mode-desktop.png`、`23-night-mode-mobile.png`。首次 E2E 暴露首页切换位于折叠菜单，测试按真实交互修正。
+5. 部署/回归：`npm run typecheck`、`npm run build` 通过；未部署生产。E2E 默认端口冲突后增加可配置端口，改用空闲端口运行；原进程保持不变。

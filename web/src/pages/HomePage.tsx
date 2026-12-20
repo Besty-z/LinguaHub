@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { examLabel } from '../plans/mapper'
 import { usePlanContext } from '../plans/context'
+import HomeEngagementWidget from '../components/HomeEngagementWidget'
 
 interface Chip {
   text: string
@@ -68,7 +69,7 @@ export default function HomePage() {
           inset: 0,
           zIndex: 0,
           background:
-            'linear-gradient(180deg, #eae1cf 0%, #f6efe0 10%, #f6efe0 88%, #eae4d4 100%)',
+            'linear-gradient(180deg, var(--lh-bg) 0%, var(--lh-bg) 88%, var(--lh-bg) 100%)',
         }}
       />
 
@@ -81,10 +82,12 @@ export default function HomePage() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
+          pointerEvents: 'none',
         }}
       >
-        <div style={{ position: 'relative', height: '100%', aspectRatio: '1280 / 1824', maxWidth: '100%' }}>
+        <div className="home-tree-canvas" style={{ position: 'relative', height: '100%', aspectRatio: '1280 / 1824', maxWidth: '100%' }}>
           <img
+            className="home-tree-art"
             src="/learning-tree.jpg"
             alt="英语学习树：树下土层圆环依次分布单词、技能与复习入口"
             style={{
@@ -98,7 +101,7 @@ export default function HomePage() {
             }}
           />
 
-          <div style={{ position: 'absolute', left: '4%', top: '8.5%', lineHeight: 1.25 }}>
+          <div className="home-tree-brand" style={{ position: 'absolute', left: '4%', top: '8.5%', lineHeight: 1.25 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <img
                 src="/lingualogo.png"
@@ -163,8 +166,10 @@ export default function HomePage() {
 
           {/* 树右上方：学习计划 */}
           <div
+            className="home-plan-card"
             style={{
-              position: 'fixed',
+              position: 'absolute',
+              pointerEvents: 'auto',
               right: '1vw',
               top: '12vh',
               width: 'clamp(230px, 17vw, 270px)',
@@ -335,12 +340,13 @@ export default function HomePage() {
           </div>
 
           {[...ARC_CHIPS, ...SIDE_CHIPS].map((chip) => (
-            <Link key={chip.text} to={chip.to} className="home-chip" style={chipStyle(chip)} title={chip.text}>
+            <Link key={chip.text} to={chip.to} className="home-chip home-tree-chip" style={{ ...chipStyle(chip), pointerEvents: 'auto' }} title={chip.text}>
               {chip.text}
             </Link>
           ))}
         </div>
       </div>
+      <HomeEngagementWidget />
     </>
   )
 }
