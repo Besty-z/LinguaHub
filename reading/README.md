@@ -19,11 +19,15 @@ reading/
 | `reading_paragraphs.py` | 生成 `readingParagraphs.json` 的脚本 |
 | `import-report.json` | 全套试卷导入清单：每套试卷的听力、选词填空、匹配、阅读一、阅读二、写作、翻译栏目状态 |
 | `kaoyan-assets/` | 考研阅读素材图 46 张（按内容哈希命名） |
+| `cet6-zhenti-txt/` | 六级 2016–2024 年 62 套真题全文（纯文本，含阅读文章、题目、听力原文、作文与翻译） |
 | `LICENSE-NOTICE.md` | 源仓库授权声明 |
 
 来源：`o-Sakurajimamai-o/cet-practice` 仓库 `frontend/src/`、`scripts/`、`seed/`、`frontend/public/kaoyan-assets/`。
 
-缺失说明：源仓库不包含四六级阅读文章正文与题目，正文在应用运行时由本地数据库提供。因此本目录只有切分位置、解析器与导入清单等元数据。
+缺失说明：`o-Sakurajimamai-o/cet-practice` 不包含四六级阅读文章正文与题目，正文在应用运行时由本地数据库提供，因此上述元数据之外另补了真题全文：
+
+- `cet6-zhenti-txt/` 来自 `AndrewYuZhenYu/cet6_exam_questions_txt_collection`（仓库未声明开源许可证，仅用于个人学习），每个文件为一整套六级试卷，`Part I Writing` 至 `Part IV Translation` 完整，可直接检索阅读文章与题目。
+- 四级阅读正文目前没有可用的开源文本来源，仍然只有切分位置与导入清单。
 
 ## ielts/：雅思阅读
 

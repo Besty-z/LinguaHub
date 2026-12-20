@@ -1,0 +1,550 @@
+{
+  "types": [
+    {
+      "id": "phenomenon",
+      "name": "现象解释型",
+      "en": "Phenomenon Explanation",
+      "lv": "both",
+      "intro": "这类题在四六级里出现得特别多：先让你聊聊身边一个越来越常见的现象（比如大学生刷短视频、年轻人去新一线城市），再分析背后为什么会这样，最后说说你怎么看。写好它的秘诀就三句话：现象别太虚，原因分两三层讲透，结尾给个落地的建议。",
+      "steps": [
+        "审题：抓住题目中的现象关键词，判断要求写的是“描述＋原因＋建议”，不要写成单纯记叙。",
+        "立意：用一句话概括现象的性质（积极、消极或中性），全文观点必须前后一致。",
+        "分段：三段式——描述现象、分析原因（2–3 条）、总结并给出建议。",
+        "字数：四级 120–160 词，六级 150–200 词，先列提纲再动笔，写在答题卡指定区域。",
+        "失分点：通篇罗列现象却没有原因分析，或原因与现象无关；避免把“我认为”写成大段空话。"
+      ],
+      "structure": [
+        {
+          "part": "第一段 · 描述现象",
+          "goal": "用 2–3 句引出话题并说明现象的具体表现",
+          "tips": "可用“背景句＋具体场景＋一句点题”展开；不要一上来就分析原因。"
+        },
+        {
+          "part": "第二段 · 分析原因",
+          "goal": "给出 2–3 条原因，并用解释或例子支撑",
+          "tips": "用 First / Second / Finally 或 On the one hand / On the other hand 组织；每条原因后加一句展开。"
+        },
+        {
+          "part": "第三段 · 总结建议",
+          "goal": "概括观点，提出个人或社会层面的建议",
+          "tips": "用 In my view / Therefore 收束；建议要具体可执行，避免空喊口号。"
+        }
+      ],
+      "patterns": [
+        {
+          "en": "In recent years, ... has aroused wide public concern.",
+          "cn": "近年来，……引起了广泛关注。"
+        },
+        {
+          "en": "Nowadays, it is common to see ... on campus.",
+          "cn": "如今，在校园里……已很常见。"
+        },
+        {
+          "en": "Several factors contribute to this phenomenon.",
+          "cn": "造成这一现象的因素有几个。"
+        },
+        {
+          "en": "The primary reason lies in the fact that ...",
+          "cn": "主要原因在于……"
+        },
+        {
+          "en": "This trend can be attributed to a combination of ... and ...",
+          "cn": "这一趋势可归因于……与……的共同作用。"
+        },
+        {
+          "en": "While the phenomenon brings convenience, it also gives rise to concerns.",
+          "cn": "这一现象在带来便利的同时，也引发了担忧。"
+        },
+        {
+          "en": "From my perspective, it is important to view ... in a balanced way.",
+          "cn": "在我看来，应以平衡的视角看待……"
+        },
+        {
+          "en": "Only by ... can we make the best use of ...",
+          "cn": "只有……，我们才能最好地利用……"
+        }
+      ],
+      "samples": [
+        {
+          "title": "The Growing Popularity of Short Videos Among College Students",
+          "lv": 4,
+          "prompt": "题目：Short Videos on Campus。要求：描述大学生中短视频流行的现象，分析其原因，并提出你的建议；120–160 词。",
+          "essay": "Walk into any campus canteen or dormitory, and you will see students scrolling through short videos on their phones. Whether they are waiting for a bus or taking a break between classes, these clips of fifteen to sixty seconds have quietly filled their spare moments. The popularity of short videos has become a familiar sight on campus.\n\nSeveral reasons account for this trend. First, short videos are perfectly designed for fragmented time: they deliver quick entertainment without requiring much attention. Second, platforms use powerful algorithms to recommend content that matches each user's taste, which makes it hard to stop watching. Finally, for students under academic pressure, a funny clip offers an easy way to relax.\n\nIn my view, short videos are not a threat in themselves, but we should use them wisely. Setting a daily time limit and choosing educational content can turn this entertainment into a useful tool rather than a time killer.",
+          "translation": "走进任何一间校园食堂或宿舍，你都会看到学生在手机上刷短视频。无论是在等车还是课间休息，这些十五到六十秒的短片已悄然填满了他们的空闲时光。短视频的流行已成为校园里司空见惯的景象。\n\n这一趋势有几个原因。首先，短视频专为碎片化时间设计：它们提供快速娱乐，无需太多注意力。其次，平台利用强大的算法推荐符合每位用户口味的内容，使人很难停下来。最后，对承受学业压力的学生来说，一个搞笑短片提供了轻松的放松方式。\n\n在我看来，短视频本身并非威胁，但我们应该明智地使用它们。设定每日时间上限、选择有教育意义的内容，可以把这种娱乐变成有用的工具，而不是时间杀手。",
+          "highlights": [
+            "scroll through short videos 刷短视频",
+            "be perfectly designed for fragmented time 专为碎片化时间而设计",
+            "a time killer 时间杀手"
+          ]
+        },
+        {
+          "title": "Why More Young People Are Choosing Smaller Cities",
+          "lv": 6,
+          "prompt": "题目：Why Young People Move to Smaller Cities。要求：说明这一现象，分析其原因并作出评价；150–200 词。",
+          "essay": "Not long ago, a job in a first-tier city was the goal of most graduates. Today, however, an increasing number of young people are packing their bags for second- and third-tier cities such as Chengdu, Changsha and Hefei. This shift in career geography has drawn attention from employers and economists alike.\n\nBehind the trend lie both push and pull factors. On the push side, housing prices and commuting costs in megacities have risen so sharply that a decent salary often leaves little room for savings. On the pull side, smaller cities now offer better living conditions, lower rents and, thanks to remote work and industrial relocation, more attractive jobs than before. Meanwhile, local governments compete to attract talent with subsidies and relaxed residency rules.\n\nThis trend is not without challenges—smaller cities still lag behind in medical care and cultural resources—but it reflects a more rational understanding of success. For many young people, a balanced life now matters more than a prestigious address, and that is a healthy change.",
+          "translation": "不久前，在一线城市找到一份工作还是大多数毕业生的目标。然而今天，越来越多的年轻人收拾行囊，前往成都、长沙、合肥等二三线城市。这种就业地域的转变已引起雇主和经济学家的关注。\n\n这一趋势背后既有推力也有拉力。推力方面，大城市的房价和通勤成本上涨迅猛，一份体面的薪水往往所剩无几。拉力方面，小城市如今生活条件更好、房租更低，而且得益于远程办公和产业转移，工作机会比以往更有吸引力。与此同时，地方政府纷纷用补贴和放宽落户政策吸引人才。\n\n这一趋势并非没有挑战——小城市在医疗和文化资源方面仍然落后——但它反映了对成功更为理性的理解。对许多年轻人而言，平衡的生活如今比一个体面的地址更重要，这是一种健康的转变。",
+          "highlights": [
+            "pack their bags for second- and third-tier cities 收拾行囊前往二三线城市",
+            "push and pull factors 推力与拉力因素",
+            "a prestigious address 一个体面的（大城市）住址"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "argument",
+      "name": "观点论证型",
+      "en": "Argumentation",
+      "lv": "both",
+      "intro": "观点论证题就是让你站队——题目通常甩给你两种相反的看法，或者问你同不同意某个说法。考场上千万别骑墙，开头就亮明态度，中间用 2–3 个站得住脚的理由加个小例子撑起来，文章立刻就有说服力。",
+      "steps": [
+        "审题：先分清是“是否同意”还是“A 或 B 二选一”，明确题目要求讨论的焦点。",
+        "立意：开头亮明立场，二选一题必须选定一方，不要模棱两可或两边都说好。",
+        "分段：第一段引出争议并表态；第二段用 2 个理由或例子论证；第三段让步并重申观点。",
+        "字数：四级 120–160 词，六级 150–200 词；论证部分应占全文一半以上。",
+        "失分点：只堆观点没有例子；立场前后矛盾；让步段写成自我否定。"
+      ],
+      "structure": [
+        {
+          "part": "第一段 · 引出争议并表态",
+          "goal": "转述题目中的争议，用一句话亮明立场",
+          "tips": "可用 When it comes to ... / Some people argue that ... 引出，再用 From my perspective 表态。"
+        },
+        {
+          "part": "第二段 · 论证立场",
+          "goal": "用 2 个理由或具体例子支撑观点",
+          "tips": "理由按重要性排列，每个理由后跟解释或事例；可用 A case in point is ..."
+        },
+        {
+          "part": "第三段 · 让步与重申",
+          "goal": "承认对方的合理之处，再次强调自己的观点",
+          "tips": "用 Admittedly, ... but ... 句式；结尾可提出建议或展望，不要引入新论点。"
+        }
+      ],
+      "patterns": [
+        {
+          "en": "When it comes to ..., opinions vary from person to person.",
+          "cn": "谈到……，人们看法不一。"
+        },
+        {
+          "en": "Some people argue that ..., while others hold the opposite view.",
+          "cn": "有人认为……，而另一些人持相反观点。"
+        },
+        {
+          "en": "From my point of view, ... is a wise choice.",
+          "cn": "在我看来，……是明智的选择。"
+        },
+        {
+          "en": "The main reason for my position is that ...",
+          "cn": "我持这一立场的主要原因是……"
+        },
+        {
+          "en": "Admittedly, ..., but this does not mean that ...",
+          "cn": "诚然，……，但这并不意味着……"
+        },
+        {
+          "en": "A case in point is ...",
+          "cn": "一个恰当的例子是……"
+        },
+        {
+          "en": "Therefore, it is advisable for us to ...",
+          "cn": "因此，我们明智的做法是……"
+        },
+        {
+          "en": "Weighing the advantages and disadvantages, I firmly believe that ...",
+          "cn": "权衡利弊后，我坚信……"
+        }
+      ],
+      "samples": [
+        {
+          "title": "Should Freshmen Be Required to Live on Campus?",
+          "lv": 4,
+          "prompt": "题目：Should Freshmen Live on Campus? 要求：明确立场，用理由和例子论证；120–160 词。",
+          "essay": "Each autumn, thousands of freshmen arrive on campus with a difficult question to answer: should they live in university dormitories or rent an apartment nearby? In my opinion, living on campus during the first year is a much wiser choice.\n\nFirst, dormitory life makes the transition to university far easier. Sharing a room with classmates from different backgrounds teaches students how to communicate, compromise and solve problems together. Second, living on campus saves time and money. Students can walk to classrooms and libraries within minutes, and they avoid the high rents and hidden costs of renting outside. Finally, the campus is a safe environment, which matters greatly for students who have just left home.\n\nAdmittedly, dormitories are not perfect: noise and limited privacy can be annoying. Yet these small inconveniences are part of growing up. For freshmen, the friendships and support found in a dormitory are worth far more than a private room.",
+          "translation": "每年秋天，成千上万的大学新生带着一个难题来到校园：他们应该住学校宿舍，还是在附近租公寓？在我看来，第一年住在校内是明智得多的选择。\n\n首先，宿舍生活让向大学的过渡容易得多。与来自不同背景的同学合住，能教会学生如何沟通、妥协并共同解决问题。其次，住在校内省时省钱。学生几分钟就能走到教室和图书馆，也避免了校外租房的高房租和隐性开支。最后，校园环境安全，这对刚刚离家的学生尤为重要。\n\n诚然，宿舍并不完美：噪音和有限的隐私可能令人烦恼。然而这些小小的不便正是成长的一部分。对新生来说，在宿舍里收获的友谊和支持远比一间私人房间珍贵。",
+          "highlights": [
+            "make the transition to university far easier 让向大学的过渡轻松许多",
+            "the high rents and hidden costs of renting outside 校外租房的高房租与隐性开支",
+            "worth far more than a private room 远比一间私人房间珍贵"
+          ]
+        },
+        {
+          "title": "Is Artificial Intelligence a Threat to Human Creativity?",
+          "lv": 6,
+          "prompt": "题目：Is AI a Threat to Human Creativity? 要求：表明观点，正反论证；150–200 词。",
+          "essay": "From poetry composed by chatbots to paintings generated in seconds, artificial intelligence has entered the territory once regarded as uniquely human. This has triggered a heated debate: does AI threaten human creativity? In my view, it is a powerful tool rather than a replacement, provided that we use it with care.\n\nOn the one hand, AI can undoubtedly weaken creativity if people rely on it lazily. When students ask a model to write their essays or design their posters, they skip the struggle that genuine creation requires. On the other hand, AI can stimulate ideas. It can suggest unusual combinations, generate rough drafts and handle repetitive work, freeing artists and researchers to concentrate on the parts that demand judgment and emotion. History shows that new tools—from photography to digital editing—did not kill art; they expanded it.\n\nTherefore, the real question is not whether AI will replace us, but how we choose to work with it. If we treat it as a partner and keep exercising our own imagination, human creativity will not disappear; it will find new forms.",
+          "translation": "从聊天机器人写诗到几秒钟生成画作，人工智能已进入曾被视为人类独有的领域。这引发了一场激烈的争论：人工智能是否威胁人类创造力？在我看来，只要谨慎使用，它是有力的工具，而非替代品。\n\n一方面，如果人们懒惰地依赖人工智能，它无疑会削弱创造力。当学生让模型替自己写文章或设计海报时，他们就跳过了真正创作所需的挣扎。另一方面，人工智能可以激发灵感。它能提示不寻常的组合、生成草稿、处理重复性工作，从而让艺术家和研究者专注于需要判断力和情感的部分。历史表明，从摄影到数字剪辑，新工具从未扼杀艺术，反而拓展了艺术。\n\n因此，真正的问题不是人工智能是否会取代我们，而是我们选择如何与它协作。如果我们把它当作伙伴，并不断锻炼自己的想象力，人类创造力就不会消失，而会找到新的形式。",
+          "highlights": [
+            "enter the territory once regarded as uniquely human 进入曾被视为人类独有的领域",
+            "skip the struggle that genuine creation requires 跳过真正创作所需的挣扎",
+            "a powerful tool rather than a replacement 是有力工具而非替代品"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "problem",
+      "name": "问题解决型",
+      "en": "Problem and Solution",
+      "lv": "both",
+      "intro": "遇到校园压力、环境污染、拖延症这类问题解决型作文，最忌讳开头骂半天、结尾喊口号。你只要把「问题在哪—为什么会这样—怎么解决」这三步一一对上号，对策写得具体可执行，分数就稳了。",
+      "steps": [
+        "审题：确认题目要求写“问题—原因—对策”，而不是单纯描述问题或抒发情绪。",
+        "立意：选一个具体问题切入，不要贪多；对策要与原因一一对应。",
+        "分段：第一段说明问题及危害；第二段分析原因；第三段提出 2–3 条可行措施。",
+        "字数：四级 120–160 词，六级 150–200 词；措施部分要具体，避免“政府应该重视”式空话。",
+        "失分点：原因与对策脱节；只写个人层面而忽略学校、社会层面；语气过于绝对。"
+      ],
+      "structure": [
+        {
+          "part": "第一段 · 提出问题",
+          "goal": "说明问题的表现与危害，点明解决的必要性",
+          "tips": "用数据、现象或对比开头；2–3 句即可，不必在此展开原因。"
+        },
+        {
+          "part": "第二段 · 分析原因",
+          "goal": "从个人、学校、社会等层面找出 2–3 条原因",
+          "tips": "原因要与后文对策对应；可用 This is mainly because ... / Another factor is ..."
+        },
+        {
+          "part": "第三段 · 提出对策",
+          "goal": "给出 2–3 条具体措施并表达信心",
+          "tips": "按“谁来做＋做什么”写具体；用 Only by ... can we ... 收尾。"
+        }
+      ],
+      "patterns": [
+        {
+          "en": "Nowadays, ... has become a problem that cannot be ignored.",
+          "cn": "如今，……已成为一个不容忽视的问题。"
+        },
+        {
+          "en": "The causes of this problem are complex, but several stand out.",
+          "cn": "该问题的成因复杂，但有几点尤为突出。"
+        },
+        {
+          "en": "If left unaddressed, it may lead to serious consequences.",
+          "cn": "若得不到解决，它可能导致严重后果。"
+        },
+        {
+          "en": "Effective measures should be taken to reverse this situation.",
+          "cn": "应采取有效措施扭转这一局面。"
+        },
+        {
+          "en": "For one thing, ...; for another, ...",
+          "cn": "一方面，……；另一方面，……"
+        },
+        {
+          "en": "It is also essential to raise public awareness of ...",
+          "cn": "提高公众对……的意识也至关重要。"
+        },
+        {
+          "en": "Only through joint efforts can we ...",
+          "cn": "只有通过共同努力，我们才能……"
+        },
+        {
+          "en": "With consistent effort, the situation is bound to improve.",
+          "cn": "只要持续努力，情况必将好转。"
+        }
+      ],
+      "samples": [
+        {
+          "title": "How to Deal with Procrastination",
+          "lv": 4,
+          "prompt": "题目：How to Overcome Procrastination。要求：说明问题、分析原因并提出解决办法；120–160 词。",
+          "essay": "Many students know exactly what they should do, yet they keep putting it off until the last minute. This habit, called procrastination, is common on campus, where deadlines pile up and distractions are everywhere. It wastes time and leaves students anxious.\n\nSeveral factors explain this habit. First, a ten-page paper seems so huge that students do not know where to start, so they escape into their phones. Second, distractions are only a tap away: a short video offers instant pleasure, while work offers only effort. Third, fear of doing poorly makes delay a convenient excuse.\n\nFortunately, practical strategies can help. Breaking a large task into small steps makes it less frightening, and putting the phone in another room reduces temptation. The “two-minute rule” also works: if a task takes less than two minutes, do it at once. With a clear plan, anyone can turn intention into action.",
+          "translation": "许多学生明明知道该做什么，却总拖到最后一刻。这种被称为拖延的习惯在校园里很常见，因为截止日期不断堆积，干扰无处不在。它浪费时间，也让学生焦虑不安。\n\n有几个因素可以解释这一习惯。首先，十页的论文看起来太庞大，学生不知从何下手，于是躲进手机里。其次，干扰近在指尖：一个短视频带来即时快乐，而工作只带来付出。第三，害怕做不好让拖延成了方便的借口。\n\n幸运的是，实用的策略能有所帮助。把大任务拆成小步骤会使其不再可怕，把手机放到另一个房间能减少诱惑。“两分钟法则”同样有效：如果一件事不到两分钟就能完成，就立刻去做。有了清晰的计划，任何人都能把意图变成行动。",
+          "highlights": [
+            "put it off until the last minute 拖到最后一刻",
+            "distractions are only a tap away 干扰近在指尖",
+            "break a large task into small steps 把大任务拆成小步骤"
+          ]
+        },
+        {
+          "title": "Tackling Information Overload in the Digital Age",
+          "lv": 6,
+          "prompt": "题目：Information Overload on Campus。要求：分析信息过载的危害与成因，提出多层次对策；150–200 词。",
+          "essay": "Every day, an average student receives hundreds of messages, headlines and notifications. While each piece seems harmless, together they create constant distraction and make deep thinking almost impossible. Information overload is therefore no longer a personal annoyance but a serious challenge to learning and well-being.\n\nWhy has it become so severe? First, digital platforms are designed to capture attention: endless feeds and push alerts keep users coming back. Second, many students lack the skills to filter information, treating every update as urgent. Third, universities themselves add to the noise by scattering notices across emails, group chats and apps.\n\nTo address it, action is needed on several levels. At the personal level, we can check social media at fixed hours, turn off non-essential alerts and reserve blocks of time for focused work. Universities should simplify communication and teach digital literacy, while platforms should design features that protect attention rather than exploit it. The goal is not to escape information but to regain control over what deserves our attention.",
+          "translation": "每天，一名普通学生都会收到数百条消息、标题和通知。单看每一条似乎无害，但合在一起，它们造成持续的分心，使深入思考几乎不可能。因此，信息过载不再只是个人的烦恼，而是对学习和身心健康的严峻挑战。\n\n为什么它会变得如此严重？首先，数字平台的设计就是为了抓住注意力：无穷的信息流和推送提醒让用户不断回来。其次，许多学生缺乏筛选信息的能力，把每条更新都当作紧急事项。第三，大学本身也在增加噪音，把通知分散在邮件、群聊和各种应用里。\n\n要解决这个问题，需要在多个层面采取行动。在个人层面，我们可以在固定时间查看社交媒体、关闭非必要提醒、为专注工作留出整块时间。大学应简化沟通并教授数字素养，平台则应设计保护注意力而非利用注意力的功能。目标不是逃离信息，而是重新掌控什么值得关注。",
+          "highlights": [
+            "create constant distraction 造成持续的分心",
+            "filter information 筛选信息",
+            "regain control over what deserves our attention 重新掌控什么值得关注"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "picture",
+      "name": "图画/引语评述型",
+      "en": "Picture and Quote Commentary",
+      "lv": "both",
+      "intro": "看图或名言作文最容易踩的坑，是花大半篇幅把画里有什么、几个人穿着什么衣服全写一遍。其实画面描述两三句点到为止就行，阅卷老师真正想看的是：你有没有读懂背后的寓意，并把它自然地联想到现实生活。",
+      "steps": [
+        "审题：先看清图画细节和配文，判断寓意是褒扬、批评还是劝勉。",
+        "立意：用一句话点明图画的深层含义，全文围绕这一含义展开。",
+        "分段：第一段描述图画并点题；第二段联系现实举例论证；第三段给出启示或呼吁。",
+        "字数：四级 120–160 词，六级 150–200 词；描述图画不超过全文三分之一。",
+        "失分点：花大量笔墨描写画面却不揭示寓意；例子与寓意无关；结尾只喊口号。"
+      ],
+      "structure": [
+        {
+          "part": "第一段 · 描述图画",
+          "goal": "用 2–3 句写清画面细节和配文，并点明寓意",
+          "tips": "常用 As is vividly shown in the picture；描述后立刻用一句话揭示含义。"
+        },
+        {
+          "part": "第二段 · 联系现实",
+          "goal": "用事例或说理说明寓意在现实中的体现",
+          "tips": "可正反对比；例子要具体到人、事、结果，不要泛泛而谈。"
+        },
+        {
+          "part": "第三段 · 启示呼吁",
+          "goal": "总结启示，提出行动建议",
+          "tips": "用 Therefore / It is high time that ...；呼吁要落到可做的行动上。"
+        }
+      ],
+      "patterns": [
+        {
+          "en": "As is vividly shown in the picture, ...",
+          "cn": "如图所示，……"
+        },
+        {
+          "en": "The caption reads, “...”, which conveys a simple yet profound truth.",
+          "cn": "图片配文是“……”，传达了一个简单而深刻的道理。"
+        },
+        {
+          "en": "Simple as the drawing is, its message is far-reaching.",
+          "cn": "图画虽简单，寓意却深远。"
+        },
+        {
+          "en": "The picture reminds us that ...",
+          "cn": "这幅图提醒我们……"
+        },
+        {
+          "en": "What the drawing implies is that ...",
+          "cn": "图画的言外之意是……"
+        },
+        {
+          "en": "A case in point is that ...",
+          "cn": "一个典型的例子是……"
+        },
+        {
+          "en": "Therefore, it is high time that we ...",
+          "cn": "因此，我们该……了。"
+        },
+        {
+          "en": "Actions speak louder than words; let us start with ...",
+          "cn": "行动胜于言辞；让我们从……开始。"
+        }
+      ],
+      "samples": [
+        {
+          "title": "Small Steps Count",
+          "lv": 4,
+          "prompt": "题目：根据图片（一名学生逐级攀登长楼梯，配文“Small steps count”）写一篇评述；120–160 词。",
+          "essay": "In the picture, a student stands at the foot of a long staircase. Instead of looking up at the distant top and giving up, he fixes his eyes on the next step and climbs steadily. The caption reads, “Small steps count.” Simple as the drawing is, it conveys a profound truth about success.\n\nMany people fail not because they lack ability but because they are frightened by the size of a goal. A student who dreams of fluent English may feel discouraged after a week, forgetting that fluency grows from twenty minutes of practice a day. The same is true of fitness and reading. Progress is rarely dramatic; it accumulates quietly, like water wearing away a stone.\n\nTherefore, we should stop waiting for a perfect moment or a giant leap. Let us begin with one page, one sentence, one step. In the end, it is these small, repeated efforts that carry us to the top.",
+          "translation": "图中，一名学生站在长长的楼梯脚下。他没有抬头望向遥远的顶端然后放弃，而是紧盯下一级台阶，稳步向上攀登。图片配文是“Small steps count.（小步也重要。）”图画虽简单，却传达了一个关于成功的深刻道理。\n\n许多人失败并非因为缺乏能力，而是因为被目标的规模吓倒。一个梦想说一口流利英语的学生，可能在一周后就灰心丧气，忘了流利源于每天二十分钟的练习。健身和阅读也是如此。进步很少是戏剧性的；它像滴水穿石一样悄然累积。\n\n因此，我们不该再等待完美的时机或巨大的飞跃。让我们从一页书、一句话、一级台阶开始。最终，正是这些微小而持续的努力，把我们带到顶点。",
+          "highlights": [
+            "fix his eyes on the next step 紧盯下一级台阶",
+            "like water wearing away a stone 如滴水穿石",
+            "carry us to the top 把我们带到顶点"
+          ]
+        },
+        {
+          "title": "Reading Makes a Full Man",
+          "lv": 6,
+          "prompt": "题目：根据培根名言“Reading makes a full man.”写一篇评述；150–200 词。",
+          "essay": "Francis Bacon once wrote, “Reading makes a full man.” The sentence reminds us that books do more than supply information; they shape the mind and enrich the personality. In an age of endless scrolling, this old wisdom deserves fresh attention.\n\nTo begin with, reading builds knowledge that short videos can never provide. A book requires us to follow an argument, remember details and imagine situations, and these mental exercises strengthen concentration and empathy. Moreover, reading gives us access to lives and perspectives far beyond our own. A student who reads history can understand why societies change; one who reads literature can feel what a stranger feels. This is how a person becomes “full”—not merely informed, but thoughtful and humane.\n\nOf course, not all reading has this effect. Skimming headlines or scrolling through fragments may fill our phones but not our minds. We need to choose worthwhile books and read them slowly, with a pencil in hand and questions in mind. If we do so, Bacon's words will remain true for our generation as well.",
+          "translation": "弗朗西斯·培根曾写道：“Reading makes a full man.（读书使人充实。）”这句话提醒我们，书籍不仅提供信息，更塑造心智、丰富人格。在无休止刷屏的时代，这一古老的智慧值得重新重视。\n\n首先，阅读能建立短视频永远无法提供的知识。一本书要求我们跟随论证、记住细节、想象情境，这些心智练习会增强专注力和共情力。此外，阅读让我们接触远超自身的生活与视角。读历史的学生能理解社会为何变迁；读文学的学生能感受陌生人的感受。人就是这样变得“充实”——不仅见多识广，而且有思想、有人情味。\n\n当然，并非所有阅读都有这种效果。浏览标题或刷碎片化内容也许填满了手机，却没有填满头脑。我们需要选择有价值的书，慢慢读，手拿铅笔，心怀问题。若能做到，培根的话对我们这一代同样成立。",
+          "highlights": [
+            "shape the mind and enrich the personality 塑造心智、丰富人格",
+            "strengthen concentration and empathy 增强专注力与共情力",
+            "not merely informed, but thoughtful and humane 不仅见多识广，而且有思想、有人情味"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "letter",
+      "name": "应用文（书信 / 通知 / 倡议书）",
+      "en": "Practical Writing (Letters, Notices and Proposals)",
+      "lv": "both",
+      "intro": "写书信、通知或倡议书其实是最容易拿高分的，因为它套路最固定。动笔前先默念三个问题：写给谁？为什么写？对方看完要知道什么？把格式对齐、要点写全、语气得体，基本不会失分。",
+      "steps": [
+        "审题：确认文体（书信、通知、倡议书）、收信人身份和写作目的，注意称呼与落款。",
+        "立意：一封信只谈一个核心目的，邀请、申请或倡议都要写清“做什么、为什么、何时”。",
+        "分段：第一段说明写信目的；第二段交代具体安排或理由；第三段表达期待并礼貌收尾。",
+        "字数：四级 120–160 词，六级 150–200 词；称呼与落款各占一行，正文按三段展开。",
+        "失分点：遗漏题目要求的要点（时间、地点、活动）；语气与对象不符；忘记落款。"
+      ],
+      "structure": [
+        {
+          "part": "第一段 · 说明写信目的",
+          "goal": "问候并直接点明写信目的",
+          "tips": "书信开头用 I am writing to ...；邀请信要交代活动名称。"
+        },
+        {
+          "part": "第二段 · 交代具体内容",
+          "goal": "写出时间、地点、活动安排或申请理由",
+          "tips": "用 First / In addition / Finally 组织要点；题目给的要点一个都不能漏。"
+        },
+        {
+          "part": "第三段 · 表达期待与落款",
+          "goal": "表达期待、留下联系方式并礼貌结束",
+          "tips": "用 I look forward to ...；落款 Yours sincerely, Li Ming 要单独成行。"
+        }
+      ],
+      "patterns": [
+        {
+          "en": "I am writing to invite you to ...",
+          "cn": "我写信邀请你参加……"
+        },
+        {
+          "en": "On behalf of ..., I would like to express ...",
+          "cn": "我谨代表……表达……"
+        },
+        {
+          "en": "The activity will take place in ... on ...",
+          "cn": "活动将于……在……举行。"
+        },
+        {
+          "en": "It would be a great pleasure to have you with us.",
+          "cn": "若你能参加，我们将非常荣幸。"
+        },
+        {
+          "en": "Please let me know whether you can come before ...",
+          "cn": "请在……之前告知能否参加。"
+        },
+        {
+          "en": "I am writing to apply for the position of ...",
+          "cn": "我写信申请……职位。"
+        },
+        {
+          "en": "I would appreciate it if you could take my proposal into consideration.",
+          "cn": "如果您能考虑我的建议，我将不胜感激。"
+        },
+        {
+          "en": "Thank you for your time and I look forward to your reply.",
+          "cn": "感谢您抽出时间，期待您的回复。"
+        }
+      ],
+      "samples": [
+        {
+          "title": "An Invitation to the Chinese Culture Festival",
+          "lv": 4,
+          "prompt": "题目：你是学生会主席李明，写信邀请交换生参加中国文化节，说明时间、地点和活动；120–160 词。",
+          "essay": "Dear friends,\nOn behalf of the Student Union, I am writing to invite you to our annual Chinese Culture Festival, which will be held on Saturday, May 18, from 9 a.m. to 4 p.m. in the Central Plaza.\n\nThe festival will offer a wide range of activities. In the morning, you can try calligraphy, paper-cutting and traditional tea making, guided by student volunteers. At noon, a food fair will introduce dishes from eight different regions of China. In the afternoon, there will be a stage show featuring folk music, martial arts and a dragon dance. You are also welcome to join the lantern-making workshop and take your work home.\n\nThis is a wonderful chance to experience Chinese culture firsthand and to make new friends. If you would like to come, please reply to me before May 10 so that we can prepare materials for you. I look forward to seeing you there.\nYours sincerely,\nLi Ming",
+          "translation": "亲爱的朋友们：\n我代表学生会写信邀请你们参加一年一度的中国文化节。活动将于5月18日（星期六）上午9点至下午4点在中心广场举行。\n\n文化节将提供丰富多彩的活动。上午，你们可以在学生志愿者指导下体验书法、剪纸和传统茶艺。中午，美食展将介绍来自中国八个地区的菜肴。下午将有一场舞台演出，包括民乐、武术和舞龙。你们也欢迎参加灯笼制作工作坊，并把作品带回家。\n\n这是亲身感受中国文化、结识新朋友的绝佳机会。如果你们愿意参加，请在5月10日前回复我，以便我们准备材料。期待见到你们。\n此致\n敬礼\n李明",
+          "highlights": [
+            "On behalf of the Student Union 代表学生会",
+            "experience Chinese culture firsthand 亲身感受中国文化",
+            "I look forward to seeing you there 期待在那里见到您"
+          ]
+        },
+        {
+          "title": "A Proposal for a Greener Campus",
+          "lv": 6,
+          "prompt": "题目：以学生会名义写一份“绿色校园”倡议书，说明问题、提出三条具体做法；150–200 词。",
+          "essay": "Dear fellow students,\nOur campus is home to more than 20,000 people, and every day it produces a mountain of plastic bottles, takeaway boxes and printed handouts. While the university has improved recycling facilities, the real change must begin with us. Therefore, the Student Union is launching a “Green Campus” campaign and invites every student to join.\n\nThe campaign focuses on three simple actions. First, bring your own bottle and cup to class instead of buying bottled drinks. Second, say no to unnecessary plastic bags and choose reusable containers when ordering takeaway. Third, print only what you truly need and use both sides of the paper. These habits cost almost nothing, yet their effect becomes enormous when thousands of students practise them together.\n\nWe will hold workshops and a monthly prize for the greenest dormitory to support these efforts. Let us start today, because a sustainable campus is not built by a few experts but by each of us. Thank you for your support.\nThe Student Union",
+          "translation": "亲爱的同学们：\n我们的校园有两万多人，每天都产生堆积如山的塑料瓶、外卖盒和打印讲义。虽然学校已改善回收设施，但真正的改变必须从我们开始。因此，学生会发起“绿色校园”行动，邀请每位同学参与。\n\n行动聚焦三个简单做法。第一，上课自带水杯，而不是购买瓶装饮料。第二，拒绝不必要的塑料袋，点外卖时选择可重复使用的餐盒。第三，只打印真正需要的材料，并双面用纸。这些习惯几乎不花什么钱，但当成千上万的学生一起实践时，效果会非常巨大。\n\n我们将举办工作坊，并每月评选“最绿色宿舍”以支持这些努力。让我们从今天开始，因为可持续的校园不是由少数专家建成的，而是由我们每个人建成的。感谢你们的支持。\n学生会",
+          "highlights": [
+            "a mountain of plastic bottles 堆积如山的塑料瓶",
+            "the real change must begin with us 真正的改变必须从我们开始",
+            "cost almost nothing, yet their effect becomes enormous 几乎不花什么钱，效果却非常巨大"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chart",
+      "name": "图表描述型",
+      "en": "Chart Description",
+      "lv": "both",
+      "intro": "图表题在六级里经常碰见，很多人一紧张就把图里所有年份和数字从头抄到尾，写成流水账。记住：挑最明显的大趋势和一两个关键拐点来写，把主要篇幅留给「为什么会有这种变化」，文章马上就高级起来。",
+      "steps": [
+        "审题：看清图表类型、标题、单位和时间范围，找出最大值、最小值与变化趋势。",
+        "立意：用一句话概括图表反映的核心趋势，不要逐条报数。",
+        "分段：第一段描述关键数据；第二段分析原因；第三段预测趋势或给出评价。",
+        "字数：四级 120–160 词，六级 150–200 词；数据只选 2–3 个关键值，不必全部罗列。",
+        "失分点：只描述数据不分析原因；时态混乱（过去数据用过去时）；百分比与人数混用。"
+      ],
+      "structure": [
+        {
+          "part": "第一段 · 描述图表",
+          "goal": "概括图表主题，指出 2–3 个关键数据或趋势",
+          "tips": "用 As is shown in the chart；先总后分，避免逐条报数。"
+        },
+        {
+          "part": "第二段 · 分析原因",
+          "goal": "解释数据变化背后的 2–3 条原因",
+          "tips": "从经济、社会、技术、个人观念等角度切入；用 This can be explained by ..."
+        },
+        {
+          "part": "第三段 · 评价或预测",
+          "goal": "总结趋势，给出评价、建议或合理预测",
+          "tips": "用 In conclusion / It can be predicted that ...；预测要有依据，不要凭空断言。"
+        }
+      ],
+      "patterns": [
+        {
+          "en": "As is clearly shown in the chart, ...",
+          "cn": "如图表清晰所示，……"
+        },
+        {
+          "en": "The figure for ... rose from ... to ...",
+          "cn": "……的数字从……上升到……"
+        },
+        {
+          "en": "..., accounting for ... percent of the total.",
+          "cn": "……，占总数……%。"
+        },
+        {
+          "en": "Several factors may account for the changes.",
+          "cn": "几个因素可以解释这些变化。"
+        },
+        {
+          "en": "The most striking feature of the chart is that ...",
+          "cn": "图表最显著的特点是……"
+        },
+        {
+          "en": "In contrast, the proportion of ... declined slightly.",
+          "cn": "相比之下，……的比例略有下降。"
+        },
+        {
+          "en": "The data reflect a growing tendency to ...",
+          "cn": "数据反映出……的趋势日益明显。"
+        },
+        {
+          "en": "In conclusion, the chart reveals both progress and challenges.",
+          "cn": "总之，图表既显示了进步，也显示了挑战。"
+        }
+      ],
+      "samples": [
+        {
+          "title": "How College Students Spend Their Spare Time",
+          "lv": 4,
+          "prompt": "题目：根据柱状图（500 名大学生课余时间安排：短视频 45%、运动 25%、阅读 20%、其他 10%）写一篇说明文；120–160 词。",
+          "essay": "The bar chart surveys 500 students at a university about how they spend their spare time. Short videos rank first, accounting for 45 percent, followed by sports at 25 percent and reading at 20 percent. The remaining 10 percent is taken up by other activities such as volunteering and part-time work.\n\nTwo factors help explain these figures. The most obvious one is convenience: short videos can be watched anywhere, and their constant updates make them hard to resist. Another factor is stress. After a long day of classes, many students prefer passive entertainment to activities that require effort.\n\nIn my opinion, the chart is a warning as well as a description. Students should limit screen time and set aside regular hours for exercise and reading, which benefit both body and mind. A balanced schedule will make campus life richer and more rewarding.",
+          "translation": "该柱状图调查了某大学500名学生如何安排课余时间。短视频居首，占45%；其次是运动，占25%；阅读占20%。其余10%用于志愿服务、兼职等其他活动。\n\n有两个因素有助于解释这些数字。最明显的是便利：短视频随处可看，不断更新让人难以抗拒。另一个因素是压力。上了一天课后，许多学生更愿意选择被动娱乐，而不是需要付出精力的活动。\n\n在我看来，这张图既是描述，也是警示。学生应限制屏幕时间，留出固定时间运动和阅读，这对身心都有益。均衡的安排会让校园生活更丰富、更有收获。",
+          "highlights": [
+            "rank first, accounting for 45 percent 位居第一，占45%",
+            "be taken up by 被……占据",
+            "a warning as well as a description 既是描述也是警示"
+          ]
+        },
+        {
+          "title": "Changes in Graduates' Career Preferences",
+          "lv": 6,
+          "prompt": "题目：根据图表（2019 与 2024 届毕业生去向比例变化）写一篇说明文，分析原因并评论；150–200 词。",
+          "essay": "The chart compares the career choices of graduates from a university in 2019 and 2024. Over the five years, the proportion of students preferring state-owned enterprises rose from 35 to 45 percent, while those choosing technology start-ups fell from 30 to 20 percent. The share interested in civil service remained relatively stable, edging up from 20 to 25 percent.\n\nSeveral factors lie behind these shifts. The economic uncertainty of recent years has made graduates value stability more than ever, which explains the growing appeal of state-owned enterprises and government posts. Meanwhile, young start-ups have lost some of their shine: long working hours and the risk of failure weigh heavily on students who carry family expectations. It is also worth noting that universities now offer more career guidance, encouraging students to compare options carefully rather than follow the crowd.\n\nIn my view, this trend is understandable but should not be overstated. Stability matters, yet a society also needs adventurous talents who are willing to build something new. Graduates should weigh their own interests and abilities, for the best choice is not the safest one, but the one that fits.",
+          "translation": "该图表比较了某大学2019届和2024届毕业生的职业选择。五年间，倾向国有企业的比例从35%升至45%，选择科技创业公司的比例从30%降至20%。对公务员感兴趣的比例相对稳定，从20%微升至25%。\n\n这些变化背后有几个因素。近年经济的不确定性使毕业生比以往更看重稳定，这解释了国企和公职岗位吸引力上升的原因。与此同时，年轻的初创企业失去了一些光环：长时间工作和失败风险让背负家庭期望的学生顾虑重重。还值得注意的是，大学如今提供更多职业指导，鼓励学生仔细比较选项，而不是随大流。\n\n在我看来，这一趋势可以理解，但不应被夸大。稳定固然重要，但社会也需要愿意开创新事物的冒险型人才。毕业生应权衡自己的兴趣和能力，因为最好的选择不是最安全的选择，而是最适合自己的选择。",
+          "highlights": [
+            "edge up from 20 to 25 percent 从20%微升至25%",
+            "lose some of their shine 失去一些光环",
+            "follow the crowd 随大流"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1107 @@
+{
+  "papers": [
+    {
+      "id": "c4-mock-a",
+      "lv": 4,
+      "title": "CET-4 全真模拟卷 A",
+      "subtitle": "按 2024 年真题结构编写 · 125 分钟",
+      "minutes": 125,
+      "parts": [
+        {
+          "id": "writing",
+          "kind": "writing",
+          "title": "Part I  Writing",
+          "minutes": 30,
+          "instruction": "Directions: For this part, you are allowed 30 minutes to write an essay on the importance of time management for college students. You should write at least 120 words but no more than 180 words.",
+          "prompt": "Write an essay entitled “The Importance of Time Management”. Explain why managing time well matters in college life, and offer two practical suggestions. 不少于 120 词，不超过 180 词。",
+          "reference": "College offers young people an unusual amount of freedom, and that freedom is easy to waste. Learning to manage time is therefore one of the most useful lessons a student can take from campus life.\n\nGood time management turns vague intentions into visible progress. A student who plans the week ahead can set aside steady hours for reading, exercise and rest instead of rushing through assignments the night before they are due. Such a rhythm also lowers stress, because the mind is no longer haunted by work that was never scheduled.\n\nTwo simple habits make a difference. First, write down three priorities each morning and finish them before opening social media. Second, review the plan every Sunday and adjust it honestly. Time is the one resource that cannot be stored for later, and whoever learns to spend it wisely at college will carry that advantage into every job afterwards.",
+          "tips": [
+            "开头用一两句话直接点明观点：大学的自由容易被浪费，时间管理因此是必修课，不要花太多笔墨铺垫。",
+            "主体段按「计划—执行—减压」的逻辑展开，用提前安排阅读时间、不临时赶作业这类具体场景支撑，避免空谈。",
+            "结尾给出两条可操作的建议（每天三件事、每周复盘），并用 cannot be stored for later 这类凝练表达收束全文。"
+          ]
+        },
+        {
+          "id": "listening",
+          "kind": "listening",
+          "title": "Part II  Listening Comprehension",
+          "minutes": 25,
+          "instruction": "Directions: In this part, you will hear five short conversations and one passage. Each will be read only once. After you hear a question, choose the best answer from the four choices marked A, B, C and D.",
+          "groups": [
+            {
+              "id": "lg1",
+              "label": "Section A  Short Conversations",
+              "instruction": "听下面 5 段短对话，每段对话后有一个小题。",
+              "items": [
+                {
+                  "id": "l1",
+                  "type": "mcq",
+                  "q": "What does the woman suggest the man do?",
+                  "options": [
+                    "A. Ask his teacher for help.",
+                    "B. Choose a different topic.",
+                    "C. Take a short walk to clear his mind.",
+                    "D. Hand in the essay tomorrow."
+                  ],
+                  "answer": 2,
+                  "explain": "女士说 A short walk often clears my head when I'm stuck，建议他出去走走换换脑子；男士回应 I'll get a coffee and come back with a fresh mind，说明他接受了建议。A、B、D 在对话中均未提及。",
+                  "script": [
+                    {
+                      "s": "M",
+                      "t": "I've been staring at this essay outline for two hours and nothing comes out."
+                    },
+                    {
+                      "s": "W",
+                      "t": "Maybe you should stop forcing it. A short walk often clears my head when I'm stuck."
+                    },
+                    {
+                      "s": "M",
+                      "t": "You're right. I'll get a coffee and come back with a fresh mind."
+                    }
+                  ]
+                },
+                {
+                  "id": "l2",
+                  "type": "mcq",
+                  "q": "Where does the conversation most probably take place?",
+                  "options": [
+                    "A. In a library.",
+                    "B. In a café.",
+                    "C. In a bookshop.",
+                    "D. In a classroom."
+                  ],
+                  "answer": 0,
+                  "explain": "对话中的 reading room（阅览室）、quiet zone（安静区）以及把手机调成静音的要求，都指向图书馆这一场景。café 通常比较嘈杂，bookshop 是买书的地方，classroom 与「找座位」的语境不符。",
+                  "script": [
+                    {
+                      "s": "M",
+                      "t": "Excuse me, is this seat taken? The whole reading room seems full."
+                    },
+                    {
+                      "s": "W",
+                      "t": "Go ahead, it's free. Just remember the quiet zone starts at this table."
+                    },
+                    {
+                      "s": "M",
+                      "t": "Thanks. I'll put my phone on silent."
+                    }
+                  ]
+                },
+                {
+                  "id": "l3",
+                  "type": "mcq",
+                  "q": "What does the woman tell the man he can do?",
+                  "options": [
+                    "A. Apply for a paid position.",
+                    "B. Wait until next semester.",
+                    "C. Sign up online before Friday.",
+                    "D. Join the weekend clean-up."
+                  ],
+                  "answer": 3,
+                  "explain": "男士错过了上周五的报名截止日期，女士于是建议他帮忙做周末的大扫除（help with the weekend clean-up），并说那里总是缺人手。C 与「截止日期已过」矛盾；A 的 paid position 和 B 的 next semester 都未提及。",
+                  "script": [
+                    {
+                      "s": "W",
+                      "t": "Did you sign up for the volunteer programme at the community centre?"
+                    },
+                    {
+                      "s": "M",
+                      "t": "I meant to, but the deadline was last Friday. Is there any other way in?"
+                    },
+                    {
+                      "s": "W",
+                      "t": "You could still help with the weekend clean-up; they always need extra hands."
+                    }
+                  ]
+                },
+                {
+                  "id": "l4",
+                  "type": "mcq",
+                  "q": "Why is the woman satisfied with her new flat?",
+                  "options": [
+                    "A. It is close to her office.",
+                    "B. Her journey to campus will be shorter.",
+                    "C. It has a large garden.",
+                    "D. The rent is much lower."
+                  ],
+                  "answer": 1,
+                  "explain": "女士说骑车二十分钟比等拥挤的公交车还快（shorter than waiting for the crowded bus），说明通勤时间会缩短。房租其实更高（A bit higher），故 D 错；A 把 campus 换成了 office，C 在对话中没有依据。",
+                  "script": [
+                    {
+                      "s": "M",
+                      "t": "I hear you're moving to a new flat. Isn't it far from campus?"
+                    },
+                    {
+                      "s": "W",
+                      "t": "It's a twenty-minute bike ride, which is actually shorter than waiting for the crowded bus I used to take."
+                    },
+                    {
+                      "s": "M",
+                      "t": "That makes sense. And the rent?"
+                    },
+                    {
+                      "s": "W",
+                      "t": "A bit higher, but it includes heating and water."
+                    }
+                  ]
+                },
+                {
+                  "id": "l5",
+                  "type": "mcq",
+                  "q": "What will the students do tonight?",
+                  "options": [
+                    "A. Meet to rearrange the presentation.",
+                    "B. Visit their sick classmate.",
+                    "C. Print the final report.",
+                    "D. Interview Professor Lee."
+                  ],
+                  "answer": 0,
+                  "explain": "教授建议重新分配任务（redistribute the parts），女士回答 We'll meet tonight to sort it out，即今晚开会重新安排展示内容。B、C、D 三项在对话中都没有出现。",
+                  "script": [
+                    {
+                      "s": "W",
+                      "t": "Professor Lee, I'm worried about the group presentation on Thursday. One of our members has gone home sick."
+                    },
+                    {
+                      "s": "M",
+                      "t": "Then redistribute the parts. Send me the new outline by Wednesday evening and I'll comment on it."
+                    },
+                    {
+                      "s": "W",
+                      "t": "That's a relief. We'll meet tonight to sort it out."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "lg2",
+              "label": "Section B  Passage",
+              "instruction": "听下面一段短文，短文后有 3 个小题。",
+              "items": [
+                {
+                  "id": "l6",
+                  "type": "mcq",
+                  "q": "What is the main purpose of the seed library?",
+                  "options": [
+                    "A. To decorate the agriculture building.",
+                    "B. To sell seeds to local farmers.",
+                    "C. To let students borrow seeds and return some later.",
+                    "D. To teach students how to cook vegetables."
+                  ],
+                  "answer": 2,
+                  "explain": "讲话者说明学生可以借种子（borrow seeds），在阳台上种植，季末再还回一些种子（return a few seeds），可见它是一套「借种—归还」的共享机制。B 与 seeds 由当地农民捐赠相反，A、D 均无依据。",
+                  "script": [
+                    {
+                      "s": "N",
+                      "t": "You are listening to Campus Life, a weekly programme on the student radio station."
+                    },
+                    {
+                      "s": "W",
+                      "t": "Good afternoon, everyone. This is Anna from the student union, with some news about our new seed library."
+                    },
+                    {
+                      "s": "W",
+                      "t": "The library opens next Monday on the second floor of the agriculture building, and the idea behind it is simple."
+                    },
+                    {
+                      "s": "W",
+                      "t": "Students borrow seeds, grow vegetables or flowers on their balconies, and return a few seeds at the end of the season."
+                    },
+                    {
+                      "s": "W",
+                      "t": "We have collected more than three hundred packets, mostly tomatoes, beans and sunflowers, all donated by local farmers."
+                    },
+                    {
+                      "s": "W",
+                      "t": "There is no fee, but you need to register with your student card, and each person may take up to five packets at a time."
+                    },
+                    {
+                      "s": "W",
+                      "t": "We also run a free workshop every Saturday morning, where experienced gardeners answer questions."
+                    },
+                    {
+                      "s": "W",
+                      "t": "If you have never grown anything before, start with beans — they are almost impossible to kill."
+                    }
+                  ]
+                },
+                {
+                  "id": "l7",
+                  "type": "mcq",
+                  "q": "What is required to borrow seeds?",
+                  "options": [
+                    "A. Joining the gardening club.",
+                    "B. Attending a Saturday workshop.",
+                    "C. Paying a small deposit.",
+                    "D. Registering with a student card."
+                  ],
+                  "answer": 3,
+                  "explain": "原文明确说 There is no fee, but you need to register with your student card，即免费但要凭学生证登记。C 与 no fee 矛盾；B 中的 workshop 是自愿参加的免费活动，并不是借种子的条件。",
+                  "script": [
+                    {
+                      "s": "N",
+                      "t": "You are listening to Campus Life, a weekly programme on the student radio station."
+                    },
+                    {
+                      "s": "W",
+                      "t": "Good afternoon, everyone. This is Anna from the student union, with some news about our new seed library."
+                    },
+                    {
+                      "s": "W",
+                      "t": "The library opens next Monday on the second floor of the agriculture building, and the idea behind it is simple."
+                    },
+                    {
+                      "s": "W",
+                      "t": "Students borrow seeds, grow vegetables or flowers on their balconies, and return a few seeds at the end of the season."
+                    },
+                    {
+                      "s": "W",
+                      "t": "We have collected more than three hundred packets, mostly tomatoes, beans and sunflowers, all donated by local farmers."
+                    },
+                    {
+                      "s": "W",
+                      "t": "There is no fee, but you need to register with your student card, and each person may take up to five packets at a time."
+                    },
+                    {
+                      "s": "W",
+                      "t": "We also run a free workshop every Saturday morning, where experienced gardeners answer questions."
+                    },
+                    {
+                      "s": "W",
+                      "t": "If you have never grown anything before, start with beans — they are almost impossible to kill."
+                    }
+                  ]
+                },
+                {
+                  "id": "l8",
+                  "type": "mcq",
+                  "q": "What does the speaker suggest beginners do?",
+                  "options": [
+                    "A. Visit the library on Monday.",
+                    "B. Start by growing beans.",
+                    "C. Buy their own pots.",
+                    "D. Ask farmers for advice."
+                  ],
+                  "answer": 1,
+                  "explain": "讲话结尾建议没有种植经验的人从豆类开始（start with beans），理由是豆类「几乎种不死」。C、D 在短文中没有提到；A 只是开放时间的信息，不是对初学者的建议。",
+                  "script": [
+                    {
+                      "s": "N",
+                      "t": "You are listening to Campus Life, a weekly programme on the student radio station."
+                    },
+                    {
+                      "s": "W",
+                      "t": "Good afternoon, everyone. This is Anna from the student union, with some news about our new seed library."
+                    },
+                    {
+                      "s": "W",
+                      "t": "The library opens next Monday on the second floor of the agriculture building, and the idea behind it is simple."
+                    },
+                    {
+                      "s": "W",
+                      "t": "Students borrow seeds, grow vegetables or flowers on their balconies, and return a few seeds at the end of the season."
+                    },
+                    {
+                      "s": "W",
+                      "t": "We have collected more than three hundred packets, mostly tomatoes, beans and sunflowers, all donated by local farmers."
+                    },
+                    {
+                      "s": "W",
+                      "t": "There is no fee, but you need to register with your student card, and each person may take up to five packets at a time."
+                    },
+                    {
+                      "s": "W",
+                      "t": "We also run a free workshop every Saturday morning, where experienced gardeners answer questions."
+                    },
+                    {
+                      "s": "W",
+                      "t": "If you have never grown anything before, start with beans — they are almost impossible to kill."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "reading",
+          "kind": "reading",
+          "title": "Part III  Reading Comprehension",
+          "minutes": 40,
+          "instruction": "Directions: In this part, you will read ten blanks, two passages and answer the questions. For each question, choose the best answer from the four choices marked A, B, C and D.",
+          "groups": [
+            {
+              "id": "cloze",
+              "label": "Section A  选词填空",
+              "kind": "cloze",
+              "instruction": "从方框中选择合适的词填入空白处，每词限用一次。",
+              "bank": [
+                "A) alertness",
+                "B) concentrate",
+                "C) consistent",
+                "D) contributes",
+                "E) deprived",
+                "F) memory",
+                "G) recommend",
+                "H) regular",
+                "I) reduced",
+                "J) roughly"
+              ],
+              "passage": "Most students know that sleep matters, yet few treat it as part of their study plan. Research on the subject is remarkably [1]: people who sleep seven to nine hours a night remember more of what they have learned than those who sleep only five. During deep sleep, the brain replays the day's experiences and moves new information into long-term [2]. This process cannot be replaced by extra hours of reading, because the brain simply has no other time to do it.\n\nLack of sleep harms more than memory. Students who are [3] of sleep for even two nights show slower reactions, weaker attention and poorer moods. Their ability to [4] in a morning lecture drops sharply, and they are more likely to catch colds because the immune system weakens.\n\nThe good news is that small changes help. Experts [5] keeping a [6] bedtime, even at weekends, and avoiding screens for half an hour before bed. Caffeine after four in the afternoon should be [7], since it stays in the body for [8] six hours. A short nap of twenty minutes can restore [9] without disturbing the night's sleep. None of these habits is difficult, but each [10] to a routine that protects both health and grades.",
+              "items": [
+                {
+                  "id": "c1",
+                  "type": "blank",
+                  "q": "第 [1] 空",
+                  "answer": "consistent",
+                  "explain": "此处需要形容词作表语，说明研究结论「一致、稳定」。consistent 意为「一致的」，与后文「睡七到九小时的人记得更多」的研究结果相符。"
+                },
+                {
+                  "id": "c2",
+                  "type": "blank",
+                  "q": "第 [2] 空",
+                  "answer": "memory",
+                  "explain": "long-term memory 是固定搭配，意为「长期记忆」。句意是深度睡眠时大脑把新信息转入长期记忆，故填名词 memory。"
+                },
+                {
+                  "id": "c3",
+                  "type": "blank",
+                  "q": "第 [3] 空",
+                  "answer": "deprived",
+                  "explain": "be deprived of 意为「被剥夺」，与 sleep 搭配表示「睡眠不足」。该短语与后文注意力下降、容易感冒构成因果链条。"
+                },
+                {
+                  "id": "c4",
+                  "type": "blank",
+                  "q": "第 [4] 空",
+                  "answer": "concentrate",
+                  "explain": "ability to do sth. 后接动词原形，concentrate 意为「集中注意力」，与 in a morning lecture 的听课场景一致。"
+                },
+                {
+                  "id": "c5",
+                  "type": "blank",
+                  "q": "第 [5] 空",
+                  "answer": "recommend",
+                  "explain": "主语 Experts 后缺谓语，recommend doing sth. 意为「建议做某事」，符合专家给出睡眠建议的语境。"
+                },
+                {
+                  "id": "c6",
+                  "type": "blank",
+                  "q": "第 [6] 空",
+                  "answer": "regular",
+                  "explain": "修饰名词 bedtime 需要形容词，regular 意为「规律的」，与后文 even at weekends（连周末也一样）相呼应。"
+                },
+                {
+                  "id": "c7",
+                  "type": "blank",
+                  "q": "第 [7] 空",
+                  "answer": "reduced",
+                  "explain": "should be 后接过去分词构成被动语态，reduced 意为「减少」，指下午四点以后应减少咖啡因的摄入。"
+                },
+                {
+                  "id": "c8",
+                  "type": "blank",
+                  "q": "第 [8] 空",
+                  "answer": "roughly",
+                  "explain": "修饰数量 six hours 需要副词，roughly 意为「大约」，说明咖啡因在体内停留的时间约为六小时。"
+                },
+                {
+                  "id": "c9",
+                  "type": "blank",
+                  "q": "第 [9] 空",
+                  "answer": "alertness",
+                  "explain": "restore 后接名词作宾语，alertness 意为「清醒、警觉」，指二十分钟的小睡能恢复清醒而不影响夜间睡眠。"
+                },
+                {
+                  "id": "c10",
+                  "type": "blank",
+                  "q": "第 [10] 空",
+                  "answer": "contributes",
+                  "explain": "each 作主语视为单数，谓语用第三人称单数；contributes to 意为「有助于」，与 a routine 搭配，指每个习惯都有助于形成规律作息。"
+                }
+              ]
+            },
+            {
+              "id": "passage1",
+              "label": "Section B  仔细阅读 1",
+              "kind": "passage",
+              "title": "Why Handwriting Still Matters",
+              "passage": "Every autumn, laptops open in lecture halls across the country, and the sound of typing replaces the scratch of pens. It seems an obvious victory for technology: typing is faster, tidier and easier to search. Yet a growing body of research suggests that the old-fashioned pen still has something to offer.\n\nIn one well-known experiment, students watched a lecture and then answered questions about it. Those who took notes by hand remembered more of the ideas, even though they wrote fewer words. The reason, researchers explain, is that handwriting is slow. Because you cannot copy every sentence, you must decide what matters, summarise it and connect it with what you already know. Typing encourages transcription; writing encourages thinking.\n\nHandwriting may also help young children learn to read. Forming letters by hand forces the brain to notice the shape and direction of each one, a skill that typing does not develop. Teachers in several countries have noticed that children who practise writing by hand recognise letters more quickly and spell more accurately.\n\nNone of this means that keyboards should be banned. For long essays, large projects and students with writing difficulties, typing is clearly the better tool. The point is not to choose one side but to notice what is lost when a habit disappears. A student who can type quickly and also think slowly with a pen holds two tools rather than one.\n\nSo before you close your notebook for the last time, consider this: the pen is not merely old. It is a device that slows the mind down just enough to let an idea take shape.",
+              "items": [
+                {
+                  "id": "pa1",
+                  "type": "mcq",
+                  "q": "What does the author mainly argue?",
+                  "options": [
+                    "A. Typing should be banned in lecture halls.",
+                    "B. Handwriting still has educational value alongside typing.",
+                    "C. Students take too few notes in class.",
+                    "D. Children should not use computers before university."
+                  ],
+                  "answer": 1,
+                  "explain": "全文先承认打字的便利，再说明手写能促使学生筛选、概括信息，并有助于儿童认字，最后强调「two tools rather than one」，即手写与打字各有价值。A、D 均属绝对化表述，C 不是文章论点。"
+                },
+                {
+                  "id": "pa2",
+                  "type": "mcq",
+                  "q": "According to the experiment, why did students who wrote notes by hand remember more ideas?",
+                  "options": [
+                    "A. They had to select and summarise information while writing.",
+                    "B. They were given more time to answer the questions.",
+                    "C. They wrote down more words than the typists.",
+                    "D. They reviewed their notes more carefully."
+                  ],
+                  "answer": 0,
+                  "explain": "原文指出手写速度慢，学生无法逐句照抄，因此必须判断什么重要、进行概括并与已有知识联系。C 与 wrote fewer words 相反，B、D 在文中没有依据。"
+                },
+                {
+                  "id": "pa3",
+                  "type": "mcq",
+                  "q": "What can be inferred about children who practise handwriting?",
+                  "options": [
+                    "A. They are less likely to use computers.",
+                    "B. They spell better than their teachers.",
+                    "C. They may find it easier to recognise letters.",
+                    "D. They usually write longer essays later."
+                  ],
+                  "answer": 2,
+                  "explain": "第三段说手写迫使大脑注意字母的形状和方向，且练习手写的孩子认字母更快、拼写更准确，因此可推断他们认字母更轻松。A、B、D 都属于过度推断。"
+                },
+                {
+                  "id": "pa4",
+                  "type": "mcq",
+                  "q": "The word “transcription” (Paragraph 2) is closest in meaning to ______.",
+                  "options": [
+                    "A. translating a text into another language",
+                    "B. organising ideas into a plan",
+                    "C. reading a text aloud",
+                    "D. copying words down mechanically"
+                  ],
+                  "answer": 3,
+                  "explain": "该词与前句「手写慢，不能逐句照抄」以及后句「写作促进思考」形成对照，说明 typing encourages transcription 指打字让人机械地记录原话。A、B、C 均与上下文逻辑不符。"
+                }
+              ]
+            },
+            {
+              "id": "passage2",
+              "label": "Section B  仔细阅读 2",
+              "kind": "passage",
+              "title": "The Comeback of the Night Train",
+              "passage": "For decades, the night train seemed to belong to the past. Cheap flights made it possible to cross a continent in a couple of hours, and railways closed sleeper services one after another. Then something changed. In the past few years, several European countries have announced new overnight routes, and tickets for some of them sell out within days.\n\nThe reasons are partly environmental. A passenger travelling overnight by train produces a small fraction of the carbon dioxide of a short-haul flight. For travellers who care about their footprint but are unwilling to give up foreign holidays, the sleeper offers a compromise: you board after dinner and wake up in another country.\n\nThere is also a practical appeal that airlines cannot match. A night train turns travelling time into sleeping time. You do not lose a day in an airport queue, and you arrive in the city centre rather than an hour outside it. For a family with young children, or for anyone who dislikes the crowded ritual of security checks, this is worth a great deal.\n\nThe revival is not without problems. Sleeper carriages are expensive to build and maintain, and a single train carries far fewer passengers than a plane. Operators also struggle to find enough staff willing to work night shifts. Some routes have been launched with great publicity and then quietly reduced.\n\nStill, the direction of travel seems clear. Governments keen to cut transport emissions are beginning to treat night trains as public infrastructure rather than a nostalgic hobby. If the new routes attract enough passengers, the sleeper may yet become an ordinary way to travel again, as it was a hundred years ago.",
+              "items": [
+                {
+                  "id": "pb1",
+                  "type": "mcq",
+                  "q": "What is the passage mainly about?",
+                  "options": [
+                    "A. The renewed interest in overnight trains and the challenges they face.",
+                    "B. How to book cheap sleeper tickets in Europe.",
+                    "C. The history of European railway companies.",
+                    "D. Why airlines are losing passengers to railways in Europe."
+                  ],
+                  "answer": 0,
+                  "explain": "文章先讲夜班火车复兴的原因（环保、节省时间），再讲其运营困难，最后展望前景，主线是「复兴与挑战」。D 只涉及航空竞争，B 是购票细节，C 把范围扩大到铁路公司历史，均不准确。"
+                },
+                {
+                  "id": "pb2",
+                  "type": "mcq",
+                  "q": "According to the passage, one advantage of a night train over a plane is that ______.",
+                  "options": [
+                    "A. it departs more frequently",
+                    "B. it is always cheaper",
+                    "C. it carries more passengers",
+                    "D. travelling time is used for sleeping"
+                  ],
+                  "answer": 3,
+                  "explain": "第三段明确说 A night train turns travelling time into sleeping time，即把路上的时间变成睡眠时间。C 与 a single train carries far fewer passengers 相反；B 的 always 和 A 的班次频率文中均未提及。"
+                },
+                {
+                  "id": "pb3",
+                  "type": "mcq",
+                  "q": "What does the author imply about some new sleeper routes?",
+                  "options": [
+                    "A. They have been more successful than expected.",
+                    "B. They may be cut back after initial publicity.",
+                    "C. They are mainly used by business travellers.",
+                    "D. They receive no government support."
+                  ],
+                  "answer": 1,
+                  "explain": "倒数第二段提到 Some routes have been launched with great publicity and then quietly reduced，暗示部分新线路在宣传热潮之后被悄然缩减。D 与最后一段政府把夜班车视为公共基础设施的说法矛盾。"
+                },
+                {
+                  "id": "pb4",
+                  "type": "mcq",
+                  "q": "The word “footprint” (Paragraph 2) refers to ______.",
+                  "options": [
+                    "A. the money a trip costs",
+                    "B. the space taken by a traveller's luggage",
+                    "C. the effect a person's travel has on the environment",
+                    "D. the route a train follows at night"
+                  ],
+                  "answer": 2,
+                  "explain": "该段讨论碳排放，care about their footprint 指在意自己出行对环境造成的影响，与后文减少二氧化碳排放呼应。B、D 是字面义干扰项，A 与环保语境无关。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "translation",
+          "kind": "translation",
+          "title": "Part IV  Translation",
+          "minutes": 30,
+          "instruction": "Directions: Translate the following passage into English. You should write your answer on Answer Sheet 2.",
+          "prompt": "中国高速铁路的发展速度令世界瞩目。截至2024年底，中国高铁运营里程已超过4.5万公里，占全球高铁总里程的七成以上。高铁把许多原本需要一整天的旅程缩短到几个小时，使人们能够在一天之内往返于不同城市。它不仅改变了人们的出行方式，也带动了沿线中小城市的经济发展。因此，越来越多的年轻人愿意到家附近的城市工作，而不必远离父母。",
+          "reference": "The development of China's high-speed railway has attracted worldwide attention. By the end of 2024, the country's high-speed lines in operation had exceeded 45,000 kilometres, accounting for more than seventy percent of the world's total. High-speed trains have shortened many journeys that once took a whole day to a few hours, enabling people to travel between cities and return within a single day. They have not only changed the way people travel but also boosted the economy of small and medium-sized cities along the lines. As a result, more and more young people are willing to work in cities near their hometowns instead of living far away from their parents.",
+          "tips": [
+            "「运营里程」译作 lines in operation 或 operating mileage，不要逐字直译为 running kilometres。",
+            "「占……的七成以上」可用 accounting for more than seventy percent of...，用现在分词作伴随状语，避免另起一句。",
+            "「不仅……也……」用 not only... but also... 连接两个并列谓语；「因此」用 As a result 引出结果，注意主谓一致。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c4-mock-b",
+      "lv": 4,
+      "title": "CET-4 全真模拟卷 B",
+      "subtitle": "按 2024 年真题结构编写 · 125 分钟",
+      "minutes": 125,
+      "parts": [
+        {
+          "id": "writing",
+          "kind": "writing",
+          "title": "Part I  Writing",
+          "minutes": 30,
+          "instruction": "Directions: For this part, you are allowed 30 minutes to write an essay on the importance of face-to-face communication in the digital age. You should write at least 120 words but no more than 180 words.",
+          "prompt": "Write an essay entitled “The Importance of Face-to-Face Communication”. State why real conversations still matter, and suggest how students can keep them in daily life. 不少于 120 词，不超过 180 词。",
+          "reference": "Smartphones allow us to reach a friend on the other side of the world in a second, yet many people now feel lonelier than ever. The convenience of digital contact has not replaced the value of talking face to face.\n\nA real conversation carries information that a screen cannot deliver. Tone of voice, a pause, a change of expression — these tell us how the other person really feels, and they let us respond with sympathy rather than with a carefully edited reply. When a classmate is worried about an exam or a friend has lost a relative, a text message can seem almost cold, while sitting together for half an hour can be a genuine comfort.\n\nThis does not mean abandoning our phones. It means protecting a little time for meals without screens, for walking home together, for asking a question and waiting for the answer. These small habits keep friendships alive, and they remind us that communication is not only the exchange of words but the sharing of attention.",
+          "tips": [
+            "开头用对比切入：手机让联系更便捷，但孤独感并未减少，从而自然引出面对面交流的价值。",
+            "主体段抓住「屏幕无法传递的信息」这一核心，用语气、停顿、表情等细节说明，再举安慰同学或朋友的具体例子。",
+            "结尾不要空喊口号，落到「无屏幕的一餐、一起走回家」等可操作的小习惯，并用 the sharing of attention 提升立意。"
+          ]
+        },
+        {
+          "id": "listening",
+          "kind": "listening",
+          "title": "Part II  Listening Comprehension",
+          "minutes": 25,
+          "instruction": "Directions: In this part, you will hear five short conversations and two long conversations. Each will be read only once. After you hear a question, choose the best answer from the four choices marked A, B, C and D.",
+          "groups": [
+            {
+              "id": "lg1",
+              "label": "Section A  Short Conversations",
+              "instruction": "听下面 5 段短对话，每段对话后有一个小题。",
+              "items": [
+                {
+                  "id": "lb1",
+                  "type": "mcq",
+                  "q": "What does the man suggest the woman do?",
+                  "options": [
+                    "A. Ask for more time to finish the report.",
+                    "B. Skip the careers fair this year.",
+                    "C. Finish her lab report first.",
+                    "D. Visit the careers fair in the morning."
+                  ],
+                  "answer": 3,
+                  "explain": "男士提议 Why not go in the morning?，并补充多数公司会待到下午四点，可见他建议女士上午去招聘会。C 是女士原本的顾虑，A、B 都没有人提出。",
+                  "script": [
+                    {
+                      "s": "M",
+                      "t": "Are you going to the careers fair on Wednesday?"
+                    },
+                    {
+                      "s": "W",
+                      "t": "I was planning to, but my lab report is due the same afternoon."
+                    },
+                    {
+                      "s": "M",
+                      "t": "Why not go in the morning? Most companies stay until four."
+                    }
+                  ]
+                },
+                {
+                  "id": "lb2",
+                  "type": "mcq",
+                  "q": "What does the woman mean?",
+                  "options": [
+                    "A. She will wait until Friday for coffee.",
+                    "B. She will drink tea instead of coffee.",
+                    "C. She will repair the coffee machine herself.",
+                    "D. She dislikes both tea and coffee."
+                  ],
+                  "answer": 1,
+                  "explain": "咖啡机要到周五才有人修，女士说 I'll be drinking tea until then，意思是这之前她只能喝茶，并非更喜欢茶。A、C、D 都与她的原话不符。",
+                  "script": [
+                    {
+                      "s": "W",
+                      "t": "This coffee is awful. Did the machine break again?"
+                    },
+                    {
+                      "s": "M",
+                      "t": "It's been like that since Monday. The repairman is coming on Friday, apparently."
+                    },
+                    {
+                      "s": "W",
+                      "t": "Friday? I'll be drinking tea until then."
+                    }
+                  ]
+                },
+                {
+                  "id": "lb3",
+                  "type": "mcq",
+                  "q": "What does the woman advise the man to do?",
+                  "options": [
+                    "A. Check whether the course counts towards his major.",
+                    "B. Drop the course immediately.",
+                    "C. Take an easier elective instead.",
+                    "D. Talk to other students about the reading list."
+                  ],
+                  "answer": 0,
+                  "explain": "女士说 Before you do, check with the department. Some courses count towards your major requirement，建议他先确认这门课是否计入专业要求，再决定是否退课。B 与她的建议相反，C、D 未提及。",
+                  "script": [
+                    {
+                      "s": "M",
+                      "t": "I'm thinking of dropping the history elective. The reading list is huge."
+                    },
+                    {
+                      "s": "W",
+                      "t": "Before you do, check with the department. Some courses count towards your major requirement."
+                    }
+                  ]
+                },
+                {
+                  "id": "lb4",
+                  "type": "mcq",
+                  "q": "How will the man get to his hotel?",
+                  "options": [
+                    "A. In the woman's car.",
+                    "B. On foot.",
+                    "C. By taxi.",
+                    "D. By airport bus."
+                  ],
+                  "answer": 3,
+                  "explain": "男士说机场巴士就停在他酒店门口（The airport bus stops right outside my hotel），而且比出租车便宜，因此他打算坐机场巴士。C 是他否定过的方案，A 中女士提出接机但被婉拒。",
+                  "script": [
+                    {
+                      "s": "W",
+                      "t": "Your flight lands at nine, right? Shall I pick you up?"
+                    },
+                    {
+                      "s": "M",
+                      "t": "Don't bother. The airport bus stops right outside my hotel, and it's cheaper than a taxi."
+                    }
+                  ]
+                },
+                {
+                  "id": "lb5",
+                  "type": "mcq",
+                  "q": "What is the woman's suggestion?",
+                  "options": [
+                    "A. Restarting the printer.",
+                    "B. Making sure the paper tray is fully closed.",
+                    "C. Calling a technician.",
+                    "D. Buying more paper for the printer."
+                  ],
+                  "answer": 1,
+                  "explain": "女士问 Did you push the tray all the way in?，并说托盘关好时会咔哒一声，提示他把纸盒完全推到位。D 与「刚加过纸」矛盾，A、C 未提及。",
+                  "script": [
+                    {
+                      "s": "M",
+                      "t": "The printer says there's no paper, but I just filled it."
+                    },
+                    {
+                      "s": "W",
+                      "t": "Did you push the tray all the way in? It clicks when it's properly closed."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "lg2",
+              "label": "Section B  Long Conversation 1",
+              "instruction": "听下面一段长对话，对话后有 2 个小题。",
+              "items": [
+                {
+                  "id": "lb6",
+                  "type": "mcq",
+                  "q": "What will the man do this summer?",
+                  "options": [
+                    "A. Take an exam in data analysis.",
+                    "B. Work at his uncle's company.",
+                    "C. Attend a paid training programme.",
+                    "D. Travel around Europe with friends."
+                  ],
+                  "answer": 2,
+                  "explain": "男士说对方给了他上海暑期项目的位置，并说明 this one is paid, and the training covers data analysis，可见他要参加有报酬的培训项目。去叔叔公司只是原计划（I was, but...），已被他放弃，故 B 错。",
+                  "script": [
+                    {
+                      "s": "W",
+                      "t": "You look pleased with yourself. Did the interview go well?"
+                    },
+                    {
+                      "s": "M",
+                      "t": "Better than I expected. They offered me a place on the summer programme in Shanghai."
+                    },
+                    {
+                      "s": "W",
+                      "t": "Congratulations! But I thought you were going to work at your uncle's company."
+                    },
+                    {
+                      "s": "M",
+                      "t": "I was, but this one is paid, and the training covers data analysis, which is exactly what I want to do after graduation."
+                    },
+                    {
+                      "s": "W",
+                      "t": "That sounds sensible. Will you have any time to travel?"
+                    },
+                    {
+                      "s": "M",
+                      "t": "The programme runs for six weeks, so I'll have a month free before term starts."
+                    },
+                    {
+                      "s": "W",
+                      "t": "Then sort out your accommodation early. Shanghai gets expensive in summer."
+                    },
+                    {
+                      "s": "M",
+                      "t": "I've already emailed the housing office. They say dormitory rooms are available for interns."
+                    }
+                  ]
+                },
+                {
+                  "id": "lb7",
+                  "type": "mcq",
+                  "q": "What does the woman advise the man to do?",
+                  "options": [
+                    "A. Arrange his accommodation early.",
+                    "B. Delay his graduation.",
+                    "C. Ask his uncle for advice.",
+                    "D. Apply for a scholarship."
+                  ],
+                  "answer": 0,
+                  "explain": "女士提醒 Then sort out your accommodation early，理由是上海夏天住宿很贵，因此建议他尽早安排住处。B、C、D 在对话中均未出现。",
+                  "script": [
+                    {
+                      "s": "W",
+                      "t": "You look pleased with yourself. Did the interview go well?"
+                    },
+                    {
+                      "s": "M",
+                      "t": "Better than I expected. They offered me a place on the summer programme in Shanghai."
+                    },
+                    {
+                      "s": "W",
+                      "t": "Congratulations! But I thought you were going to work at your uncle's company."
+                    },
+                    {
+                      "s": "M",
+                      "t": "I was, but this one is paid, and the training covers data analysis, which is exactly what I want to do after graduation."
+                    },
+                    {
+                      "s": "W",
+                      "t": "That sounds sensible. Will you have any time to travel?"
+                    },
+                    {
+                      "s": "M",
+                      "t": "The programme runs for six weeks, so I'll have a month free before term starts."
+                    },
+                    {
+                      "s": "W",
+                      "t": "Then sort out your accommodation early. Shanghai gets expensive in summer."
+                    },
+                    {
+                      "s": "M",
+                      "t": "I've already emailed the housing office. They say dormitory rooms are available for interns."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "lg3",
+              "label": "Section B  Long Conversation 2",
+              "instruction": "听下面一段长对话，对话后有 1 个小题。",
+              "items": [
+                {
+                  "id": "lb8",
+                  "type": "mcq",
+                  "q": "What does the woman offer the man?",
+                  "options": [
+                    "A. A free repair of the zip.",
+                    "B. A discount on a new jacket.",
+                    "C. A replacement jacket in the same size.",
+                    "D. A full refund or a credit note."
+                  ],
+                  "answer": 3,
+                  "explain": "女士说 I'm afraid we don't have this size in stock, but I can offer a full refund or a credit note，即同码无货，可以全额退款或开信用单。C 与缺货矛盾，A、B 未提及。",
+                  "script": [
+                    {
+                      "s": "M",
+                      "t": "Good morning, I'd like to return this jacket. The zip broke the first time I wore it."
+                    },
+                    {
+                      "s": "W",
+                      "t": "Do you have the receipt?"
+                    },
+                    {
+                      "s": "M",
+                      "t": "Yes, here. I bought it three weeks ago."
+                    },
+                    {
+                      "s": "W",
+                      "t": "Thank you. I'm afraid we don't have this size in stock, but I can offer a full refund or a credit note."
+                    },
+                    {
+                      "s": "M",
+                      "t": "A refund would be better. I need the money for a new bike."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "reading",
+          "kind": "reading",
+          "title": "Part III  Reading Comprehension",
+          "minutes": 40,
+          "instruction": "Directions: In this part, you will read ten blanks, two passages and answer the questions. For each question, choose the best answer from the four choices marked A, B, C and D.",
+          "groups": [
+            {
+              "id": "cloze",
+              "label": "Section A  选词填空",
+              "kind": "cloze",
+              "instruction": "从方框中选择合适的词填入空白处，每词限用一次。",
+              "bank": [
+                "A) abstract",
+                "B) cooperate",
+                "C) engaged",
+                "D) exhausting",
+                "E) fee",
+                "F) knowledge",
+                "G) popularity",
+                "H) proof",
+                "I) relieve",
+                "J) solve"
+              ],
+              "passage": "City life is convenient, but it can also be [1]. Traffic, noise and long working hours leave many people feeling tired and tense. In recent years, a simple remedy has spread across cities: the community garden.\n\nThese gardens turn unused land into shared green spaces. Residents rent a small plot for a modest [2], grow vegetables and flowers, and look after the paths and tools together. The benefits go beyond fresh food. Neighbours who have lived in the same building for years finally meet, and older residents pass on [3] to younger ones who have never planted anything before.\n\nFor children, the garden is an open-air classroom. They learn where food comes from, how weather affects growth, and why insects matter. Teachers report that pupils who take part become more [4] in science lessons, because the subject stops being [5] and starts being real.\n\nThe idea is not entirely new, of course. During both world wars, millions of families grew vegetables in small plots to [6] pressure on food supplies. What is new is the [7] of these gardens in the twenty-first century, when most people buy their food in supermarkets.\n\nCommunity gardens cannot [8] the problems of urban life. But they offer something that a park bench does not: a reason to [9] with neighbours and [10] that the place you live in can be improved by the people who live there.",
+              "items": [
+                {
+                  "id": "cb1",
+                  "type": "blank",
+                  "q": "第 [1] 空",
+                  "answer": "exhausting",
+                  "explain": "此处需要形容词作表语，并与 convenient 形成转折；exhausting 意为「令人疲惫的」，与后文 tired and tense 相呼应。"
+                },
+                {
+                  "id": "cb2",
+                  "type": "blank",
+                  "q": "第 [2] 空",
+                  "answer": "fee",
+                  "explain": "for a modest fee 意为「付少量费用」，fee 指租金或使用费，与 rent a small plot 搭配，符合租地种菜的语境。"
+                },
+                {
+                  "id": "cb3",
+                  "type": "blank",
+                  "q": "第 [3] 空",
+                  "answer": "knowledge",
+                  "explain": "pass on knowledge 意为「传授知识」，指年长居民把种植经验传给从未种过东西的年轻人，与前文 finally meet 的互助主题一致。"
+                },
+                {
+                  "id": "cb4",
+                  "type": "blank",
+                  "q": "第 [4] 空",
+                  "answer": "engaged",
+                  "explain": "become more engaged in 意为「更投入地参与」，说明孩子因为科学课不再抽象而更积极地参与课堂。"
+                },
+                {
+                  "id": "cb5",
+                  "type": "blank",
+                  "q": "第 [5] 空",
+                  "answer": "abstract",
+                  "explain": "stops being abstract and starts being real 是明显的对照结构，abstract 意为「抽象的」，与 real 相对。"
+                },
+                {
+                  "id": "cb6",
+                  "type": "blank",
+                  "q": "第 [6] 空",
+                  "answer": "relieve",
+                  "explain": "to 后接动词原形，relieve pressure 意为「缓解压力」，指战争期间家庭种菜以减轻食物供应的压力。"
+                },
+                {
+                  "id": "cb7",
+                  "type": "blank",
+                  "q": "第 [7] 空",
+                  "answer": "popularity",
+                  "explain": "the ... of these gardens 需要名词，popularity 意为「流行、受欢迎」，与 in the twenty-first century 搭配说明菜园在当代的兴起。"
+                },
+                {
+                  "id": "cb8",
+                  "type": "blank",
+                  "q": "第 [8] 空",
+                  "answer": "solve",
+                  "explain": "cannot 后接动词原形，solve the problems 意为「解决问题」；与后一句 But they offer something... 构成转折。"
+                },
+                {
+                  "id": "cb9",
+                  "type": "blank",
+                  "q": "第 [9] 空",
+                  "answer": "cooperate",
+                  "explain": "a reason to do sth. 后接动词原形，cooperate with neighbours 意为「与邻居合作」，体现菜园带来的邻里互助。"
+                },
+                {
+                  "id": "cb10",
+                  "type": "blank",
+                  "q": "第 [10] 空",
+                  "answer": "proof",
+                  "explain": "空格后是 that 引导的同位语从句，需要一个不可数名词；proof 意为「证据」，且前面不加冠词，故用原形。"
+                }
+              ]
+            },
+            {
+              "id": "passage1",
+              "label": "Section B  仔细阅读 1",
+              "kind": "passage",
+              "title": "The Secret Life of Urban Trees",
+              "passage": "A tree in a city does far more than decorate a street. On a hot afternoon, the shade of a mature plane tree can make the pavement beneath it ten degrees cooler than the road beside it. Its leaves trap dust, its roots slow the rainwater that would otherwise flood drains, and its branches give birds somewhere to live. Economists have even tried to put a price on these services: one study estimated that a large street tree is worth several hundred dollars a year in energy savings and cleaner air.\n\nYet city trees are under pressure. Older trees are often removed because their roots lift paving stones or because a new development needs the space. Young trees are planted with enthusiasm and then forgotten; without water and care in their first three years, many die. In some districts, more trees are cut down than are planted, and the net loss is rarely reported.\n\nThe problem is partly one of time. A tree planted today will not provide real shade for twenty years, which is longer than most political careers. It is easy for a city to announce a million new trees; it is harder to fund the watering, pruning and inspection that keep them alive.\n\nSome cities are experimenting with simpler solutions. Instead of planting single trees in narrow pits, they create continuous strips of soil along a street so that roots can spread. Residents are invited to adopt a young tree and report problems through a phone app. These schemes are cheap, and they seem to work: survival rates rise when people feel responsible for a particular tree.\n\nThe lesson is not complicated. Cities need trees, but trees also need cities that are willing to look after them for decades, not just for the length of a photograph.",
+              "items": [
+                {
+                  "id": "rb1",
+                  "type": "mcq",
+                  "q": "What is the passage mainly about?",
+                  "options": [
+                    "A. Why cities should replace trees with car parks.",
+                    "B. The history of urban planning in Europe.",
+                    "C. The value of street trees and the difficulty of keeping them alive.",
+                    "D. How to choose the right tree for a private garden."
+                  ],
+                  "answer": 2,
+                  "explain": "文章第一段说明行道树的多重价值，第二、三段讲它们面临的压力与养护难题，最后提出解决办法，主线是「价值与养护之难」。D 把对象缩小为私家花园，A 与文章态度相反，B 范围过大。"
+                },
+                {
+                  "id": "rb2",
+                  "type": "mcq",
+                  "q": "According to the passage, why do many young trees die?",
+                  "options": [
+                    "A. They are planted in the wrong season.",
+                    "B. They receive no water or care in their first years.",
+                    "C. They are damaged by birds.",
+                    "D. They are too expensive to replace."
+                  ],
+                  "answer": 1,
+                  "explain": "原文说 Young trees are planted with enthusiasm and then forgotten; without water and care in their first three years, many die，即缺水和缺乏照料是主因。A、C 无依据；D 讨论的是成本，不是死亡原因。"
+                },
+                {
+                  "id": "rb3",
+                  "type": "mcq",
+                  "q": "What does the author suggest about a city's promise to plant a million trees?",
+                  "options": [
+                    "A. It is opposed by most residents.",
+                    "B. It is the best way to cool a city.",
+                    "C. It may be easier to announce than to carry out.",
+                    "D. It usually costs less than expected."
+                  ],
+                  "answer": 2,
+                  "explain": "第三段说「宣布种一百万棵树很容易，为浇水、修剪和检查提供资金却更难」，暗示承诺容易、落实困难。B 过于绝对，D 与 harder to fund 矛盾，A 文中没有提到居民反对。"
+                },
+                {
+                  "id": "rb4",
+                  "type": "mcq",
+                  "q": "The word “adopt” (Paragraph 4) is closest in meaning to ______.",
+                  "options": [
+                    "A. take responsibility for",
+                    "B. pay for completely",
+                    "C. move to another place",
+                    "D. study scientifically"
+                  ],
+                  "answer": 0,
+                  "explain": "后文说 survival rates rise when people feel responsible for a particular tree，说明 adopt a young tree 指「认养」并负责照料一棵树。B、C、D 都与「负责照料」的语境不符。"
+                }
+              ]
+            },
+            {
+              "id": "passage2",
+              "label": "Section B  仔细阅读 2",
+              "kind": "passage",
+              "title": "The Science of Small Habits",
+              "passage": "Most of us have tried to change a habit and failed. We decide to run every morning, eat less sugar or read before bed, and for a week everything goes well. Then a busy day arrives, the routine breaks, and the old behaviour returns. Psychologists who study habits are not surprised. They argue that failure usually comes not from weak willpower but from a plan that was too ambitious.\n\nA habit, they explain, is a behaviour that has become automatic through repetition in a stable context. The context matters more than most people realise. If you always eat biscuits while watching television, the sofa itself begins to trigger the behaviour. Change the context — watch television in a different chair, or keep biscuits out of the house — and the habit becomes much easier to interrupt.\n\nResearch also suggests that small steps work better than dramatic ones. Someone who plans to run for thirty minutes may skip the run entirely on a rainy day, while someone who plans to put on running shoes and step outside for five minutes will probably keep going once they are wet. The aim of the first weeks is not fitness but consistency.\n\nFinally, habits need a reward that arrives quickly. The benefits of exercise appear after months, but the pleasant feeling of a warm shower afterwards appears immediately. People who link a new behaviour to something they already enjoy are far more likely to continue.\n\nNone of this makes change effortless. It does, however, make it more predictable, and that is encouraging: if habits are built from small, repeated actions in a stable setting, then almost anyone can build one.",
+              "items": [
+                {
+                  "id": "rb5",
+                  "type": "mcq",
+                  "q": "What is the passage mainly about?",
+                  "options": [
+                    "A. Why willpower is the only key to success.",
+                    "B. How habits form and how they can be changed.",
+                    "C. The health benefits of running every morning.",
+                    "D. Why people enjoy watching television."
+                  ],
+                  "answer": 1,
+                  "explain": "文章先解释习惯养成的机制（重复与情境），再给出改变习惯的三条建议（小步、稳定情境、及时奖励），核心是「习惯如何形成与改变」。A 与「失败并非源于意志薄弱」矛盾，C、D 只是文中细节。"
+                },
+                {
+                  "id": "rb6",
+                  "type": "mcq",
+                  "q": "According to the passage, what often causes a failed attempt to change a habit?",
+                  "options": [
+                    "A. Advice from friends and family.",
+                    "B. A change of workplace.",
+                    "C. A lack of information about health.",
+                    "D. A plan that is too ambitious."
+                  ],
+                  "answer": 3,
+                  "explain": "第一段明确指出 failure usually comes not from weak willpower but from a plan that was too ambitious，即计划过于宏大。A、B、C 在文中均未作为原因提及。"
+                },
+                {
+                  "id": "rb7",
+                  "type": "mcq",
+                  "q": "Why does the author mention the person who plans to run for five minutes?",
+                  "options": [
+                    "A. To suggest that rain prevents people from exercising.",
+                    "B. To explain how running shoes are designed.",
+                    "C. To show that small, easy steps make consistency more likely.",
+                    "D. To prove that long runs are harmful to health."
+                  ],
+                  "answer": 2,
+                  "explain": "作者用「计划跑三十分钟的人可能因下雨彻底放弃，而只要求穿鞋出门五分钟的人往往会继续」作对比，说明小而易行的目标更容易坚持。A、B、D 都属于对例子的误读。"
+                },
+                {
+                  "id": "rb8",
+                  "type": "mcq",
+                  "q": "The word “trigger” (Paragraph 2) is closest in meaning to ______.",
+                  "options": [
+                    "A. cause",
+                    "B. replace",
+                    "C. delay",
+                    "D. prevent"
+                  ],
+                  "answer": 0,
+                  "explain": "上文说情境比人们意识到的更重要，接着举例「边看电视边吃饼干，沙发本身就开始 trigger 这种行为」，可见 trigger 意为「引发、触发」，与 cause 最接近。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "translation",
+          "kind": "translation",
+          "title": "Part IV  Translation",
+          "minutes": 30,
+          "instruction": "Directions: Translate the following passage into English. You should write your answer on Answer Sheet 2.",
+          "prompt": "中国是茶的故乡，饮茶的历史已有数千年。茶最初被当作药材使用，后来逐渐成为日常饮品。唐代以后，饮茶之风从南方传到北方，并形成了独特的茶文化。中国人喝茶讲究环境与心境，常常在安静的空间里慢慢品味。今天，茶馆不仅供人休息聊天，也成为朋友聚会和商务洽谈的场所。随着中外交流的增多，中国茶已经走向世界，受到越来越多外国人的喜爱。",
+          "reference": "China is the homeland of tea, and the history of tea drinking there goes back thousands of years. Tea was first used as a medicine and later gradually became an everyday drink. After the Tang Dynasty, the custom of tea drinking spread from the south to the north and developed into a distinctive tea culture. Chinese people attach great importance to the setting and the mood when drinking tea, and they often savour it slowly in a quiet place. Today, teahouses are not only places where people rest and chat, but also venues for gatherings with friends and for business talks. With the growth of exchanges between China and other countries, Chinese tea has gone global and is enjoyed by more and more foreigners.",
+          "tips": [
+            "「茶的故乡」译作 the homeland of tea；「已有数千年」用 goes back thousands of years，注意时态用一般现在时。",
+            "「被当作药材使用」用被动语态 was used as a medicine；「逐渐成为」用 gradually became，体现时间推移。",
+            "「讲究环境与心境」不要直译，可译为 attach great importance to the setting and the mood；「走向世界」用 has gone global 更地道。"
+          ]
+        }
+      ]
+    }
+  ]
+}

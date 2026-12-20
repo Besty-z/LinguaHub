@@ -1,0 +1,778 @@
+{
+  "papers": [
+    {
+      "id": "c6-mock-a",
+      "lv": 6,
+      "title": "CET-6 全真模拟卷 A",
+      "subtitle": "按 2024 年真题结构编写 · 130 分钟",
+      "minutes": 130,
+      "parts": [
+        {
+          "id": "writing",
+          "kind": "writing",
+          "title": "Part I  Writing",
+          "minutes": 30,
+          "instruction": "Directions: For this part, you are allowed 30 minutes to write an essay on the importance of intellectual humility in the age of instant information. You should write at least 150 words but no more than 200 words.",
+          "prompt": "Some people argue that in an age when answers arrive instantly, the willingness to admit 'I may be wrong' has become a form of intelligence. Write an essay commenting on this view, stating your own position and supporting it with reasons or examples.",
+          "reference": "Answers now arrive before questions have been fully formed: a search engine supplies a verdict in less time than it takes to doubt it. In such an environment, intellectual humility — the habit of treating one's own conclusions as provisional — is not a decorative virtue but a practical form of intelligence.\n\nThe reasons are partly epistemic. Complex questions, from public health to artificial intelligence, exceed any single perspective, and the confidence that discourages revision also discourages learning. A student who assumes her first reading of a poem is final stops reading closely; a researcher who treats criticism as hostility stops discovering. Humility keeps the mind open long enough for evidence to do its work. It is also a social competence: admitting uncertainty invites correction, and correction is how groups pool knowledge. The most productive conversations I have witnessed were those in which someone said, 'That had not occurred to me.'\n\nNone of this requires perpetual indecision. Conviction and humility can coexist, since one may act firmly while remaining alert to the possibility of error. In an age of instant answers, that alertness may be the rarest and most useful thing we can cultivate.",
+          "tips": [
+            "开头避免空泛地赞美谦虚，可用“答案先于问题抵达”的反差句直接点题，并给出 humility 的界定。",
+            "主体段从认知层面（复杂问题超出单一视角）与社会层面（承认不确定才能获得纠正）分别论证，每段配一个具体场景，如读诗的学生、被批评的研究者。",
+            "结尾用让步收束：承认谦虚不等于优柔寡断，使立场更有思辨性，也避免绝对化。"
+          ]
+        },
+        {
+          "id": "listening",
+          "kind": "listening",
+          "title": "Part II  Listening Comprehension",
+          "minutes": 30,
+          "instruction": "Directions: In this section, you will hear eight short and long conversations or talks. After each question there will be a pause. During the pause, you must read the four choices marked A), B), C) and D), and decide which is the best answer. Then mark the corresponding letter on Answer Sheet 1 with a single line through the centre.",
+          "groups": [
+            {
+              "id": "lg1",
+              "label": "Section A  Short Conversations",
+              "instruction": "听下面 5 段短对话，每段对话后有一个小题。",
+              "items": [
+                {
+                  "id": "l1",
+                  "type": "mcq",
+                  "q": "What does the man advise the woman to do?",
+                  "options": [
+                    "A. Ask Professor Lin to confirm the room in person.",
+                    "B. Consult the departmental portal for the latest details.",
+                    "C. Wait for a printed schedule to be reissued.",
+                    "D. Register for the seminar through the reading list."
+                  ],
+                  "answer": 1,
+                  "explain": "男士说纸质课表“出了名地过时”，更新后的课表周一已挂在院系门户上，并建议开课前一天晚上去查。因此 B 正确；A、C 与原文相反，D 把阅读书单误当成报名渠道。",
+                  "script": [
+                    {"s": "W", "t": "I've been trying to sign up for Professor Lin's seminar on cognitive science, but the department's printed schedule still lists last semester's room."},
+                    {"s": "M", "t": "That list is notoriously stale. The updated timetable went up on the departmental portal on Monday, and it includes a link to the reading list."},
+                    {"s": "W", "t": "So I should ignore the paper copy entirely?"},
+                    {"s": "M", "t": "I would. Just check the portal the night before the first session — rooms have been shifting all month."}
+                  ]
+                },
+                {
+                  "id": "l2",
+                  "type": "mcq",
+                  "q": "What does the woman imply the man should do?",
+                  "options": [
+                    "A. Add a section on the subway system.",
+                    "B. Ask his instructor for an extension.",
+                    "C. Rewrite the paper in a more formal style.",
+                    "D. Interpret the assignment more narrowly."
+                  ],
+                  "answer": 3,
+                  "explain": "女士把十二页的初稿称作“综述而不是论文”，并强调题目要求的是 discuss 而不是 catalogue，即只选两个真正能分析的挑战。她暗示的是缩小范围、更集中地解读题目，故选 D。",
+                  "script": [
+                    {"s": "M", "t": "My term paper on urban transport is already twelve pages and I still haven't mentioned the subway."},
+                    {"s": "W", "t": "Twelve pages? That sounds less like a paper than a survey. If you tried to cover everything, you'd end up saying nothing about anything."},
+                    {"s": "M", "t": "But the assignment says 'discuss the challenges of urban mobility'."},
+                    {"s": "W", "t": "It says discuss, not catalogue. Pick the two challenges you can actually analyse and let the rest go."}
+                  ]
+                },
+                {
+                  "id": "l3",
+                  "type": "mcq",
+                  "q": "What does the man say about his working arrangement?",
+                  "options": [
+                    "A. He was granted considerable flexibility about where to work.",
+                    "B. He has turned down the offer because of the location.",
+                    "C. He must relocate before June to keep the post.",
+                    "D. He is waiting for the institute to confirm his duties."
+                  ],
+                  "answer": 0,
+                  "explain": "男士先提到新城市几乎没有熟人，随后说研究所对他远程工作的提议“出乎意料地开明”：每周两天到岗，其余时间自由安排。这说明他在工作地点上获得了很大弹性，故选 A。",
+                  "script": [
+                    {"s": "W", "t": "You got the research assistant post at the policy institute? That's wonderful."},
+                    {"s": "M", "t": "It is, except the office is in a city where I know precisely one person, and he's moving abroad in June."},
+                    {"s": "W", "t": "Have you asked whether part of the work could be done remotely?"},
+                    {"s": "M", "t": "I have, and they were surprisingly open to it — two days a week on site, the rest wherever I like."}
+                  ]
+                },
+                {
+                  "id": "l4",
+                  "type": "mcq",
+                  "q": "What does the woman suggest the man do?",
+                  "options": [
+                    "A. Pay for the article from his own funds.",
+                    "B. Request the article through interlibrary loan.",
+                    "C. Look for a freely available version of the article.",
+                    "D. Postpone his literature review until next week."
+                  ],
+                  "answer": 2,
+                  "explain": "馆员提到许多作者会把录用稿放到个人主页或机构库，并提出帮他查标题，还说馆际互借要一周、赶不上截止日期。她的建议是找可免费获取的版本，故选 C。",
+                  "script": [
+                    {"s": "M", "t": "I can't get past the paywall on this 2019 article about soil carbon, and my literature review is due Friday."},
+                    {"s": "W", "t": "Before you panic — many authors post the accepted manuscript on their own pages or in a repository. Let me check the title."},
+                    {"s": "M", "t": "Would an interlibrary loan arrive in time?"},
+                    {"s": "W", "t": "Ours take about a week, so no. But if the repository copy exists, you can cite it today."}
+                  ]
+                },
+                {
+                  "id": "l5",
+                  "type": "mcq",
+                  "q": "Why was the lecture moved?",
+                  "options": [
+                    "A. The original speaker withdrew at short notice.",
+                    "B. The event attracted more attendees than expected.",
+                    "C. The original room was needed for another class.",
+                    "D. The organisers wanted to start it later."
+                  ],
+                  "answer": 1,
+                  "explain": "女士明确说报名人数太多，所以讲座改到主礼堂并推迟半小时开始。B 是改地点的原因；D 只是改动的结果之一，且并非动机。",
+                  "script": [
+                    {"s": "W", "t": "Are you going to the lecture on sleep and memory tonight?"},
+                    {"s": "M", "t": "I assumed it had been cancelled — the notice board still has the original room, and it only seats forty."},
+                    {"s": "W", "t": "That's why they moved it. So many people signed up that they shifted it to the main auditorium and pushed the start back half an hour."},
+                    {"s": "M", "t": "Good. I'll leave at seven then, rather than half past six."}
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "lg2",
+              "label": "Section B  Long Conversation",
+              "instruction": "听下面一段较长对话，回答两个小题。",
+              "items": [
+                {
+                  "id": "l6",
+                  "type": "mcq",
+                  "q": "What does the professor think of the student's sampling plan?",
+                  "options": [
+                    "A. It lacks a clear statistical method.",
+                    "B. It selects sites in a biased way.",
+                    "C. It is too broad for the time available.",
+                    "D. It should include more visits per site."
+                  ],
+                  "answer": 2,
+                  "explain": "教授算了一笔账：十二个样点、每个三次，就是三十六次野外作业，并指出“代表性取决于如何选点，而不是选多少”。她认为计划对六周的项目来说过于庞大，故选 C。",
+                  "script": [
+                    {"s": "M", "t": "Professor, I've drafted the proposal for our urban bee survey, but I'm worried the sampling plan is too ambitious for a six-week project."},
+                    {"s": "W", "t": "Let's look. Twelve sites, three visits each — that's thirty-six outings before anyone has entered the data."},
+                    {"s": "M", "t": "I thought more sites would make the findings more representative."},
+                    {"s": "W", "t": "Representativeness comes from how you choose sites, not how many. Four well-chosen sites — a park, a roof garden, a railway verge and a car park — would tell you more than twelve random ones."},
+                    {"s": "M", "t": "But then my statistics will be thin."},
+                    {"s": "W", "t": "Your statistics will be honest. And you can spend the saved time measuring flower density, which is the variable everyone forgets."},
+                    {"s": "M", "t": "So the trade-off is breadth for depth."},
+                    {"s": "W", "t": "Precisely. A modest, well-documented study is publishable; an overextended one usually isn't finished."}
+                  ]
+                },
+                {
+                  "id": "l7",
+                  "type": "mcq",
+                  "q": "What does the professor recommend the student do with the time saved?",
+                  "options": [
+                    "A. Collect data on an often neglected variable.",
+                    "B. Recruit additional field assistants.",
+                    "C. Extend the project by several weeks.",
+                    "D. Publish the results before the survey ends."
+                  ],
+                  "answer": 0,
+                  "explain": "教授建议把省下的时间用来测量“所有人都忘记的那个变量”，即花朵密度（flower density），属于常被忽视的变量，故选 A。B、D 原文均未提及，C 与缩短工作量的建议相反。",
+                  "script": [
+                    {"s": "M", "t": "Professor, I've drafted the proposal for our urban bee survey, but I'm worried the sampling plan is too ambitious for a six-week project."},
+                    {"s": "W", "t": "Let's look. Twelve sites, three visits each — that's thirty-six outings before anyone has entered the data."},
+                    {"s": "M", "t": "I thought more sites would make the findings more representative."},
+                    {"s": "W", "t": "Representativeness comes from how you choose sites, not how many. Four well-chosen sites — a park, a roof garden, a railway verge and a car park — would tell you more than twelve random ones."},
+                    {"s": "M", "t": "But then my statistics will be thin."},
+                    {"s": "W", "t": "Your statistics will be honest. And you can spend the saved time measuring flower density, which is the variable everyone forgets."},
+                    {"s": "M", "t": "So the trade-off is breadth for depth."},
+                    {"s": "W", "t": "Precisely. A modest, well-documented study is publishable; an overextended one usually isn't finished."}
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "lg3",
+              "label": "Section C  Talk",
+              "instruction": "听下面一段讲话，回答一个问题。",
+              "items": [
+                {
+                  "id": "l8",
+                  "type": "mcq",
+                  "q": "What does the speaker emphasise about successful library design?",
+                  "options": [
+                    "A. It should provide the quietest possible reading rooms.",
+                    "B. It should prioritise the size of the book collection.",
+                    "C. It should be planned by architects rather than librarians.",
+                    "D. It should encourage visitors to remain in the building."
+                  ],
+                  "answer": 3,
+                  "explain": "讲话者认为最成功的图书馆设计围绕“一个人决定留下来的那一刻”，并用 dwell time（停留时间）取代借阅量作为衡量标准，故 D 正确。A、B 恰是讲话者淡化或质疑的标准，C 无依据。",
+                  "script": [
+                    {"s": "N", "t": "Listen to a talk about the design of public libraries."},
+                    {"s": "W", "t": "When we talk about libraries, we usually talk about books, and when we talk about library buildings, we usually talk about silence. But the most successful libraries I have visited are designed around something less romantic: the moment a person decides to stay."},
+                    {"s": "W", "t": "A chair that faces a window, a table large enough to spread four books on, a kettle within sight of the reading room — these details predict use far better than the size of the collection."},
+                    {"s": "W", "t": "Architects call this dwell time, and it is a better measure of a library's value than its borrowing figures. People who stay ask questions; people who pass through do not."}
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "reading",
+          "kind": "reading",
+          "title": "Part III  Reading Comprehension",
+          "minutes": 40,
+          "instruction": "Directions: In this section, you will read three passages. For Section A, choose one word for each blank from the word bank. For Sections B and C, choose the best answer from the four choices marked A), B), C) and D).",
+          "groups": [
+            {
+              "id": "cloze",
+              "label": "Section A  选词填空",
+              "kind": "cloze",
+              "instruction": "从方框中选择合适的词填入空白处，每词限用一次。",
+              "bank": [
+                "A) abruptly",
+                "B) chronic",
+                "C) consistently",
+                "D) demand",
+                "E) diminished",
+                "F) effective",
+                "G) effortless",
+                "H) generated",
+                "I) immediately",
+                "J) incentive"
+              ],
+              "passage": "Modern discussions of self-control tend to treat willpower as a muscle: something that can be strengthened by practice and [1] by overuse. The metaphor is attractive, and it has [2] a large body of research, but it is also misleading. Experiments suggest that what people call fatigue is less a depletion of energy than a shift in motivation: when a task stops promising a reward, effort is withdrawn — not [3], but gradually.\n\nThis reframing matters because it changes what we should do about [4] procrastination. If willpower were a fuel tank, the sensible advice would be to ration it: work in short bursts, protect the morning hours, avoid decisions that drain the tank. If, instead, the difficulty lies in a shortage of [5], the remedy is different. We should make the next step [6] visible, reduce the distance between effort and feedback, and remove the obstacles that make a task feel pointless. A student who cannot start an essay may not need more discipline; she may need a first sentence she actually wants to write.\n\nNone of this denies that self-control is real, or that some people exercise it more [7] than others. It simply suggests that the question 'How can I try harder?' is often less useful than 'What would make this worth trying?' The most [8] interventions in behavioural science are rarely the ones that [9] greater effort; they are the ones that make effort feel [10].",
+              "items": [
+                {"id": "c1", "type": "blank", "q": "第 [1] 空", "answer": "diminished", "explain": "与前面的 be strengthened 构成并列被动结构，需过去分词；“因过度使用而减弱”与后文对意志力“像肌肉”的比喻一致，选 diminished（减弱的）。"},
+                {"id": "c2", "type": "blank", "q": "第 [2] 空", "answer": "generated", "explain": "has 后接过去分词构成现在完成时；该比喻“催生/产生了大量研究”搭配 generate research，选 generated。"},
+                {"id": "c3", "type": "blank", "q": "第 [3] 空", "answer": "abruptly", "explain": "与 but gradually 形成对比，需副词表示“突然地”，修饰 is withdrawn，选 abruptly。"},
+                {"id": "c4", "type": "blank", "q": "第 [4] 空", "answer": "chronic", "explain": "修饰 procrastination，需形容词表示“长期存在的、慢性的”，选 chronic；与后文“并非缺一时决心”呼应。"},
+                {"id": "c5", "type": "blank", "q": "第 [5] 空", "answer": "incentive", "explain": "a shortage of 后接名词；上文说“任务不再许诺回报”，此处指激励不足，选 incentive（激励）。"},
+                {"id": "c6", "type": "blank", "q": "第 [6] 空", "answer": "immediately", "explain": "make the next step ___ visible 中需副词修饰 visible，强调“立刻可见”，与 reduce the distance between effort and feedback 一致，选 immediately。"},
+                {"id": "c7", "type": "blank", "q": "第 [7] 空", "answer": "consistently", "explain": "more ___ than others 需副词修饰 exercise，表示“更一贯地运用自控力”，选 consistently。"},
+                {"id": "c8", "type": "blank", "q": "第 [8] 空", "answer": "effective", "explain": "the most ___ interventions 需形容词修饰 interventions，且与后文“不是要求更努力，而是让努力变轻松”对应，选 effective。"},
+                {"id": "c9", "type": "blank", "q": "第 [9] 空", "answer": "demand", "explain": "定语从句 the ones that ___ greater effort 缺谓语，主语为复数，用动词原形 demand（要求）；与后半句 make effort feel 形成对比。"},
+                {"id": "c10", "type": "blank", "q": "第 [10] 空", "answer": "effortless", "explain": "feel 后接形容词作表语；全段主张降低行动阻力，使努力“感觉毫不费力”，选 effortless。"}
+              ]
+            },
+            {
+              "id": "passage1",
+              "label": "Section B  仔细阅读 1",
+              "kind": "passage",
+              "title": "The Unreasonable Uses of Boredom",
+              "passage": "Boredom has a poor reputation. In surveys of unpleasant emotions it ranks close to guilt, and the modern remedy is close at hand: a phone, a podcast, a queue of notifications. Yet a growing body of psychological research suggests that boredom is not simply a malfunction to be suppressed. It is a signal, and like pain it exists to prompt a change of behaviour.\n\nIn one series of experiments, participants were asked to spend fifteen minutes copying numbers from a telephone directory — a task designed to be as dull as it sounds — before completing a test of divergent thinking. Those who had been bored produced noticeably more original ideas than participants who had gone straight to the test, and more than those who had been allowed to browse the internet. The researchers' interpretation is that boredom creates a kind of cognitive itch: with no external stimulation to occupy it, the mind begins to search its own contents, and that search is the raw material of imagination.\n\nThe finding is easy to overstate. Boredom in a comfortable laboratory is not the same as boredom in a job that offers no prospect of change, and no one is proposing that we inflict dull tasks on children in the hope of manufacturing genius. What the research does suggest is that constant stimulation carries a cost that is rarely counted. Every time a moment of tedium is filled, the mind is denied the small interval in which it would otherwise wander.\n\nThere is also a social dimension. A culture that treats every pause as a problem to be solved trains people to expect that they should never be without input, and that expectation is difficult to unlearn. The alternative is not to celebrate boredom but to tolerate it — to let a queue be a queue, a walk be a walk, and an unoccupied minute remain unoccupied. The capacity to endure a little emptiness may turn out to be one of the more useful skills we can cultivate, precisely because nothing is being sold alongside it.",
+              "items": [
+                {
+                  "id": "p1",
+                  "type": "mcq",
+                  "q": "What is the author's main argument?",
+                  "options": [
+                    "A. Boredom serves a purpose and should not always be eliminated.",
+                    "B. Boredom should be embraced because it is more pleasant than it seems.",
+                    "C. Digital devices are the principal cause of modern boredom.",
+                    "D. Creative people are more susceptible to boredom than others."
+                  ],
+                  "answer": 0,
+                  "explain": "首段即点明无聊是“一种信号，像疼痛一样促使行为改变”，全文围绕其功能与“不必总被填满”展开，故 A 正确。B 曲解为“更愉快”，C、D 均非主旨。"
+                },
+                {
+                  "id": "p2",
+                  "type": "mcq",
+                  "q": "In the experiments described, participants who had been bored",
+                  "options": [
+                    "A. copied numbers more accurately than the other groups.",
+                    "B. reported greater dissatisfaction with the task afterwards.",
+                    "C. generated more original ideas than the comparison groups.",
+                    "D. preferred browsing the internet to divergent thinking."
+                  ],
+                  "answer": 2,
+                  "explain": "第二段明确指出，先经历无聊的被试在发散思维测试中“produced noticeably more original ideas”，且多于直接测试组和上网组，故选 C。A、B 文中未提，D 与实验设计相反。"
+                },
+                {
+                  "id": "p3",
+                  "type": "mcq",
+                  "q": "The author mentions boredom in a job with no prospect of change in order to",
+                  "options": [
+                    "A. argue that boredom is always harmful in the workplace.",
+                    "B. suggest that laboratory experiments on boredom are poorly designed.",
+                    "C. caution against drawing an overly broad conclusion from the experiments.",
+                    "D. recommend that employers redesign repetitive jobs."
+                  ],
+                  "answer": 2,
+                  "explain": "该句出现在“The finding is easy to overstate”之后，作者用它说明实验结果不能无限推广到现实处境，属于自我限制式的谨慎，故选 C。"
+                },
+                {
+                  "id": "p4",
+                  "type": "mcq",
+                  "q": "The word \"counted\" in Paragraph 3 (\"a cost that is rarely counted\") is closest in meaning to",
+                  "options": [
+                    "A. calculated",
+                    "B. acknowledged",
+                    "C. numbered",
+                    "D. reduced"
+                  ],
+                  "answer": 1,
+                  "explain": "此处 counted 不是字面“计算/计数”，而是“被计入、被承认”，与 acknowledged 最接近；A、C 停留在字面义，D 与语义无关。"
+                }
+              ]
+            },
+            {
+              "id": "passage2",
+              "label": "Section B  仔细阅读 2",
+              "kind": "passage",
+              "title": "The Illusion of Understanding",
+              "passage": "Ask people whether they understand how a bicycle works, and most will say yes. Ask them to draw one, and the confidence collapses. This gap between what we believe we know and what we can actually explain has a name: the illusion of explanatory depth. It is not a rare defect of the poorly educated. It appears in physicists asked about toilets, in economists asked about monetary policy, and in voters asked about the policies they support most strongly.\n\nThe mechanism is not stupidity but economy. Human beings are social learners, and most of what we know is borrowed: we know that experts exist, that the water in our taps is safe, and that a vaccine works, without being able to reconstruct the reasoning. Relying on other people's competence is rational, and a society in which everyone insisted on verifying everything from first principles would collapse within a day.\n\nThe trouble begins when borrowed knowledge is mistaken for personal mastery. Because we cannot feel the absence of an explanation we have never needed, we overestimate how well we understand the world, and that overconfidence has consequences. It makes us impatient with complexity, dismissive of expertise, and confident that a problem which looks simple to us must have a simple solution.\n\nThe corrective is uncomfortable but cheap. In several studies, simply asking people to explain a mechanism in detail — before they judged it — caused their confidence to fall sharply, and their willingness to consider opposing views to rise. The act of attempting an explanation exposes the gaps that familiarity had concealed. This is one reason that writing, rather than reading, is such a severe teacher: a paragraph will not let you pretend.\n\nNone of this argues for humility as a pose. It argues for a habit — the habit of asking, of one's own opinions, what exactly would have to be true for this to work. The answer is often less flattering than the question.",
+              "items": [
+                {
+                  "id": "p5",
+                  "type": "mcq",
+                  "q": "The passage is mainly concerned with",
+                  "options": [
+                    "A. examining a gap between perceived and actual understanding.",
+                    "B. explaining why people rely on experts in modern societies.",
+                    "C. criticising the educational system for neglecting science.",
+                    "D. comparing the knowledge of scientists and ordinary citizens."
+                  ],
+                  "answer": 0,
+                  "explain": "首段提出“解释性深度错觉”，即自以为懂与实际能解释之间的落差，后文分析其成因、后果与纠正方法，故 A 为全文主旨；B 只是第二段的支撑细节。"
+                },
+                {
+                  "id": "p6",
+                  "type": "mcq",
+                  "q": "According to the passage, relying on other people's competence is",
+                  "options": [
+                    "A. a rational strategy in a complex society.",
+                    "B. a consequence of poor education.",
+                    "C. avoidable if people reason from first principles.",
+                    "D. the main source of political disagreement."
+                  ],
+                  "answer": 0,
+                  "explain": "第二段说“Relying on other people's competence is rational”，并指出若人人都要从第一原理验证一切，社会一天就会崩溃，故 A 正确；B 与“不是受教育程度低者的缺陷”相反。"
+                },
+                {
+                  "id": "p7",
+                  "type": "mcq",
+                  "q": "The remark that \"a paragraph will not let you pretend\" suggests that",
+                  "options": [
+                    "A. written work is judged more harshly than speech.",
+                    "B. reading is a less reliable way of learning than writing.",
+                    "C. professional writers are less overconfident than other people.",
+                    "D. the effort to articulate exposes what one does not understand."
+                  ],
+                  "answer": 3,
+                  "explain": "该句紧接“尝试解释会暴露熟悉感所掩盖的空白”，说明写作迫使作者把理解落到字面，无法含糊带过，故选 D；A、C 文中无据，B 过度引申。"
+                },
+                {
+                  "id": "p8",
+                  "type": "mcq",
+                  "q": "In Paragraph 3, \"dismissive of expertise\" most nearly means",
+                  "options": [
+                    "A. eager to consult specialists.",
+                    "B. inclined to reject specialist knowledge.",
+                    "C. unable to understand specialist language.",
+                    "D. jealous of those with specialist training."
+                  ],
+                  "answer": 1,
+                  "explain": "dismissive 意为“轻蔑的、不予理会的”，与 of expertise 连用指“轻视专业知识”，故选 B；A 是反义，C、D 与词义无关。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "translation",
+          "kind": "translation",
+          "title": "Part IV  Translation",
+          "minutes": 30,
+          "instruction": "Directions: Translate the following passage into English. You should write your answer on Answer Sheet 2.",
+          "prompt": "二十四节气是中国古人根据太阳周年运动总结出的时间知识体系，用来指导农事与日常生活。它把一年分为二十四个阶段，每个阶段都对应特定的气候特征和物候变化。早在两千多年前，黄河流域的农民就依靠这套体系安排播种与收获。今天，节气虽然不再决定耕作，却依然影响着中国人的饮食、养生和节日习俗。2016 年，二十四节气被列入联合国教科文组织人类非物质文化遗产代表作名录，成为世界了解中国时间观念的一扇窗口。",
+          "reference": "The twenty-four solar terms are a system of time-related knowledge that the ancient Chinese developed from the annual movement of the sun, and they were used to guide farming and daily life. The system divides a year into twenty-four periods, each corresponding to particular climatic features and changes in plants and animals. More than two thousand years ago, farmers in the Yellow River basin already relied on it to plan when to sow and when to harvest. Today, although the solar terms no longer determine cultivation, they still shape the Chinese approach to food, health and festival customs. In 2016, the twenty-four solar terms were inscribed on UNESCO's Representative List of the Intangible Cultural Heritage of Humanity, opening a window through which the world can understand how the Chinese conceive of time.",
+          "tips": [
+            "“时间知识体系”可译为 a system of time-related knowledge 或 a knowledge system of time，避免逐字直译成 time knowledge system。",
+            "“物候变化”是难点，可处理为 changes in plants and animals 或 seasonal phenomena，不必强译 phenological。",
+            "“被列入……名录”用被动语态 were inscribed on / were added to the list；“一扇窗口”保留 window 的比喻，后接 through which 定语从句更符合六级书面表达。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c6-mock-b",
+      "lv": 6,
+      "title": "CET-6 全真模拟卷 B",
+      "subtitle": "按 2024 年真题结构编写 · 130 分钟",
+      "minutes": 130,
+      "parts": [
+        {
+          "id": "writing",
+          "kind": "writing",
+          "title": "Part I  Writing",
+          "minutes": 30,
+          "instruction": "Directions: For this part, you are allowed 30 minutes to write an essay on whether community service should be a graduation requirement. You should write at least 150 words but no more than 200 words.",
+          "prompt": "Some universities now make community service a condition of graduation. Write an essay commenting on whether compulsory volunteering is a sensible policy, and suggest what such a requirement should look like if it is adopted.",
+          "reference": "A degree is usually described as a private investment: four years of study, a credential, a better salary. Requiring students to volunteer complicates that story by insisting that education also carries obligations to the community that funds it. The principle is sound; the practice is where the trouble begins.\n\nCompulsion can easily corrode the very disposition it aims to create. People who are paid, graded or required to be generous tend to reinterpret their motives accordingly: what began as sympathy becomes compliance. A student who spends forty hours in a shelter because a form demands it may learn only that service is a box to tick. Yet the objection is not decisive, for two reasons. First, exposure changes preferences: many discover in a hospital ward or a literacy class a commitment they would never have found on campus. Second, universities already require attendance at lectures; structures can incubate habits before those habits become genuine.\n\nDesign, then, matters more than principle. Requirements should be flexible, ungraded, and connected to students' own disciplines — an engineering student repairing equipment for a clinic, a language student tutoring newcomers. Compulsion is defensible only when it opens doors rather than merely filling forms.",
+          "tips": [
+            "首段先交代背景（学位常被视为私人投资），再用一句话亮明立场：原则可取、执行需谨慎，避免开篇即空喊口号。",
+            "论证时承认反方合理之处（强制会侵蚀内在动机），再给出两条反驳（接触会改变偏好、大学本就依靠制度培养习惯），体现六级要求的辩证结构。",
+            "结论落到具体方案：弹性、不计学分、与专业结合，用 rather than 对比句收束，比重复观点更有力。"
+          ]
+        },
+        {
+          "id": "listening",
+          "kind": "listening",
+          "title": "Part II  Listening Comprehension",
+          "minutes": 30,
+          "instruction": "Directions: In this section, you will hear eight short and long conversations or talks. After each question there will be a pause. During the pause, you must read the four choices marked A), B), C) and D), and decide which is the best answer. Then mark the corresponding letter on Answer Sheet 1 with a single line through the centre.",
+          "groups": [
+            {
+              "id": "lg1",
+              "label": "Section A  Short Conversations",
+              "instruction": "听下面 5 段短对话，每段对话后有一个小题。",
+              "items": [
+                {
+                  "id": "l11",
+                  "type": "mcq",
+                  "q": "What will the speakers most probably do?",
+                  "options": [
+                    "A. Ask the tutor to change the assessment method.",
+                    "B. Divide the work according to individual strengths.",
+                    "C. Present the project alone to save time.",
+                    "D. Meet again after Thursday's presentation."
+                  ],
+                  "answer": 1,
+                  "explain": "女士提议“按每个人真正擅长的事情分工”，男士虽有顾虑，但她说明每人要提交贡献反思，顾虑被消除。因此两人接下来会按各自优势分工，故选 B。",
+                  "script": [
+                    {"s": "M", "t": "Our group presentation is on Thursday and we still haven't divided the work."},
+                    {"s": "W", "t": "Then let's divide it by what people are actually good at, not by who has time. You're good with data; I'll handle the argument; and Priya can present."},
+                    {"s": "M", "t": "That's efficient, but will the tutor think the rest of us did nothing?"},
+                    {"s": "W", "t": "The tutor asked each of us to submit a short reflection on our own contribution, so nobody's work will be invisible."}
+                  ]
+                },
+                {
+                  "id": "l12",
+                  "type": "mcq",
+                  "q": "What does the woman offer to do?",
+                  "options": [
+                    "A. Repair the radiator herself.",
+                    "B. Move the man to another building.",
+                    "C. Cancel the maintenance appointment.",
+                    "D. Provide a temporary alternative until the repair."
+                  ],
+                  "answer": 3,
+                  "explain": "女士说周四才能维修，得知男士周三有考试后，提出当天下午送一台临时电暖器，用到阀门修好为止。故 D 正确；维修由宿管安排，她本人并不修理，A 错。",
+                  "script": [
+                    {"s": "M", "t": "The radiator in my room makes a knocking noise all night, and I've hardly slept since term started."},
+                    {"s": "W", "t": "I'm sorry — that's the housing office's responsibility, not yours. I can book a maintenance visit for Thursday morning."},
+                    {"s": "M", "t": "Thursday is three nights away. I have exams on Wednesday."},
+                    {"s": "W", "t": "Then I'll have a temporary electric heater sent up this afternoon, and you can keep it until the valve is fixed."}
+                  ]
+                },
+                {
+                  "id": "l13",
+                  "type": "mcq",
+                  "q": "What does the man imply about rehearsal?",
+                  "options": [
+                    "A. It is mainly useful for improving the content of slides.",
+                    "B. It should be done in front of a large audience.",
+                    "C. It reveals problems that silent reading cannot.",
+                    "D. It is unnecessary for someone who knows the material."
+                  ],
+                  "answer": 2,
+                  "explain": "男士区分“掌握内容”与“当众讲出来”，并说重点不是内容反馈，而是“发现紧张时你的嘴会做什么”，即暴露默读无法发现的问题，故选 C。",
+                  "script": [
+                    {"s": "W", "t": "I've read my slides forty times. I know the material."},
+                    {"s": "M", "t": "Knowing it and saying it out loud to a room of people are different skills. The first time I presented, I discovered halfway through that I'd been reading the wrong slide for two minutes."},
+                    {"s": "W", "t": "So you think I should rehearse in front of an audience?"},
+                    {"s": "M", "t": "Even one colleague is enough. The point isn't feedback on the content — it's discovering what your mouth does when you're nervous."}
+                  ]
+                },
+                {
+                  "id": "l14",
+                  "type": "mcq",
+                  "q": "Why does the woman want to change the plan?",
+                  "options": [
+                    "A. The hut on the ridge has been fully booked.",
+                    "B. The weather on the higher route would be dangerous.",
+                    "C. She has injured her leg on a previous walk.",
+                    "D. The valley route is shorter and cheaper."
+                  ],
+                  "answer": 1,
+                  "explain": "女士说预报变了：林线以上阵风达每小时六十公里，且下山路段毫无遮挡。她担心的是高线路上的天气风险，故选 B；D 与原文“山谷路线更长”相反。",
+                  "script": [
+                    {"s": "M", "t": "The ridge route is supposed to be spectacular. Are we still doing it on Saturday?"},
+                    {"s": "W", "t": "I'd rather not. The forecast has changed — gusts of sixty kilometres an hour above the treeline, and the descent is exposed."},
+                    {"s": "M", "t": "But we've booked the hut on the ridge."},
+                    {"s": "W", "t": "We can cancel it by tonight without a fee. The valley route is longer, but it's sheltered, and the hut there has space."}
+                  ]
+                },
+                {
+                  "id": "l15",
+                  "type": "mcq",
+                  "q": "What does the woman suggest the man do?",
+                  "options": [
+                    "A. Try the intermediate class before deciding.",
+                    "B. Retake the placement test immediately.",
+                    "C. Drop the language course altogether.",
+                    "D. Ask the tutor to change his grade."
+                  ],
+                  "answer": 0,
+                  "explain": "女士建议他先到中级班旁听两周看看感觉，并说第三周之前都可以正式换级别。这是“先试再定”的方案，故选 A；B 原文未提，C、D 与她的语气相反。",
+                  "script": [
+                    {"s": "M", "t": "The placement test put me in advanced German, but I haven't spoken the language since school."},
+                    {"s": "W", "t": "You could sit in on the intermediate class for a fortnight and see how it feels; the tutor won't mind."},
+                    {"s": "M", "t": "Would that count towards my credits?"},
+                    {"s": "W", "t": "Not unless you formally switch levels, and you can do that up to the third week."}
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "lg2",
+              "label": "Section B  Long Conversation",
+              "instruction": "听下面一段较长对话，回答两个小题。",
+              "items": [
+                {
+                  "id": "l16",
+                  "type": "mcq",
+                  "q": "What does the woman say about oral history?",
+                  "options": [
+                    "A. It is too unreliable to be used in a dissertation.",
+                    "B. It should be replaced by written records where possible.",
+                    "C. It provides evidence about memory as well as events.",
+                    "D. It is only valuable when every date can be verified."
+                  ],
+                  "answer": 2,
+                  "explain": "女士纠正“不可靠”的说法：口述史是“关于记忆的证据，而非关于事件的证据”，而记忆正是研究主题。所以它同时提供事件与记忆两方面的材料，故选 C。",
+                  "script": [
+                    {"s": "M", "t": "I want to base my dissertation on interviews with people who worked in the shipyard, but my supervisor says oral history is unreliable."},
+                    {"s": "W", "t": "Unreliable is the wrong word. It's evidence of memory, not of events — and memory is exactly what you're studying."},
+                    {"s": "M", "t": "So I shouldn't try to verify every date they give me?"},
+                    {"s": "W", "t": "You should verify what you can, and be explicit about what you can't. If three people remember a strike in different years, that disagreement is a finding, not an embarrassment."},
+                    {"s": "M", "t": "That changes how I'd structure the chapters."},
+                    {"s": "W", "t": "It should. Start with the disagreement, not the chronology."}
+                  ]
+                },
+                {
+                  "id": "l17",
+                  "type": "mcq",
+                  "q": "What does the woman advise the student to do?",
+                  "options": [
+                    "A. Begin his analysis with the inconsistencies in the accounts.",
+                    "B. Interview a larger number of former workers.",
+                    "C. Structure the chapters in strict chronological order.",
+                    "D. Ask his supervisor to approve a different topic."
+                  ],
+                  "answer": 0,
+                  "explain": "女士最后明确说“Start with the disagreement, not the chronology”，即从口述中的分歧入手组织分析，故选 A；C 恰是她反对的做法。",
+                  "script": [
+                    {"s": "M", "t": "I want to base my dissertation on interviews with people who worked in the shipyard, but my supervisor says oral history is unreliable."},
+                    {"s": "W", "t": "Unreliable is the wrong word. It's evidence of memory, not of events — and memory is exactly what you're studying."},
+                    {"s": "M", "t": "So I shouldn't try to verify every date they give me?"},
+                    {"s": "W", "t": "You should verify what you can, and be explicit about what you can't. If three people remember a strike in different years, that disagreement is a finding, not an embarrassment."},
+                    {"s": "M", "t": "That changes how I'd structure the chapters."},
+                    {"s": "W", "t": "It should. Start with the disagreement, not the chronology."}
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "lg3",
+              "label": "Section C  Talk",
+              "instruction": "听下面一段讲话，回答一个问题。",
+              "items": [
+                {
+                  "id": "l18",
+                  "type": "mcq",
+                  "q": "What is the speaker's main point about the second-hand clothing trade?",
+                  "options": [
+                    "A. It is environmentally beneficial in every country involved.",
+                    "B. It has considerably reduced the price of new clothing.",
+                    "C. It shifts environmental costs to the importing countries.",
+                    "D. It should be replaced by local textile production."
+                  ],
+                  "answer": 2,
+                  "explain": "讲话者指出：出口国把旧衣按重量卖给分拣商，无法售出的部分（常达三分之一以上）在进口国被焚烧或填埋，因此“环境收益是局部的，代价被转移了”。故选 C。",
+                  "script": [
+                    {"s": "N", "t": "Listen to a talk about the second-hand clothing trade."},
+                    {"s": "W", "t": "The second-hand clothing trade is often described as a straightforward good: fewer garments in landfill, cheaper clothes for people who need them. The reality is more complicated."},
+                    {"s": "W", "t": "When a wealthy country exports its discarded clothes, it does not simply donate them; it sells them, by weight, to traders who sort them, and the fraction that cannot be sold — often a third or more — ends up burned or buried in the importing country."},
+                    {"s": "W", "t": "The environmental benefit is real but local; the cost is displaced. That is not an argument for buying new. It is an argument for buying less, and for asking where the third that nobody wants actually goes."}
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "reading",
+          "kind": "reading",
+          "title": "Part III  Reading Comprehension",
+          "minutes": 40,
+          "instruction": "Directions: In this section, you will read three passages. For Section A, choose one word for each blank from the word bank. For Sections B and C, choose the best answer from the four choices marked A), B), C) and D).",
+          "groups": [
+            {
+              "id": "cloze",
+              "label": "Section A  选词填空",
+              "kind": "cloze",
+              "instruction": "从方框中选择合适的词填入空白处，每词限用一次。",
+              "bank": [
+                "A) absorb",
+                "B) burden",
+                "C) canopy",
+                "D) comparatively",
+                "E) conventional",
+                "F) densely",
+                "G) exposure",
+                "H) alleviate",
+                "I) persistent",
+                "J) retain"
+              ],
+              "passage": "Summer in a large city is not merely hotter than summer in the surrounding countryside; it is hotter in a way that is unevenly distributed. Asphalt, concrete and dark roofing [1] solar radiation during the day and release it slowly at night, so that the hours when the body would normally recover remain warm. The result is a [2] difference of several degrees between a [3] built-up district and a park a few streets away.\n\nThe most obvious remedy is to plant trees. A mature [4] intercepts sunlight before it reaches the pavement, and the water it releases through its leaves cools the air around it. Measured against air-conditioning, the effect is [5] modest — a few degrees at most — but it is felt out of doors, where many residents actually spend their afternoons, and it costs almost nothing to operate.\n\nTrees alone, however, will not [6] the problem in districts where there is no space to plant them. There, the [7] approach has been to demand white roofs and lighter pavements, which reflect rather than [8] sunlight. Yet reflectivity has a limit: a white roof cools the building beneath it and may warm the street beside it, simply moving the [9] elsewhere.\n\nThe lesson is that heat is a property of a place, not of a thermometer. A city that measures temperature at a single weather station will always underestimate the [10] of its poorest neighbourhoods, which tend to have the least shade and the oldest housing.",
+              "items": [
+                {"id": "c11", "type": "blank", "q": "第 [1] 空", "answer": "absorb", "explain": "主语为 Asphalt, concrete and dark roofing（复数），需动词原形；与 and release 并列，指白天“吸收”太阳辐射，选 absorb。"},
+                {"id": "c12", "type": "blank", "q": "第 [2] 空", "answer": "persistent", "explain": "修饰 difference，需形容词；上文说夜间仍持续高温，故指“持续的”温差，选 persistent。"},
+                {"id": "c13", "type": "blank", "q": "第 [3] 空", "answer": "densely", "explain": "built-up 前需副词修饰，表示“高密度建成区”，densely built-up 为固定搭配，选 densely。"},
+                {"id": "c14", "type": "blank", "q": "第 [4] 空", "answer": "canopy", "explain": "A mature ___ 后接 intercepts，需单数名词作主语；指树冠截留阳光，选 canopy。"},
+                {"id": "c15", "type": "blank", "q": "第 [5] 空", "answer": "comparatively", "explain": "修饰形容词 modest，需副词；与后文 but 引导的转折（在户外却能感受到）呼应，表示“相对而言”，选 comparatively。"},
+                {"id": "c16", "type": "blank", "q": "第 [6] 空", "answer": "alleviate", "explain": "will not 后接动词原形；alleviate the problem 为固定搭配，意为“缓解问题”，选 alleviate。"},
+                {"id": "c17", "type": "blank", "q": "第 [7] 空", "answer": "conventional", "explain": "the ___ approach 需形容词，指“常规做法”（要求白色屋顶与浅色路面），与后文 Yet 的局限形成对照，选 conventional。"},
+                {"id": "c18", "type": "blank", "q": "第 [8] 空", "answer": "retain", "explain": "reflect rather than ___ 需与 reflect 平行的动词原形，语义相反，指“反射而非保留”阳光，选 retain。"},
+                {"id": "c19", "type": "blank", "q": "第 [9] 空", "answer": "burden", "explain": "moving the ___ elsewhere 需名词作宾语；上文说降温只是把热转移到他处，故指“负担”，选 burden。"},
+                {"id": "c20", "type": "blank", "q": "第 [10] 空", "answer": "exposure", "explain": "underestimate the ___ of its poorest neighbourhoods 需名词；指居民“暴露”于高温的程度，选 exposure。"}
+              ]
+            },
+            {
+              "id": "passage1",
+              "label": "Section B  仔细阅读 1",
+              "kind": "passage",
+              "title": "When a Measure Becomes a Target",
+              "passage": "Every organisation needs numbers. Waiting times, publication counts, customer satisfaction scores: without them, managers would be navigating by anecdote. Yet there is a stubborn pattern in the way such figures behave once they acquire consequences. A measure that is used merely to describe the world tends to be reasonably honest; the same measure, once it determines who is promoted or which department is funded, begins to drift.\n\nThe mechanism is not usually fraud. It is something more ordinary: people attend to what is being counted and quietly neglect what is not. A hospital told to reduce waiting times can meet its target by reclassifying patients, by discharging them earlier, or by declining the cases that are likely to be slow — all without a single false entry. The number improves, and the thing the number was meant to represent does not.\n\nEconomists call this Campbell's law; management writers prefer Goodhart's law; both describe the same insight, that quantitative indicators are reliable only while they remain unimportant. The implication is not that measurement should be abandoned. It is that a measure must be treated as a hypothesis rather than a verdict: useful precisely because it can be wrong, and worth checking against the experience of the people it describes.\n\nOrganisations that manage this well tend to do three things. They keep several indicators in view, so that gaming one is visible in another. They ask the people being measured what the number misses. And they reserve a space — a meeting, a report, a conversation — in which the figures are discussed as evidence rather than announced as results.\n\nThe temptation is always to simplify: one number, one target, one chart. But a figure that cannot be questioned soon stops being informative, and the world that a single number describes is not the world in which anyone actually works.",
+              "items": [
+                {
+                  "id": "p11",
+                  "type": "mcq",
+                  "q": "The passage argues that quantitative measures",
+                  "options": [
+                    "A. should be replaced by qualitative judgement.",
+                    "B. become unreliable once they carry consequences.",
+                    "C. are more honest in hospitals than in businesses.",
+                    "D. are useful only when set by outside experts."
+                  ],
+                  "answer": 1,
+                  "explain": "首段指出同一指标“一旦决定谁被晋升或哪个部门获资助，就开始走样”，尾段也未主张放弃测量，故 B 准确；A 与“不是要放弃测量”相反。"
+                },
+                {
+                  "id": "p12",
+                  "type": "mcq",
+                  "q": "According to the passage, one way a hospital might meet a waiting-time target is by",
+                  "options": [
+                    "A. recording inaccurate data in its ledgers.",
+                    "B. hiring additional medical staff.",
+                    "C. refusing patients whose treatment would be slow.",
+                    "D. publishing its results more frequently."
+                  ],
+                  "answer": 2,
+                  "explain": "第二段列举三种做法，其中包括 declining the cases that are likely to be slow（拒收可能拖慢周转的病例），且强调“没有一条虚假记录”，故选 C；A 与原文明确矛盾。"
+                },
+                {
+                  "id": "p13",
+                  "type": "mcq",
+                  "q": "Treating a measure as \"a hypothesis rather than a verdict\" means that it should be",
+                  "options": [
+                    "A. tested against other evidence before being trusted.",
+                    "B. discarded once it has been shown to be wrong.",
+                    "C. chosen by the people whose work it evaluates.",
+                    "D. revised at regular intervals by management."
+                  ],
+                  "answer": 0,
+                  "explain": "作者随即解释：指标“可贵之处正在于它可能出错，值得用被描述者的经验去核对”，即需与其他证据相互验证，故选 A；B 曲解为“一旦出错即弃”。"
+                },
+                {
+                  "id": "p14",
+                  "type": "mcq",
+                  "q": "In Paragraph 4, the word \"gaming\" most nearly means",
+                  "options": [
+                    "A. playing a formal game.",
+                    "B. recording a figure incorrectly.",
+                    "C. comparing two sets of statistics.",
+                    "D. manipulating a measure for advantage."
+                  ],
+                  "answer": 3,
+                  "explain": "gaming 在此指“钻指标的空子、为自身利益操纵数据”，与上文的 reclassifying、declining 等手段呼应，故选 D；A 为字面义，B 与“无虚假记录”的强调矛盾。"
+                }
+              ]
+            },
+            {
+              "id": "passage2",
+              "label": "Section B  仔细阅读 2",
+              "kind": "passage",
+              "title": "The Argument for Imperfect Buildings",
+              "passage": "Preservation is often defended in the language of beauty. Old buildings are said to possess a charm that new ones lack, and the argument then rests on taste, which is difficult to legislate and easy to dismiss. A stronger case can be made on grounds of utility: old buildings are frequently the only affordable space in which unprofitable activities can take place.\n\nConsider what a city loses when a modest nineteenth-century warehouse is replaced by a glass tower. The tower will contain offices let at market rates, a café, perhaps a gym. The warehouse, before it was demolished, contained a rehearsal room, a repair workshop, two artists' studios and a boxing club — activities that could not pay the rent the tower now commands, and that give a neighbourhood its texture. Conservation, on this account, is not nostalgia. It is a way of keeping available what the market has no reason to keep.\n\nThere is a counter-argument worth taking seriously. Not every old building is worth keeping; some are badly built, some are unsafe, and a city that refuses to change becomes a museum of its own past. The point is not that age confers value automatically. It is that demolition is irreversible, and the burden of proof should sit with the proposal to destroy rather than the proposal to keep.\n\nThat principle has a practical consequence. Before a building is condemned, someone should be required to describe what currently happens inside it — not its architectural merit, but its uses, its tenants, and the network of small dependencies that would be scattered by its removal. Such an inventory is unglamorous and rarely commissioned. It is also cheap, and it would change the terms of the debate, making the argument about what a city is for rather than about what it looks like.",
+              "items": [
+                {
+                  "id": "p15",
+                  "type": "mcq",
+                  "q": "What is the author's main purpose in writing the passage?",
+                  "options": [
+                    "A. To defend the preservation of old buildings on practical grounds.",
+                    "B. To explain why modern architecture is less attractive than older styles.",
+                    "C. To describe the history of a nineteenth-century warehouse.",
+                    "D. To criticise architects for ignoring safety regulations."
+                  ],
+                  "answer": 0,
+                  "explain": "首段即指出“更有力的理由在于实用性”，后文以仓库为例说明老建筑为低租金活动提供空间，故 A 正确；B 恰是作者认为“诉诸品味”的弱论证。"
+                },
+                {
+                  "id": "p16",
+                  "type": "mcq",
+                  "q": "According to the passage, the warehouse provided space for",
+                  "options": [
+                    "A. offices let at market rates.",
+                    "B. a gym and a café owned by the council.",
+                    "C. activities that could not afford market rents.",
+                    "D. exhibitions of local architecture."
+                  ],
+                  "answer": 2,
+                  "explain": "第二段说仓库内的排练室、修理间、画室和拳击俱乐部“付不起玻璃塔如今收取的租金”，正是 C 所述；A、B 属于新塔楼的内容。"
+                },
+                {
+                  "id": "p17",
+                  "type": "mcq",
+                  "q": "The author's attitude towards the counter-argument in Paragraph 3 is best described as",
+                  "options": [
+                    "A. dismissive.",
+                    "B. cautiously accepting.",
+                    "C. enthusiastic.",
+                    "D. indifferent."
+                  ],
+                  "answer": 1,
+                  "explain": "作者称该反驳“值得认真对待”，承认并非所有老建筑都该保留，随后用“拆除不可逆、举证责任在拆除方”加以限定，属于有保留地接受，故选 B。"
+                },
+                {
+                  "id": "p18",
+                  "type": "mcq",
+                  "q": "In Paragraph 2, the word \"texture\" most nearly means",
+                  "options": [
+                    "A. the surface quality of a material.",
+                    "B. the physical condition of a building.",
+                    "C. the economic value of a neighbourhood.",
+                    "D. the distinctive character of a place."
+                  ],
+                  "answer": 3,
+                  "explain": "give a neighbourhood its texture 指这些活动赋予街区独特的气质与层次，故选 D；A 是字面义，B、C 与语境不符。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "translation",
+          "kind": "translation",
+          "title": "Part IV  Translation",
+          "minutes": 30,
+          "instruction": "Directions: Translate the following passage into English. You should write your answer on Answer Sheet 2.",
+          "prompt": "中国是茶的故乡，饮茶的历史已有数千年。相传神农氏在尝百草时发现了茶的解毒功效，此后茶逐渐从药材变为日常饮品。唐代陆羽所著的《茶经》系统总结了种茶、制茶和品茶的方法，使饮茶成为一种讲究礼仪与心境的文化活动。如今，茶馆遍布城乡，人们在其中会友、议事、休憩、听书看戏。茶不仅是一种饮料，更承载着中国人崇尚自然、以和为贵的生活哲学；在汉语中，以茶待客仍是表达敬意最常见的方式之一。",
+          "reference": "China is the homeland of tea, and the practice of tea drinking there goes back thousands of years. Legend has it that Shennong discovered tea's detoxifying properties while tasting various herbs, after which tea gradually evolved from a medicinal ingredient into an everyday drink. The Classic of Tea, written by Lu Yu in the Tang Dynasty, systematically summarised the methods of growing, processing and tasting tea, turning tea drinking into a cultural activity attentive to etiquette and frame of mind. Today teahouses can be found in both cities and the countryside, where people meet friends, discuss business, take a rest, listen to storytelling or watch opera. Tea is more than a beverage: it carries a philosophy of life that values nature and harmony, and in Chinese, serving tea to a guest remains one of the most common ways of showing respect.",
+          "tips": [
+            "“相传”可用 Legend has it that... 或 It is said that...，比 people say 更书面；注意后一句用 after which 承接，避免句子破碎。",
+            "“《茶经》”译为 The Classic of Tea，陆羽用拼音 Lu Yu，朝代 Tang Dynasty 置于其后；书名号不必译出。",
+            "“崇尚自然、以和为贵”宜意译：values nature and harmony，或 cherishes nature and prefers harmony，不要逐字译成 thinks nature is noble。"
+          ]
+        }
+      ]
+    }
+  ]
+}

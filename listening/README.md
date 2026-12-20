@@ -6,26 +6,39 @@
 
 ```text
 listening/
-  cet/     四六级听力时间轴数据
-  ielts/   雅思听力（源仓库未提供素材，见下方说明）
+  cet/
+    *.json                 原有：四六级听力题号与逐句时间轴
+    tracks.json            听力题库索引（套次 → 原文/时间轴/音频路径）
+    cet6-transcripts/      六级 37 套听力原文与句级时间轴
+  ielts/
+    bbc-6min/              BBC 6 Minute English / 60-Second Science 听力原文
 ```
 
 ## cet/：四六级听力
 
-| 文件 | 说明 |
+| 文件/目录 | 说明 |
 | --- | --- |
-| `cet4ListeningCues.json` | 四级听力各题对应音频起止时间段（题号 → 录音句区间） |
-| `cet6ListeningCues.json` | 六级听力各题对应音频起止时间段 |
-| `cet4ListeningLineCues.json` | 四级逐句时间轴，用于逐句播放、单句循环 |
-| `cet6ListeningLineCues.json` | 六级逐句时间轴 |
+| `cet4ListeningCues.json`、`cet6ListeningCues.json` | 每题对应音频时间段 |
+| `cet4ListeningLineCues.json`、`cet6ListeningLineCues.json` | 逐句时间轴，支持逐句播放与单句循环 |
+| `tracks.json` | 37 套六级听力索引，含 `markdown`、`transcript`、`timings`、`audio` 路径 |
+| `cet6-transcripts/` | 37 套六级听力：`*.md` 原文（按 Conversation / Passage / Recording 分段）、`*.transcript.json` 句级结构、`*.timings.json` 句级时间轴 |
 
-来源：`o-Sakurajimamai-o/cet-practice` 仓库 `frontend/src/`。
+来源：
 
-缺失说明：源仓库不包含听力音频与听力原文，音频仅随部分发布包（`WithAudio`）分发，原文保存在应用首次启动后生成的本地数据库。因此本目录只有时间轴数据，没有音频和文本。
+- 时间轴与题号对应：`o-Sakurajimamai-o/cet-practice`（`frontend/src/`）。
+- 原文与句级时间轴：`3056810551/cet-listening`，MIT 许可证，见 `LICENSE-cet-listening.txt`。
+
+缺口：音频文件不在仓库内（`3056810551/cet-listening` 的音频放在网盘，`tracks.json` 中 `audio` 路径为占位）；四级听力原文尚未找到可用开源文本，目前只有时间轴。
 
 ## ielts/：雅思听力
 
-缺失说明：源仓库 `ielts-practice-master` 只包含听力练习的桥接与记录代码（`js/listeningRecordBridge.js`、`assets/generated/listening-exams/` 索引引用），不包含听力题库、音频或原文；其 README 也写明普通发布包默认不包含本地听力资源。待补充素材后再放入本目录。
+| 目录 | 说明 |
+| --- | --- |
+| `bbc-6min/` | 6 篇听力原文（BBC 6 Minute English、60-Second Science、ATC），含节目文字稿与原文说明 |
+
+来源：`learning-zone/ielts-materials`，MIT 许可证，见 `../writing/ielts/LICENSE-ielts-materials.txt`。
+
+缺口：雅思听力真题题库与配套音频未找到可再分发的开源来源，雅思官方样题仅提供官方站点下载。现有材料用于泛听与影子跟读，不是雅思听力题型。
 
 ## 版权
 
