@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api/client'
-import { BookOpen, CalendarCheck, ChartNoAxesColumnIncreasing, CircleAlert, Clock3, Layers, MessageCircle, RefreshCw } from 'lucide-react'
+import { BookOpen, CalendarCheck, ChartNoAxesColumnIncreasing, CircleAlert, Clock3, Layers, MessageCircle, RefreshCw, ChevronDown } from 'lucide-react'
+
+const AVATARS = ['👤', '👨', '👩', '🧑', '👨‍💼', '👩‍💼', '🧑‍🎓', '🦊', '🐼', '🐱', '🐻', '🦉'] as const
 
 type Filter = '全部' | 'AI 口语' | '错题复习' | '生词复习' | '学习进展'
 type HistoryItem = { id: string; type: Exclude<Filter, '全部'>; title: string; summary: string; date: string; to: string; icon: typeof BookOpen }
@@ -15,7 +17,24 @@ export default function MyPage() {
   const [overview, setOverview] = useState<any>(null)
   const [engagement, setEngagement] = useState<any>(null)
   const [items, setItems] = useState<HistoryItem[]>([])
+  const [avatarOpen, setAvatarOpen] = useState(false)
+  const [avatar, setAvatar] = useState<string>(() => localStorage.getItem('linguahub:avatar') || '👤')
   const session = JSON.parse(localStorage.getItem('linguahub:session') || '{}') as { account?: string; displayName?: string; role?: string }
+
+  function pickAvatar(emoji: string) {
+    localStorage.setItem('linguahub:avatar', emoji)
+    setAvatar(emoji)
+    setAvatarOpen(false)
+  }
+
+  useEffect(() => {
+    function closeOnClick(e: MouseEvent) {
+      const el = e.target as HTMLElement
+      if (!el.closest('[data-avatar-picker]')) setAvatarOpen(false)
+    }
+    if (avatarOpen) document.addEventListener('click', closeOnClick)
+    return () => document.removeEventListener('click', closeOnClick)
+  }, [avatarOpen])
 
   useEffect(() => {
     let active = true
@@ -50,7 +69,39 @@ export default function MyPage() {
   return <div className="space-y-6">
     <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-sm text-slate-500">个人学习中心</p><h1 className="text-3xl font-bold text-slate-900">我的</h1></div><Link to="/progress" className="inline-flex items-center gap-2 rounded-md border px-3 py-2 text-sm text-slate-700 hover:bg-slate-50"><ChartNoAxesColumnIncreasing className="h-4 w-4" />查看完整进展</Link></div>
     <section className="grid gap-3 sm:grid-cols-3">
-      <div className="rounded-xl border bg-white p-4"><p className="text-sm text-slate-500">学习者</p><p className="mt-1 font-semibold">{session.displayName || session.account || '学习者'}</p><p className="text-xs text-slate-400">{session.account || session.role || ''}</p></div>
+      <div className="relative rounded-xl border bg-white p-4" data-avatar-picker>
+        <p className="text-sm text-slate-500">学习者</p>
+        <div className="mt-2 flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setAvatarOpen((v) => !v)}
+            className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-2xl transition hover:border-brand-400 hover:bg-brand-50"
+            aria-label="选择头像"
+          >
+            <span>{avatar}</span>
+            <ChevronDown className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-white text-slate-400 border border-slate-200" />
+          </button>
+          <div>
+            <p className="font-semibold">{session.displayName || session.account || '学习者'}</p>
+            <p className="text-xs text-slate-400">{session.account || session.role || ''}</p>
+          </div>
+        </div>
+        {avatarOpen && (
+          <div className="absolute left-0 top-full z-10 mt-2 grid w-52 grid-cols-6 gap-1 rounded-lg border bg-white p-2 shadow-lg">
+            {AVATARS.map((emoji) => (
+              <button
+                key={emoji}
+                type="button"
+                onClick={() => pickAvatar(emoji)}
+                className={`flex h-8 w-8 items-center justify-center rounded-md text-xl transition hover:bg-brand-50 ${emoji === avatar ? 'bg-brand-100 ring-1 ring-brand-400' : ''}`}
+                aria-label={`选择头像 ${emoji}`}
+              >
+                {emoji}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
       <div className="rounded-xl border bg-white p-4"><p className="flex items-center gap-2 text-sm text-slate-500"><CalendarCheck className="h-4 w-4" />连续学习</p><p className="mt-1 text-2xl font-bold">{streak} 天</p></div>
       <div className="rounded-xl border bg-white p-4"><p className="flex items-center gap-2 text-sm text-slate-500"><RefreshCw className="h-4 w-4" />待复习</p><p className="mt-1 text-2xl font-bold">{reviewCount} 项</p></div>
     </section>
