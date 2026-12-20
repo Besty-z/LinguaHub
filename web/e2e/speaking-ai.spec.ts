@@ -1,11 +1,18 @@
 import { expect, test } from "@playwright/test";
 
-test("AI 口语陪练：话题对话、结束总结与历史回看", async ({ page }) => {
+test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("linguahub:session", JSON.stringify({ account: "demo", role: "学生" })));
+});
+
+test("AI 口语陪练：话题对话、结束总结与历史回看", async ({ page }) => {
   await page.route("**/api/speaking/**", async (route) => {
     const url = new URL(route.request().url());
     const method = route.request().method();
-    if (url.pathname.endsWith("/sessions") && method === "POST") {
+    if (url.pathname.endsWith("/tts")) {
+      await route.fulfill({ status: 503, json: { detail: "朗读服务暂时不可用" } });
+    } else if (url.pathname.endsWith("/transcribe")) {
+      await route.fulfill({ json: { text: "I enjoyed the trip." } });
+    } else if (url.pathname.endsWith("/sessions") && method === "POST") {
       await route.fulfill({ json: { session_no: "SPS-2026-0001", status: "in_progress" } });
     } else if (url.pathname.endsWith("/turns")) {
       await route.fulfill({
@@ -36,9 +43,11 @@ test("AI 口语陪练：话题对话、结束总结与历史回看", async ({ pa
   await page.getByLabel("练习场景").selectOption("travel");
   await page.getByLabel("具体话题（可选）").fill("My trip");
   await page.getByLabel("输入英文表达").fill("I go to Paris last year.");
-  await page.getByRole("button", { name: "发送" }).click();
+  await page.getByRole("button", { name: "发送", exact: true }).click();
   await expect(page.getByText("That sounds fun!")).toBeVisible();
   await expect(page.getByText("I went", { exact: false })).toBeVisible();
+  await expect(page.getByText(/朗读服务暂时不可用/)).toBeVisible();
+  await expect(page.getByText("That sounds fun!")).toBeVisible();
   await page.getByRole("button", { name: "结束并生成小结" }).click();
   await expect(page.getByRole("heading", { name: "本次练习小结" })).toBeVisible();
   await page.getByRole("button", { name: "生成口语评分" }).click();
@@ -54,4 +63,77 @@ test("AI 口语陪练：话题对话、结束总结与历史回看", async ({ pa
   await expect(page.getByTestId("speaking-score-total")).toHaveText("15");
   await page.addStyleTag({ content: "header{position:static!important}" });
   await page.screenshot({ path: "e2e/screenshots/14-ai-speaking-history.png", fullPage: true });
+});
+
+test("AI 口语陪练：拒绝麦克风时保留文字输入路径", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "mediaDevices", {
+      configurable: true,
+      value: { getUserMedia: async () => { throw new DOMException("denied", "NotAllowedError"); } },
+    });
+  });
+  await page.goto("/practice/speaking/ai");
+  await page.getByRole("button", { name: "开始录音并发送音频用于转写" }).click();
+  await expect(page.getByRole("alert")).toContainText("权限已拒绝");
+  await expect(page.getByLabel("输入英文表达")).toBeEnabled();
+  await expect(page.getByRole("button", { name: "发送", exact: true })).toBeDisabled();
+});
+
+test("AI 口语陪练：转写先回填，用户确认后才发送", async ({ page }) => {
+  let sessionCreates = 0;
+  let transcriptionCalls = 0;
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "mediaDevices", {
+      configurable: true,
+      value: { getUserMedia: async () => ({ getTracks: () => [{ stop: () => undefined }] }) },
+    });
+    class FakeRecorder {
+      state = "inactive";
+      mimeType = "audio/webm";
+      ondataavailable: ((event: { data: Blob }) => void) | null = null;
+      onstop: (() => void) | null = null;
+      start() { this.state = "recording"; }
+      stop() {
+        this.state = "inactive";
+        this.ondataavailable?.({ data: new Blob([new Uint8Array([1, 2, 3])], { type: this.mimeType }) });
+        this.onstop?.();
+      }
+    }
+    Object.defineProperty(window, "MediaRecorder", { configurable: true, value: FakeRecorder });
+    class FakeAudioContext {
+      async decodeAudioData() {
+        const channel = new Float32Array(1600).fill(0.05);
+        return { duration: 0.1, numberOfChannels: 1, sampleRate: 16000, length: channel.length, getChannelData: () => channel };
+      }
+      async close() { return undefined; }
+    }
+    Object.defineProperty(window, "AudioContext", { configurable: true, value: FakeAudioContext });
+  });
+  await page.route("**/api/speaking/**", async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith("/transcribe")) {
+      transcriptionCalls += 1;
+      await route.fulfill({ json: { text: "I enjoyed the trip." } });
+    }
+    else if (path.endsWith("/sessions") && route.request().method() === "POST") {
+      sessionCreates += 1;
+      await route.fulfill({ json: { session_no: "SPS-2026-0099", status: "in_progress" } });
+    } else if (path.endsWith("/turns")) {
+      await route.fulfill({ status: 200, contentType: "text/event-stream", body: 'data: {"type":"delta","content":"### 对话回应\\nThat sounds great!\\n### 表达建议\\n表达自然。"}\n\ndata: {"type":"complete"}\n\n' });
+    } else if (path.endsWith("/tts")) await route.fulfill({ status: 503, json: { detail: "朗读暂不可用" } });
+    else await route.fulfill({ status: 404, json: { detail: "未找到" } });
+  });
+  await page.goto("/practice/speaking/ai");
+  await page.getByRole("button", { name: "开始录音并发送音频用于转写" }).click();
+  await expect(page.getByRole("button", { name: "停止录音" })).toBeVisible();
+  await page.getByRole("button", { name: "停止录音" }).click();
+  await expect.poll(() => transcriptionCalls).toBe(1);
+  await expect(page.getByLabel("输入英文表达")).toHaveValue("I enjoyed the trip.");
+  expect(sessionCreates).toBe(0);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addStyleTag({ content: "header{position:static!important}" });
+  await page.screenshot({ path: "e2e/screenshots/21-ai-speaking-transcript-confirm.png", fullPage: true });
+  await page.getByRole("button", { name: "发送", exact: true }).click();
+  await expect(page.getByText("That sounds great!")).toBeVisible();
+  expect(sessionCreates).toBe(1);
 });

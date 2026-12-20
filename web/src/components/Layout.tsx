@@ -11,6 +11,8 @@ import {
   Layers,
   Plus,
   PenTool,
+  Trophy,
+  UserRound,
 } from 'lucide-react'
 import { t } from '../i18n'
 
@@ -32,6 +34,7 @@ const LEARNING_NAV = [
   { to: '/resources', label: '学习资料', icon: FolderOpen },
   { to: '/progress', label: '学习进展', icon: FileLineChart },
   { to: '/exam-results', label: '外部成绩', icon: GraduationCap },
+  { to: '/leaderboard', label: '排行榜与自律', icon: Trophy },
 ]
 
 export default function Layout() {
@@ -46,8 +49,8 @@ export default function Layout() {
   return (
     <div className="min-h-full flex flex-col">
       <header className="sticky top-0 z-10 bg-white/90 backdrop-blur border-b border-slate-200">
-        <div className="max-w-5xl mx-auto px-4 h-14 flex items-center gap-4">
-          <NavLink to="/" className="flex items-center gap-2 font-bold text-brand-700">
+        <div className="max-w-5xl mx-auto w-full px-4 min-h-14 flex items-center gap-3">
+          <NavLink to="/" className="shrink-0 flex items-center gap-2 font-bold text-brand-700">
             <BookOpen className="w-5 h-5" />
             <span>{t('app.title')}</span>
             <span className="hidden md:inline text-xs text-slate-400 font-normal">
@@ -55,8 +58,9 @@ export default function Layout() {
             </span>
           </NavLink>
 
-          <nav className="flex items-center gap-1 ml-auto text-sm flex-wrap">
+          <nav aria-label="主导航" className="ml-auto min-w-0 flex-1 flex items-center gap-1 text-sm flex-nowrap overflow-x-auto whitespace-nowrap md:flex-wrap md:overflow-visible md:flex-auto">
             <span data-testid="session-role" className="hidden sm:inline text-xs text-slate-500">{session.role} · {session.account}</span>
+            <NavLink to="/me" aria-label="我的" className={({ isActive }) => (isActive ? linkActive : linkInactive)}><UserRound className="w-4 h-4" /><span className="hidden sm:inline">我的</span></NavLink>
             <button onClick={() => { localStorage.removeItem('linguahub:session'); localStorage.removeItem('linguahub:token'); navigate('/login', { replace: true }) }} className={linkInactive}>退出</button>
             {PLAN_NAV.map((item) => {
               const Icon = item.icon
@@ -65,6 +69,7 @@ export default function Layout() {
                   key={item.to}
                   to={item.to}
                   end={item.end}
+                  aria-label={item.label}
                   className={({ isActive }) => (isActive ? linkActive : linkInactive)}
                 >
                   <Icon className="w-4 h-4" />
@@ -79,6 +84,7 @@ export default function Layout() {
                 <NavLink
                   key={item.to}
                   to={item.to}
+                  aria-label={item.label}
                   className={({ isActive }) => (isActive ? linkActive : linkInactive)}
                 >
                   <Icon className="w-4 h-4" />

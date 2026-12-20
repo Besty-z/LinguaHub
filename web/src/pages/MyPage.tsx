@@ -1,0 +1,63 @@
+import { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { api } from '../api/client'
+import { BookOpen, CalendarCheck, ChartNoAxesColumnIncreasing, CircleAlert, Clock3, Layers, MessageCircle, RefreshCw } from 'lucide-react'
+
+type Filter = '全部' | 'AI 口语' | '错题复习' | '生词复习' | '学习进展'
+type HistoryItem = { id: string; type: Exclude<Filter, '全部'>; title: string; summary: string; date: string; to: string; icon: typeof BookOpen }
+
+const dateOf = (value: unknown) => value ? new Date(String(value)).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '最近'
+
+export default function MyPage() {
+  const [filter, setFilter] = useState<Filter>('全部')
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [overview, setOverview] = useState<any>(null)
+  const [engagement, setEngagement] = useState<any>(null)
+  const [items, setItems] = useState<HistoryItem[]>([])
+  const session = JSON.parse(localStorage.getItem('linguahub:session') || '{}') as { account?: string; displayName?: string; role?: string }
+
+  useEffect(() => {
+    let active = true
+    Promise.allSettled([
+      api.get<any>('/api/overview'),
+      api.get<any>('/api/engagement'),
+      api.get<any[]>('/api/mistakes'),
+      api.get<any[]>('/api/vocabulary/review'),
+      api.get<any[]>('/api/speaking/sessions'),
+    ]).then((results) => {
+      if (!active) return
+      const [o, e, mistakes, words, speaking] = results
+      if (o.status === 'fulfilled') setOverview(o.value)
+      if (e.status === 'fulfilled') setEngagement(e.value)
+      const next: HistoryItem[] = []
+      if (speaking.status === 'fulfilled') (speaking.value || []).slice(0, 8).forEach((s: any) => next.push({ id: s.session_no, type: 'AI 口语', title: s.topic || s.scenario_label || 'AI 口语练习', summary: s.status === 'completed' ? '已完成练习' : '进行中', date: dateOf(s.ended_at || s.started_at), to: '/practice/speaking/ai/history', icon: MessageCircle }))
+      if (mistakes.status === 'fulfilled' && mistakes.value?.length) next.push({ id: 'mistakes', type: '错题复习', title: '错题复习', summary: `待复习 ${mistakes.value.length} 题`, date: '当前', to: '/review/mistakes', icon: CircleAlert })
+      if (words.status === 'fulfilled' && words.value?.length) next.push({ id: 'words', type: '生词复习', title: '生词复习', summary: `词库中有 ${words.value.length} 个词`, date: '当前', to: '/vocabulary/review', icon: BookOpen })
+      if (o.status === 'fulfilled') next.push({ id: 'progress', type: '学习进展', title: '学习进展', summary: '查看听说读写技能变化', date: '当前', to: '/progress', icon: ChartNoAxesColumnIncreasing })
+      setItems(next)
+      if (results.every((r) => r.status === 'rejected')) setError('暂时无法加载学习数据，请稍后重试')
+      setLoading(false)
+    })
+    return () => { active = false }
+  }, [])
+
+  const visible = useMemo(() => filter === '全部' ? items : items.filter((item) => item.type === filter), [filter, items])
+  const plan = overview?.currentPlan
+  const streak = engagement?.current_streak ?? engagement?.streak_days ?? 0
+  const reviewCount = overview?.reviewCount ?? 0
+
+  return <div className="space-y-6">
+    <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-sm text-slate-500">个人学习中心</p><h1 className="text-3xl font-bold text-slate-900">我的</h1></div><Link to="/progress" className="inline-flex items-center gap-2 rounded-md border px-3 py-2 text-sm text-slate-700 hover:bg-slate-50"><ChartNoAxesColumnIncreasing className="h-4 w-4" />查看完整进展</Link></div>
+    <section className="grid gap-3 sm:grid-cols-3">
+      <div className="rounded-xl border bg-white p-4"><p className="text-sm text-slate-500">学习者</p><p className="mt-1 font-semibold">{session.displayName || session.account || '学习者'}</p><p className="text-xs text-slate-400">{session.account || session.role || ''}</p></div>
+      <div className="rounded-xl border bg-white p-4"><p className="flex items-center gap-2 text-sm text-slate-500"><CalendarCheck className="h-4 w-4" />连续学习</p><p className="mt-1 text-2xl font-bold">{streak} 天</p></div>
+      <div className="rounded-xl border bg-white p-4"><p className="flex items-center gap-2 text-sm text-slate-500"><RefreshCw className="h-4 w-4" />待复习</p><p className="mt-1 text-2xl font-bold">{reviewCount} 项</p></div>
+    </section>
+    {plan && <section className="rounded-xl border bg-brand-50/40 p-4"><p className="text-sm text-slate-500">当前计划</p><div className="mt-1 flex flex-wrap items-center justify-between gap-2"><div><h2 className="font-semibold">{plan.title || plan.exam_track_label || plan.exam_track || '学习计划'}</h2><p className="text-sm text-slate-600">目标 {plan.target_score ?? '未设置'} · 每日 {plan.daily_minutes ?? plan.dailyMinutes ?? '--'} 分钟</p></div>{(plan.plan_no || plan.planNo) && <Link className="text-sm text-brand-700" to={`/plans/${plan.plan_no || plan.planNo}`}>查看计划</Link>}</div></section>}
+    <section className="rounded-xl border bg-white"><div className="flex flex-wrap items-center justify-between gap-3 border-b p-4"><div><h2 className="text-lg font-semibold">最近学习</h2><p className="text-sm text-slate-500">从已有学习记录中汇总</p></div><div className="flex flex-wrap gap-2">{(['全部', 'AI 口语', '错题复习', '生词复习', '学习进展'] as Filter[]).map((name) => <button key={name} onClick={() => setFilter(name)} className={`rounded-md px-3 py-1.5 text-sm ${filter === name ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>{name}</button>)}</div></div>
+      {loading ? <div className="p-8 text-center text-slate-500">正在加载学习记录…</div> : error ? <div className="p-8 text-center text-rose-600">{error}</div> : visible.length === 0 ? <div className="p-8 text-center text-slate-500">暂无{filter === '全部' ? '' : filter}记录</div> : <div className="divide-y">{visible.map((item) => { const Icon = item.icon; return <Link key={item.id} to={item.to} className="flex items-center gap-3 p-4 hover:bg-slate-50"><span className="rounded-lg bg-brand-50 p-2 text-brand-700"><Icon className="h-5 w-5" /></span><span className="min-w-0 flex-1"><span className="block font-medium text-slate-800">{item.title}</span><span className="block text-sm text-slate-500">{item.summary}</span></span><span className="flex items-center gap-1 text-xs text-slate-400"><Clock3 className="h-3.5 w-3.5" />{item.date}</span></Link> })}</div>}
+    </section>
+    <div className="grid gap-3 sm:grid-cols-3"><Link to="/practice/speaking/ai/history" className="rounded-xl border bg-white p-4 hover:border-brand-300"><MessageCircle className="h-5 w-5 text-brand-700" /><p className="mt-2 font-medium">AI 口语历史</p></Link><Link to="/review/mistakes" className="rounded-xl border bg-white p-4 hover:border-brand-300"><CircleAlert className="h-5 w-5 text-amber-600" /><p className="mt-2 font-medium">错题复习</p></Link><Link to="/vocabulary/review" className="rounded-xl border bg-white p-4 hover:border-brand-300"><Layers className="h-5 w-5 text-emerald-600" /><p className="mt-2 font-medium">生词复习</p></Link></div>
+  </div>
+}

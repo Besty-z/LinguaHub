@@ -74,6 +74,16 @@
 
 【实现断言】未结束会话返回 409「请先结束本次练习，再生成评分」；AI 未配置返回 503「AI 口语服务尚未配置，请联系管理员」；评分结构不合法返回 SSE 错误「评分结果格式异常，未保存，请重新生成」。`backend/tests/integration/test_speaking_api.py` 使用真实 PostgreSQL 验证评分追加持久化、历史读取及未完成会话拒绝（6 项通过）。Chromium 端到端使用 SSE 测试桩验证评分展示与历史回看；真实模型调用待配置服务端密钥后复测。
 
+## 场景 8：排行榜与自律天数
+
+1. 打开 `/leaderboard`；页面调用 `GET /api/engagement` 和 `GET /api/engagement/leaderboard?limit=20`。
+2. 点击「今日打卡 +30 分钟」；`POST /api/engagement/check-in` 返回 `checked_in_today=true`、`current_streak=1`、`total_days=1`，按钮变为「今日已打卡」。
+3. 再次点击或刷新页面；断言累计学习天数仍为 1，重复操作没有增加记录。
+4. 在计划详情完成一个计划活动；`PATCH /api/plans/{planNo}/activities/{activityNo}` 返回 done=true，`LearnerStudyDay` 当日记录自动写入或更新。
+5. 查看排行榜；表格展示排名、昵称、学习者编号、当前连续、累计天数和积分，不展示邮箱；个人排名与 `my_rank` 一致。
+
+【实现断言】`LearnerStudyDay` 以 `learner_id + study_date` 唯一；今天没有记录时当前连续为 0；连续自然日从今天向前回溯。排序为当前连续天数、累计学习天数、积分降序，同分按业务编号稳定排序。真实 PostgreSQL 测试脚本 `backend/tests/integration/test_engagement_api.py`；Chromium 截图 `web/e2e/screenshots/19-leaderboard-streak.png`。
+
 ## 场景 1：六级听力逐句精听与问题句标记
 
 **真实数据**
@@ -180,9 +190,24 @@
 2. 打开前后测结果页，查看写作/口语分项。
 
 **断言与实测**
-- 练习提交返回 `status=pending_review`、`score=null`，提示「系统当前未接入自动评分」。
+- 口语练习仍按既有规则待评分；写作练习提交返回 `status=pending_review`、`score=null`，提示作文已保存并可单独请求 AI 练习反馈。
 - 测评结果中写作/口语状态为「待评分」，不计入 `total_score`，进展页同样标注「待评分」。
+- 写作 AI 练习评分仅关联 PracticeAttempt，不修改测评结果或学习进展。
 - 页面与 `run.md` 均未出现「系统自动评分」的表述。
+
+## 场景 11：写作练习 AI 形成性评分与重评历史（TASK-EL-014）
+
+**测试准备**：使用已配置的开发服务端模型配置；自动 E2E 用测试 SSE 响应，不调用真实供应商。单次真实模型验收已使用自编作文样例，不使用真实用户作文。
+
+| 步骤 | 端/页面 | 操作 | 接口/数据 | 断言 |
+| --- | --- | --- | --- | --- |
+| 1 | 网页 `/practice/writing` | 选择六级写作题，输入英文作文并提交 | `POST /api/practice/questions/{questionNo}/attempts`；建立 `PracticeAttempt` | HTTP 200；`status=pending_review`、`score=null`；作文已保存，AI 评分入口可见 |
+| 2 | 网页 `/practice/writing` | 点击「生成 AI 评分」并等待完成 | `POST /api/practice/attempts/{attemptNo}/ai-score`，`text/event-stream`；新增 `WritingAiScoreRecord` | 收到 `delta` 与 `complete`；记录编号以 `WRF-` 开头；四维各 0–5；服务端总分按 `round(max_score*sum/20,1)` 得出且不超过题目满分 |
+| 3 | 网页 `/practice/writing` | 点击「重新评分」并展开历史 | `GET /api/practice/attempts/{attemptNo}/ai-scores` | 新评分追加而非覆盖；列表按最新优先；旧评分仍可见 |
+| 4 | API 边界 | 对空作文、未配置服务、未知/他人作答请求评分/历史 | `/api/practice/attempts/{attemptNo}/ai-score`、`/ai-scores` | 空作文 400「作文内容为空，无法评分」；未配置 503「AI 写作评分服务尚未配置，请联系管理员」；不存在/非本人记录 404「写作练习记录不存在」；失败不创建有效评分记录 |
+| 5 | 测评隔离 | 打开同一考试方向前后测结果与 `/progress` | `TestAttempt`、`SkillScore` 和进展 API | 写作练习 AI 评分不进入前后测总分、分项成绩或进展统计；评分卡显示「AI 写作练习反馈仅供学习参考，不是官方考试评分。」 |
+
+**覆盖审计增补**：新增 2 个 practice API 路径（评分 SSE、评分历史），新增 WritingAiScoreRecord/WRF 编号及 Requested→Generated→Validated→Persisted/Failed 状态；已覆盖网页 `/practice/writing` 的提交、评分、重评和历史读取 mutation。
 
 ## 场景 8：外部考试成绩独立记录
 
@@ -224,6 +249,21 @@
 | 4 | 网页 `/plans/new` | 以 390×844 窄屏检查表单并留截图 | `web/e2e/screenshots/17-plan-form-mobile.png` | 页面可滚动、字段和提交按钮可见/可操作；Bootstrap 全局样式未覆盖新组件 |
 
 **覆盖审计**：无新增路由、API、数据集或状态机；核对 `PlanForm` 的全部提交字段（exam/startLevel/targetScore/weeks/dailyMinutes）、错误映射、考试选择按钮和 submit mutation；新增组件单测覆盖按钮禁用、标签关联、Alert/Skeleton 语义。
+
+## 场景 11：DeepSeek 口语对话、ASR 确认、TTS 与恢复（TASK-EL-015）
+
+**测试准备**：服务端 `.env` 设置 DeepSeek base URL、模型 ID 与密钥；生产前核实 ASR/TTS 权限及供应商处理条款。单测/E2E 使用受控本地服务；真实服务仅用合成短句，不截图/记录密钥。测试身份使用已有登录演示账号或认证测试账号。
+
+| 步骤 | 端/页面 | 操作 | 接口/数据 | 断言 |
+| --- | --- | --- | --- | --- |
+| 1 | 网页 `/practice/speaking/ai` | 查看录音告知，默认不录音；主动开始再停止录音 | `POST /api/speaking/transcribe`，`audio/wav` body；前端把录制 Blob 转为 16-bit PCM WAV | 权限允许时显示识别中；转写只回填输入框，不自动发送。未确认的内容不产生 `SpeakingTurn`；上限 120 秒/8 MiB。 |
+| 2 | 网页 `/practice/speaking/ai` | 编辑识别文字后点击发送 | `POST /api/speaking/sessions`；`POST /api/speaking/sessions/{sessionNo}/turns`，SSE | 只保存最终提交的文本；模型成功时 `delta` 后 `complete`，显示英文回应及最多两条中文建议；默认只请求英文片段 TTS。 |
+| 3 | 网页 `/practice/speaking/ai` | 关闭朗读或点停止，再发送下一轮 | `POST /api/speaking/tts` JSON `text`；响应 `audio/wav` | 关闭偏好持久化在本机；停止后不继续播放。TTS 故障提示中文但会话文字保持可读。 |
+| 4 | 网页 `/practice/speaking/ai` | 拒绝麦克风权限/浏览器不支持；尝试无效格式和超大音频 | `POST /api/speaking/transcribe` | 拒权时出现「无法使用麦克风或权限已拒绝；你仍可以直接输入英文。」；不支持格式 HTTP 415；超过 120 秒/8 MiB HTTP 413；文字输入仍可用。 |
+| 5 | API 错误与重试 | 注入 DeepSeek 401/403/404/429/超时/断流，恢复后重试相同输入 | Chat `/v1/chat/completions`；ASR `/v1/tools/asr`；TTS `/v1/tools/tts` | 展示稳定中文错误，不含供应商原文/密钥；ASR/TTS API 返回安全脱敏 detail；失败后没有 Assistant/Feedback 伪记录，重试只保留一条 Learner Turn。 |
+| 6 | 网页历史 `/practice/speaking/ai/history/:sessionNo` | 完成总结/评分后刷新历史 | `GET /api/speaking/sessions/{sessionNo}` | 已确认文字、总结、合规评分可回看；未保存音频；评分声明不评发音、不映射官方成绩。 |
+
+**覆盖审计**：覆盖 `/practice/speaking/ai` 与两个历史路由；六个 API 路径（sessions、turns、summary、score、transcribe、tts）逐条核对；SpeakingSession/Turn/Feedback 状态及 Chat/ASR/TTS 错误分支；前端 start/stop/transcribe/send/finish/grade/speak/preference mutations。无新增业务页面。
 
 ## 回归命令与结果
 

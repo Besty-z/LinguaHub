@@ -142,7 +142,7 @@ test("窄屏下精听页面可用", async ({ page }) => {
   await shot(page, "09-mobile-listening.png");
 });
 
-test("资料展示来源与写作待评分", async ({ page }) => {
+test("资料展示来源与写作练习提交", async ({ page }) => {
   await page.goto("/resources");
   const firstCard = page.locator("article.lh-card").first();
   await expect(firstCard).toContainText("来源");
@@ -155,7 +155,7 @@ test("资料展示来源与写作待评分", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "写作练习" })).toBeVisible();
   await page.locator("textarea").fill("Sleep is essential for effective study and memory.");
   await page.getByRole("button", { name: "提交作答" }).click();
-  await expect(page.getByTestId("subjective-result")).toContainText("未接入自动评分");
+  await expect(page.getByTestId("subjective-result")).toContainText("作文已保存");
   await shot(page, "11-writing-pending.png");
 });
 

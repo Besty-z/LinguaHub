@@ -118,9 +118,27 @@ VITE_API_BASE_URL=http://127.0.0.1:8000
 
 两项都留空时，计划模块使用浏览器 `localStorage` fixture；其他页面默认请求 `http://127.0.0.1:8000`。
 
-AI 口语陪练需要在根目录 `.env` 配置 `LLM_BASE_URL`、`LLM_MODEL`、`LLM_API_KEY`；未配置时接口会返回“AI 口语服务尚未配置，请联系管理员”。真实密钥不得提交到 Git。
+AI 口语陪练和写作练习评分都使用后端 LLM 配置。根目录 `.env.example` 提供 DeepSeek 地址 `https://api.deepseek.com/v1` 和官方模型 ID `deepseek-flash` 示例；在 `.env` 配置 `LLM_BASE_URL`、`LLM_MODEL`、`LLM_API_KEY`（真实密钥只保存在本地或部署密钥管理器，勿提交）。密钥仅服务端读取。口语 Chat 使用 `/v1/chat/completions` SSE；语音识别使用 `/v1/tools/asr`（WAV/Ogg Opus、≤120 秒、≤8 MiB）；AI 朗读使用 `/v1/tools/tts`。未配置时口语评分返回“AI 口语服务尚未配置，请联系管理员”，写作评分返回“AI 写作评分服务尚未配置，请联系管理员”。
 
-结束会话后可调用 `POST /api/speaking/sessions/{sessionNo}/score` 流式生成文字形成性评分；评分记录追加到 SpeakingFeedback 并可在历史详情回看。评分四项各 0–5、总分 /20，不评价发音、不映射雅思或四六级官方成绩。当前环境未配置真实模型。
+AI 口语录音需学习者主动开始并在发送前看到 DeepSeek 处理告知；浏览器端把临时录音转换为 16-bit PCM WAV，服务端只在请求生命周期内处理，录音不入库、不写文件/日志。识别文本先放入输入框，不会自动提交；用户确认点击发送后才进入会话历史。TTS 默认朗读已展示的英文 AI 回应，可在页面停止或关闭；故障时文字聊天不受影响。
+
+在受控后端环境检查配置状态（仅报告是否可用和模型别名，不显示密钥）：
+
+```powershell
+Set-Location backend
+.\.venv\Scripts\python.exe -m app.diagnostics.speaking_ai
+```
+
+需要连通性诊断时可显式添加 `--connectivity`，该命令会向 DeepSeek 发送最大 16 token 的合成短句，并只输出成功/脱敏错误类别与耗时，不输出响应文本或供应商原始错误：
+
+```powershell
+.\.venv\Scripts\python.exe -m app.diagnostics.speaking_ai --connectivity
+Set-Location ..
+```
+
+结束会话后可调用 `POST /api/speaking/sessions/{sessionNo}/score` 流式生成文字形成性评分；评分记录追加到 SpeakingFeedback 并可在历史详情回看。评分四项各 0–5、总分 /20，不评价发音、不映射雅思或四六级官方成绩。
+
+写作练习提交后，在 `/practice/writing` 点击“生成 AI 评分”；`POST /api/practice/attempts/{attemptNo}/ai-score` 返回 SSE，成功结果追加到 WritingAiScoreRecord（`WRF` 编号），`GET /api/practice/attempts/{attemptNo}/ai-scores` 读取本人评分历史。四维内容完成/词汇表达/语法准确/结构连贯各 0–5 等权；服务端按题目满分同比例换算并四舍五入至一位小数。该分数仅为练习反馈，不计入前后测或学习进展；失败不生成分数且作文保留。真实模型验收仅使用自编无个人信息测试作文。
 
 重置演示数据：
 
@@ -150,6 +168,8 @@ npm run e2e
 ```
 
 `npm run e2e` 会按 `web/playwright.config.ts` 自动启动隔离的前后端（API 8001、网页 5174），并将截图和报告写入 `web/test-results/`。测试数据库固定为专用 `lingualab_el_e2e`（默认使用 `TEST_DATABASE_URL` 的 PostgreSQL 服务），每次运行仅删除并重建此库；普通开发数据库和自助注册账号不会被测试初始化清除。自定义连接时可在 `.env` 设置 `TEST_DATABASE_URL`，或显式设置指向数据库名 `lingualab_el_e2e` 的 `E2E_DATABASE_URL`。
+
+排行榜与自律接口：`GET /api/engagement` 查看自己的连续天数，`POST /api/engagement/check-in` 以分钟打卡（同一天幂等），`GET /api/engagement/leaderboard?limit=20` 查看累计学习排行。完成计划活动会自动记录当天学习；当前连续天数要求今天已有记录。
 
 ## 5. 关键目录
 
