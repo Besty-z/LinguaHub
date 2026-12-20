@@ -1,4 +1,10 @@
-const BASE = (import.meta.env.VITE_API_BASE as string | undefined) ?? "http://127.0.0.1:8000";
+// Keep both names for compatibility with the documented .env and the E2E setup.
+// An empty value should behave like an unset value so local development still
+// uses the default API endpoint.
+const configuredBase =
+  (import.meta.env.VITE_API_BASE as string | undefined)?.trim() ||
+  (import.meta.env.VITE_API_BASE_URL as string | undefined)?.trim();
+const BASE = configuredBase || "http://127.0.0.1:8000";
 
 export const API_BASE = BASE;
 

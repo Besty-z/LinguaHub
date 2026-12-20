@@ -5,7 +5,10 @@ import { getE2EDatabaseUrl } from "./e2e/database";
 const python =
   process.env.E2E_PYTHON ?? path.resolve(process.cwd(), "../backend/.venv/Scripts/python.exe");
 const e2eDatabaseUrl = getE2EDatabaseUrl();
-const e2eApiUrl = "http://127.0.0.1:8001";
+const e2eApiPort = process.env.E2E_API_PORT ?? "8001";
+const e2eWebPort = process.env.E2E_WEB_PORT ?? "5174";
+const e2eApiUrl = `http://127.0.0.1:${e2eApiPort}`;
+const e2eWebUrl = `http://127.0.0.1:${e2eWebPort}`;
 
 export default defineConfig({
   testDir: "./e2e",
@@ -15,7 +18,7 @@ export default defineConfig({
   workers: 1,
   reporter: [["list"]],
   use: {
-    baseURL: "http://127.0.0.1:5174",
+    baseURL: e2eWebUrl,
     viewport: { width: 1440, height: 900 },
     screenshot: "only-on-failure",
     trace: "retain-on-failure",
@@ -29,15 +32,15 @@ export default defineConfig({
         DATABASE_URL: e2eDatabaseUrl,
         E2E_DATABASE_URL: e2eDatabaseUrl,
         APP_ENVIRONMENT: "test",
-        CORS_ORIGINS: "http://127.0.0.1:5174,http://localhost:5174",
+        CORS_ORIGINS: `${e2eWebUrl},http://localhost:${e2eWebPort}`,
       },
-      command: `"${python}" -m uvicorn app.main:app --host 127.0.0.1 --port 8001`,
+      command: `"${python}" -m uvicorn app.main:app --host 127.0.0.1 --port ${e2eApiPort}`,
       reuseExistingServer: false,
       timeout: 60_000,
     },
     {
-      command: "npm run dev -- --host 127.0.0.1 --port 5174",
-      url: "http://127.0.0.1:5174",
+      command: `npm run dev -- --host 127.0.0.1 --port ${e2eWebPort}`,
+      url: e2eWebUrl,
       env: { ...process.env, VITE_API_BASE: e2eApiUrl },
       reuseExistingServer: false,
       timeout: 60_000,

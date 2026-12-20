@@ -1,0 +1,22 @@
+import { expect, test } from '@playwright/test'
+
+test('夜间模式在页面跳转和刷新后保持，并可切回浅色', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('linguahub:session', JSON.stringify({ role: '学生', account: 'demo' })))
+  await page.goto('/')
+  await page.getByRole('button', { name: '打开菜单' }).click()
+  await page.getByRole('button', { name: '切换到夜间模式' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(17, 24, 39)')
+  await page.screenshot({ path: 'e2e/screenshots/23-night-mode-desktop.png', fullPage: true })
+  await page.getByRole('link', { name: '我的' }).click()
+  await expect(page).toHaveURL(/\/me$/)
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await page.getByRole('button', { name: '切换到浅色模式' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.getByRole('button', { name: '切换到夜间模式' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await page.screenshot({ path: 'e2e/screenshots/23-night-mode-mobile.png', fullPage: true })
+})

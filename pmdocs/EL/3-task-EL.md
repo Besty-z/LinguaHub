@@ -316,3 +316,24 @@ TASK-EL-001：总览与计划网页 ───────┘
 - **端到端/手工验证**：Chromium 走通会话、录音权限允许/拒绝、转写编辑确认后发送、默认朗读/停止/关闭、总结/评分/历史、断流重试与窄屏；录屏/截图留证。真实 DeepSeek Chat/ASR/TTS 单独记录非敏感状态与耗时。
 - **依赖/优先级**：DeepSeek 官方 API 规格及 `LLM_BASE_URL=https://api.deepseek.com/v1`、`LLM_MODEL=deepseek-flash`；P0，本迭代执行。
 - **状态**：已完成并验证。后端 Ruff 通过、pytest 102 项通过（含真实 PostgreSQL、迁移往返及 ASR/Chat/TTS 受控 HTTP）；前端 typecheck、Vitest 51 项、build、Chromium E2E 22 项通过。真实 DeepSeek Chat/TTS 成功；TTS 合成短音频经 DeepSeek ASR 往返成功；运行诊断仅输出脱敏类别/耗时，不输出模型内容或密钥。截图 `web/e2e/screenshots/21-ai-speaking-transcript-confirm.png`。
+
+### TASK-EL-013 增补：首页自律与排行榜卡片（CHG-2026-12-20-009）
+
+- **目标/映射**：在现有首页 `/` 右下角展示 REQ-EL-ENGAGE-002/003 已定义的连续天数、累计天数、我的排名及前三名；不新增页面、接口、数据实体或排名口径。
+- **实现**：复用 `GET /api/engagement` 和 `GET /api/engagement/leaderboard?limit=3`；卡片可进入 `/leaderboard`，窄屏适配，API 失败时提供中文恢复提示。
+- **单元测试**：无额外业务计算；由 TypeScript 构建检查卡片字段契约与条件渲染。
+- **集成测试**：复用现有 engagement API 的 PostgreSQL 集成覆盖；首页 E2E 使用受控 API 响应验证展示。
+- **端到端/手工验证**：Chromium 在 1440×900 与 390×844 检查右下定位/不溢出、统计及前三名中文展示，并点击完整排行榜链接；另验证接口故障恢复提示；截图保存到 `web/e2e/screenshots/22-home-streak-leaderboard*.png`。
+- **验收/状态**：`npm run build` 与 `npx playwright test e2e/home-engagement.spec.ts`（2 项）通过。状态：已实现并完成本地验收。
+# TASK-EL-016：全站夜间模式（CHG-2026-12-20-010）
+
+> 自动确认：用户已授权自动执行全过程。
+
+- [x] 目标/映射：实现 REQ-EL-UI-001、NFR-EL-UI-001、PRD-FUNC-EL-UI-001；涉及 Learner 的本地显示偏好（非业务持久化实体）；所有现有页面，无新增路由/API。
+- [x] 实现：新增全局 ThemeProvider；启动时读取 `linguahub:theme`，切换时同步 DOM 主题属性与本地存储；导航提供中文可访问的切换控件；覆盖全局色板、Tailwind/Bootstrap 常见表面与首页暖色组件。
+- [x] 单元测试：覆盖默认浅色、已有夜间偏好恢复、切换反映在 DOM、选择写回 localStorage；无 `skip`/`only`。
+- [x] 集成测试：Testing Library 验证主题 provider 更新 DOM 并持久化；无需数据库/API。
+- [x] 端到端/手工验证：Chromium 实测首页菜单切换、导航到“我的”、刷新保持、切回浅色；截图/trace 存放 Playwright `test-results`。
+- [x] 验收：Vitest 53 项、typecheck、build 和指定 Chromium E2E 1 项通过；运行说明、场景、检查清单与 CHANGELOG 同步。
+- **状态**：已实现并本地验证完成。
+- [ ] 依赖/优先级：现有 React/Tailwind/Bootstrap；P1，无新增依赖。

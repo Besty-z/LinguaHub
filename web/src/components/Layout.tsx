@@ -12,14 +12,17 @@ import {
   Headphones,
   Layers,
   Menu,
+  Moon,
   Plus,
   PenTool,
   Trophy,
   UserRound,
+  Sun,
   X,
 } from 'lucide-react'
 import { t } from '../i18n'
 import PracticeSidebar, { type PracticeSkill } from './PracticeSidebar'
+import { useTheme } from '../theme/context'
 
 // 我们负责（TASK-EL-001）
 const PLAN_NAV = [
@@ -46,6 +49,7 @@ export default function Layout() {
   const location = useLocation()
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
+  const { theme, toggleTheme } = useTheme()
   const onHome = location.pathname === '/'
   const practiceSkill: PracticeSkill | null = (() => {
     const path = location.pathname
@@ -76,14 +80,14 @@ export default function Layout() {
             type="button"
             onClick={() => setMenuOpen((value) => !value)}
             aria-label={menuOpen ? '收起菜单' : '打开菜单'}
-            className="flex items-center gap-1.5 rounded-sm border border-[#d8c9a2] bg-[rgba(251,246,233,0.95)] px-2.5 py-1.5 text-sm text-[#4a3b22] shadow-sm transition hover:border-[#a8945f]"
+            className="home-menu-toggle flex items-center gap-1.5 rounded-sm border border-[#d8c9a2] bg-[rgba(251,246,233,0.95)] px-2.5 py-1.5 text-sm text-[#4a3b22] shadow-sm transition hover:border-[#a8945f]"
           >
             {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             <span>{menuOpen ? '收起' : '菜单'}</span>
           </button>
 
           {menuOpen && (
-            <nav className="mt-2 w-56 rounded-sm border border-[#d8c9a2] bg-[rgba(251,246,233,0.97)] p-2 shadow-lg">
+            <nav className="home-menu-panel mt-2 w-56 rounded-sm border border-[#d8c9a2] bg-[rgba(251,246,233,0.97)] p-2 shadow-lg">
               <div className="mb-2 border-b border-[#e3d7ba] px-2 pb-2 text-xs text-[#8a7a4e]">
                 {session.role} · {session.account}
               </div>
@@ -97,6 +101,9 @@ export default function Layout() {
               >
                 <UserRound className="h-4 w-4 text-[#7d8a5c]" /> 我的
               </NavLink>
+              <button type="button" onClick={toggleTheme} aria-label={theme === 'dark' ? '切换到浅色模式' : '切换到夜间模式'} className="flex items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-[#5d5544] hover:bg-[#f3ecda]">
+                {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}{theme === 'dark' ? '浅色模式' : '夜间模式'}
+              </button>
               {[...PLAN_NAV, ...LEARNING_NAV].map((item) => {
                 const Icon = item.icon
                 return (
@@ -154,6 +161,9 @@ export default function Layout() {
                 <UserRound className="w-4 h-4" />
                 <span className="hidden sm:inline">我的</span>
               </NavLink>
+              <button type="button" onClick={toggleTheme} aria-label={theme === 'dark' ? '切换到浅色模式' : '切换到夜间模式'} title={theme === 'dark' ? '浅色模式' : '夜间模式'} className={linkInactive}>
+                {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}<span className="hidden sm:inline">{theme === 'dark' ? '浅色' : '夜间'}</span>
+              </button>
               <button onClick={logout} className={linkInactive}>
                 退出
               </button>

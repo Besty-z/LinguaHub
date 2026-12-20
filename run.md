@@ -169,7 +169,13 @@ npm run e2e
 
 `npm run e2e` 会按 `web/playwright.config.ts` 自动启动隔离的前后端（API 8001、网页 5174），并将截图和报告写入 `web/test-results/`。测试数据库固定为专用 `lingualab_el_e2e`（默认使用 `TEST_DATABASE_URL` 的 PostgreSQL 服务），每次运行仅删除并重建此库；普通开发数据库和自助注册账号不会被测试初始化清除。自定义连接时可在 `.env` 设置 `TEST_DATABASE_URL`，或显式设置指向数据库名 `lingualab_el_e2e` 的 `E2E_DATABASE_URL`。
 
-排行榜与自律接口：`GET /api/engagement` 查看自己的连续天数，`POST /api/engagement/check-in` 以分钟打卡（同一天幂等），`GET /api/engagement/leaderboard?limit=20` 查看累计学习排行。完成计划活动会自动记录当天学习；当前连续天数要求今天已有记录。
+排行榜与自律接口：`GET /api/engagement` 查看自己的连续天数，`POST /api/engagement/check-in` 以分钟打卡（同一天幂等），`GET /api/engagement/leaderboard?limit=20` 查看累计学习排行。首页右下角摘要复用上述读取接口，完整榜单入口位于 `/leaderboard`。完成计划活动会自动记录当天学习；当前连续天数要求今天已有记录。
+
+## 主题偏好
+
+登录后可在主导航（首页需先打开菜单）切换浅色/夜间模式。默认为浅色；选择保存在当前浏览器 `localStorage` 的 `linguahub:theme`，页面跳转和刷新后继续生效。该偏好不上传后端，也不随账号跨设备同步。登录、注册和找回密码页会读取已保存的主题。
+
+Playwright 端口可通过 `E2E_WEB_PORT`、`E2E_API_PORT` 覆盖默认 5174/8001，例如 PowerShell `$env:E2E_WEB_PORT='5175'; $env:E2E_API_PORT='8002'; npm run e2e`；适用于默认端口已被本地服务占用时。
 
 ## 5. 关键目录
 

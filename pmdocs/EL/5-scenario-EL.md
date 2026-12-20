@@ -265,7 +265,31 @@
 
 **覆盖审计**：覆盖 `/practice/speaking/ai` 与两个历史路由；六个 API 路径（sessions、turns、summary、score、transcribe、tts）逐条核对；SpeakingSession/Turn/Feedback 状态及 Chat/ASR/TTS 错误分支；前端 start/stop/transcribe/send/finish/grade/speak/preference mutations。无新增业务页面。
 
+## 场景 12：首页自律天数与排行榜卡片（TASK-EL-013 增补）
+
+**测试准备**：运行 Playwright；使用 `lingualab_el_e2e` 专用数据库及演示学习者 `LRN-2026-0001 · 林小满`，卡片 API 在该用例中由受控响应提供。
+
+| 步骤 | 端/页面 | 操作 | 接口/数据 | 断言 |
+| --- | --- | --- | --- | --- |
+| 1 | 网页 `/`，1440×900 | 打开首页并等待卡片加载 | `GET /api/engagement` 返回连续 4 天/累计 12 天；`GET /api/engagement/leaderboard?limit=3` 返回 3 名学习者和我的第 2 名 | 卡片在右侧，且上边框与「生词复习」入口上边框对齐；中文显示统计和排名，榜单含第一名林同学与完整榜单入口 |
+| 2 | 网页 `/`，390×844 | 调整为窄屏，检查卡片边界 | 同上，响应由 Playwright 控制 | 紧凑卡片左右边界均在视口内；榜单入口仍可操作 |
+| 3 | 网页 `/` → `/leaderboard` | 点击「查看完整排行榜」 | React Router 页面导航 | 显示完整页面标题「排行榜与自律」 |
+
+**覆盖审计**：无新增 route/API/dataset/mutation；核对两个现有 GET 调用、摘要字段、排行榜前三名以及 `/leaderboard` 导航。截图：`web/e2e/screenshots/22-home-streak-leaderboard.png`、`web/e2e/screenshots/22-home-streak-leaderboard-mobile.png`。
+
 ## 回归命令与结果
+
+## 全站主题偏好（CHG-2026-12-20-010）
+
+0. 准备：启动网页并使用既有演示登录态；偏好键 `linguahub:theme`，无新增 API/数据库种子。
+
+| 步骤 | 端/页面 | 操作 | 接口/数据 | 断言 |
+| --- | --- | --- | --- | --- |
+| 1 | 网页 `/` | 打开菜单并点击“夜间模式” | `localStorage.linguahub:theme=dark`；根节点 `data-theme=dark` | 页面背景为深色，中文控件可见 |
+| 2 | 网页 `/` → `/me` | 点击“我的” | React Router；主题状态共享 | `/me` 显示且根节点仍为 `dark` |
+| 3 | 网页 `/me` | 刷新，再点击“切换到浅色模式” | 读取并更新 `linguahub:theme` | 刷新后仍为夜间；切换后值为 `light` |
+
+**覆盖审计**：无新增路由、API、dataset 或业务 mutation；主题 provider 单测覆盖初始化/切换/存储，E2E 覆盖页面跳转/刷新/复原和 390px 视口。Chromium 用例 `web/e2e/theme.spec.ts`；截图 `web/e2e/screenshots/23-night-mode-desktop.png`、`23-night-mode-mobile.png`。
 
 ```powershell
 cd backend
