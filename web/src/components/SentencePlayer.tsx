@@ -27,6 +27,7 @@ export default function SentencePlayer({ question }: Props) {
   const [currentMs, setCurrentMs] = useState(0);
   const [durationMs, setDurationMs] = useState(0);
   const [notice, setNotice] = useState("");
+  const [audioError, setAudioError] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -38,6 +39,7 @@ export default function SentencePlayer({ question }: Props) {
     setCurrentMs(0);
     setDurationMs(0);
     setNotice("");
+    setAudioError("");
     api
       .get<ListeningDetail>(`/api/practice/listening/${question.question_no}`)
       .then((detail) => {
@@ -121,6 +123,7 @@ export default function SentencePlayer({ question }: Props) {
         onLoadedMetadata={(event) =>
           setDurationMs(Math.round(event.currentTarget.duration * 1000))
         }
+        onError={() => setAudioError("音频加载失败：请确认后端服务已启动，且听力音频文件存在。")}
         onPlay={() => setIsPlaying(true)}
         onPause={() => setIsPlaying(false)}
         onEnded={() => {
@@ -130,6 +133,7 @@ export default function SentencePlayer({ question }: Props) {
         }}
         data-testid="listening-audio"
       />
+      {audioError && <div className="alert alert-danger py-2 small">{audioError}</div>}
 
       <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
         <button

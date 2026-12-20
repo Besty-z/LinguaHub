@@ -1,8 +1,93 @@
 # EL 学习模块检查清单与取证记录（TASK-EL-003）
 
+> 自动确认：用户已授权自动执行全过程  
 > 执行日期：2026-12-19  
 > 范围：学习练习、资料与测评模块（12 条路由与对应接口）  
 > 用途：本次交付的逐项取证，同时作为后续回归基线。
+
+## 自动执行补充检查（2026-12-19）
+
+- [x] 计划创建自动生成周期活动：`backend/app/services/plan_generator.py`。
+- [x] 活动日期受计划周期约束，集成测试覆盖 8 周计划生成 40 项活动。
+- [x] 前端 42 项 Vitest、TypeScript 类型检查和 Vite 生产构建通过。
+- [x] 后端计划 API 集成测试 4 项通过。
+
+### 未闭环项
+
+- 邮箱注册与生产令牌认证已落地；维护者后台、真实授权内容、口语/写作人工评分、移动端和生产部署仍需独立迭代。
+
+## 登录界面补充检查（2026-12-19）
+
+- [x] 无会话访问学习路由会跳转 `/login`，开发学生账号登录及退出通过 Chromium 实测。
+- [x] 教师测试账号登录后导航显示“教师”，避免固定标记成学生。
+- [x] 开发环境不接受任意账号密码；仅接受页面提供的演示账号。
+- [x] 生产构建隐藏开发测试账号，登录表单调用邮箱认证 API。
+- [x] Playwright 3 项通过；截图：`web/e2e/screenshots/13-login.png`。
+- [ ] 邮箱验证、角色授权和完整安全评审仍未完成，完整账号产品尚不适合公开运营。
+
+## 注册与认证补充检查（2026-12-19）
+
+- [x] 密码使用 PBKDF2-HMAC-SHA256 + 随机盐，不以明文落库。
+- [x] 邮箱唯一；注册/登录返回有时效的签名令牌。
+- [x] 生产环境个人接口要求令牌，并且缺少生产密钥时认证拒绝签发令牌。
+- [x] 前端 API 客户端、计划适配器、SSE 请求发送 Bearer 令牌。
+- [x] 生产 Vite 包机械搜索不含 `student@demo.local`、`teacher@demo.local` 或演示密码。
+- [x] 前端构建、类型检查、单元测试和注册/登录浏览器流程通过。
+- [ ] PostgreSQL 认证集成和迁移上下滚动未验证：本机 55433 测试 PostgreSQL 未运行，Docker 引擎不可用。
+- [x] 密码找回采用 30 分钟一次性随机令牌，数据库只保存令牌 SHA-256 哈希。
+- [x] 生产找回链接由 SMTP 发出；SMTP 未配置时返回服务不可用，开发环境提供测试令牌。
+- [x] Chromium 找回与 429 限流提示流程通过；邮件实际投递未执行，认证数据库端到端仍受测试库未启动阻塞。
+- [x] PostgreSQL 共享限流：注册 5/IP/15 分钟，登录 10/IP/15 分钟，找回 5/IP/15 分钟；HMAC 标识不保存 IP 明文。
+- [ ] PostgreSQL 并发计数/迁移在线测试未运行：本机测试数据库和 Docker 未启动。
+
+## TASK-EL-011 口语评分检查（2026-12-20）
+
+- [x] 评分仅处理文字记录；四项分数由结构校验限定 0–5，总分由服务端相加。
+- [x] 模型输出须通过 schema 后才保存；没有配置 AI 返回 503；未完成会话返回 409。
+- [x] 评分提示词、模型 ID、反馈类型及内容随每次评分追加保存；历史页展示最新一条。
+- [x] 评分 UI 用中文标签、依据、建议和非官方/不评发音边界声明。
+- [x] Unit schema、Chromium 评分/历史路径通过；组件及全量前端测试通过。
+- [x] PostgreSQL 持久化集成验证：`pytest tests/integration/test_speaking_api.py -q`，6 项通过，包含未结束会话 409、完成后评分追加及历史读取。
+- [ ] 真实模型输出未验证：当前未配置 `LLM_API_KEY`/`LLM_MODEL`，模拟 SSE 只用于验证应用行为。
+
+### 五轮检查记录
+
+1. **需求、文档、任务一致性**：通过。`REQ-EL-AI-012`、CHG-2026-12-19-007、TASK-EL-011、`5-scenario-EL.md` 对“文字形成性评分、四项各 0–5、总分 /20、不评价发音、不映射官方分数”的口径一致；集成测试覆盖完成条件与历史追加。
+2. **架构、数据模型、状态机、API 与权限**：通过。评分路由依赖当前学习者并通过 `learner_id` 取会话；只接受 `completed` 会话；反馈使用既有 `SpeakingFeedback`，业务编号 SPF，历史按会话归属读取。PostgreSQL 集成测试 6 项通过。
+3. **代码质量、安全、性能与错误处理**：通过。Pydantic 严格拒绝额外字段、分数边界 0–5；非法输出不落库；AI 未配置返回 503；SSE 错误用中文反馈。`ruff check app/routers/speaking.py app/services/speaking_ai.py app/schemas.py tests/unit/test_speaking_score_schema.py` 与 Python 编译检查通过。
+4. **测试有效性、场景、UI 与可访问性**：通过。评分 UI 使用中文维度、依据、建议和限制说明；Vitest 49 项、评分 Chromium E2E 1 项通过，截图为 `web/e2e/screenshots/13-ai-speaking.png` 与 `14-ai-speaking-history.png`。浏览器测试使用 SSE 测试桩，不能证明真实模型质量。
+5. **部署、配置、回滚、监控与最终回归**：通过（本地交付范围）。Alembic 离线 SQL 生成成功；新增评分不引入迁移；前端 typecheck/build 通过；评分 PostgreSQL 集成测试 6 项通过。真实模型和生产部署未执行，分别受服务端密钥缺失和未授权生产变更边界限制。
+
+#### 本轮闭环
+
+- 修正文档中过时的 PostgreSQL 未启动记录；实际运行时 `db`、`test-db` Compose 服务均在运行，评分集成测试 6 项通过。
+- 复核评分结果经过结构校验、服务端计算总分并以新反馈行追加；会话所有权、未完成状态和模型配置错误均有接口测试覆盖。
+- 真实模型输出仍待服务端配置有效凭据后验收；未用测试桩结果代替真实 AI 验收。
+
+## TASK-EL-012 认证显隐与注册登录检查（2026-12-20）
+
+- [x] 回归测试先复现 Learner 编号冲突：演示用户存在时旧实现返回已占用编号 `LRN-2026-0001`；修复后编号测试确认依次生成 `LRN-2026-0002/0003`。
+- [x] 真实 PostgreSQL `test_auth.py` + `test_numbering.py`：9 项通过，覆盖邮箱规范化、真实注册/登录、重复邮箱与编号续增。
+- [x] 显隐控件默认掩码、独立切换、输入保留；测试断言 `aria-pressed` 与 `aria-controls`，按钮为原生键盘可操作元素。
+- [x] 登录、注册、重置密码与确认密码均使用共享组件；所有标签仍唯一关联输入框。
+- [x] E2E 真实注册后退出并以同邮箱/密码登录成功；显隐及注册/找回浏览器路径通过 Chromium。
+- [x] E2E 初始化只重建 `lingualab_el_e2e`，API 8001、Vite 5174 与 CORS 均限于测试配置；不会对默认开发库运行清理脚本。
+- [x] Vitest 50 项、strict typecheck、production build 通过；测试截图 `web/e2e/screenshots/18-password-visibility.png`。
+
+### 五轮检查记录
+
+1. **需求、文档、任务一致性**：REQ-EL-AUTH-006–007、CHG-2026-12-20-001、TASK-EL-012、PRD 和场景均描述默认掩码、显隐保值、连续业务编号及真实注册重登闭环；无新增页面/API/实体。
+2. **架构、数据模型、状态机、API 与权限**：复用 Learner、既有登录和注册接口；编号取值与 `LRN-{年}-{4位序号}` 一致。认证接口仍返回 Bearer token；E2E 隔离开发数据。数据库集成通过。
+3. **代码质量、安全、性能与错误处理**：密码不进入日志或 URL；显示动作只切换输入 type；编号唯一冲突不再伪装成邮箱冲突；未知完整性冲突返回通用错误。后端 Ruff 与编译检查通过。
+4. **测试有效性、场景、UI 与可访问性**：50 项 Vitest；真实注册/登出/重登和所有密码页面的 Playwright Chromium 断言通过。显隐按钮有明确名称、`aria-pressed`、`aria-controls`、焦点样式；截图留存。
+5. **部署、配置、回滚、监控与最终回归**：无数据库迁移；生产构建通过。E2E 测试准备校验固定数据库名后才重建专用测试库；默认开发库不被 E2E 初始化触碰。生产环境未部署。
+
+#### 本轮闭环
+
+- 修复 learner number 流水号切片偏位引发的新注册冲突；新增测试先失败后通过。
+- 将注册错误映射限定到邮箱唯一索引冲突，避免误导性的“邮箱已注册”。
+- 修复 E2E 测试准备对默认数据库的全量清理风险；今后测试账号保存在隔离 E2E 数据库。
+- 登录、注册、密码重置和确认密码框均可见性切换；真实浏览器注册重登通过。
 
 ## A. 文档与契约
 
@@ -110,6 +195,44 @@ npm run e2e
 ## I. 遗留与风险
 
 1. 后端由本模块临时实现，需与后端负责人的正式实现按 `openapi.json` 对齐后替换。
-2. 未接入登录，所有个人数据绑定固定演示学习者；上线前必须补认证与数据隔离。
-3. 口语/写作评分量表、评分人/服务与复核流程未确认，当前只保留待评分记录。
+2. 邮箱注册及令牌认证已实现；真实 PostgreSQL 注册/登录/密码重置集成测试通过。演示身份仅允许开发环境使用；邮箱验证、角色授权及安全运营流程仍待完成。
+3. 口语文字形成性评分已实现并通过本地数据库集成验证；当前不评发音、不映射官方考试量尺。写作评分、人工评分人及复核流程仍未实现。
 4. 真实听力音频、题库与词典授权未确认；当前内容仅用于功能演示。
+
+## J. TASK-EL-008 AI 口语陪练增补检查
+
+| 检查项 | 取证方式 | 结果 |
+| --- | --- | --- |
+| 会话/轮次/反馈实体及业务编号 | `models.py`、`c31f8c77_ai_speaking.py`、SPS/SPT/SPF | 通过 |
+| SSE 对话与总结接口 | `routers/speaking.py`；AI E2E 流式事件断言 | 通过 |
+| 模型密钥仅服务端配置 | `config.py`、`.env.example`、ADR-EL-003；前端不读取 key | 通过 |
+| 未配置模型的中文错误 | `test_unconfigured_ai_returns_clear_error` | 通过 |
+| 失败不伪造 AI 内容 | SSE 异常分支不写 assistant/feedback；前端保留输入 | 通过 |
+| Markdown 围栏与基础格式展示 | `MarkdownContent.tsx`；AI E2E | 通过 |
+| 个人历史所有权边界 | `owned_session` 查询含 learner_id；5-scenario 边界步骤 | 通过 |
+| 前端核心路径浏览器实测 | `speaking-ai.spec.ts`；`13-ai-speaking.png`、`14-ai-speaking-history.png` | 通过 |
+| 真实模型服务调用 | ADR/run 配置说明 | 受限：当前环境未配置真实密钥 |
+
+### TASK-EL-008 检查记录
+
+- 新增 AI 口语文字陪练会话、轮次和反馈落库及 Alembic 迁移；失败调用不写入伪造 AI 回复。
+- 新增 SSE 流式对话/总结、中文错误状态、历史详情与所有权过滤；前端构建、42 项单元测试和 AI E2E 通过。
+- 当前环境 PostgreSQL 55432/55433 未启动，因此真实 PostgreSQL 集成测试未能执行；模型服务未配置，真实模型生成验收待补。
+
+## K. TASK-EL-009 shadcn/ui 接入检查
+
+| 检查项 | 取证方式 | 结果 |
+| --- | --- | --- |
+| React/Vite/TypeScript/Tailwind 版本未升级 | `web/package.json`、`npm ls --depth=0` | 通过：React 18.3.1、Vite 5.4.11、TS 5.6.3、Tailwind 3.4.15 |
+| `tailwind-merge` 与 Tailwind v3 匹配 | `web/package.json` 锁定 v2.6.2 | 通过 |
+| `@/*` 在 TypeScript 和 Vite 构建中均解析 | `web/tsconfig.json`、`web/vite.config.ts`、`npm run build` | 通过 |
+| 新组件与 Bootstrap class 解耦 | `web/src/components/ui/` class 检查；Bootstrap 保留 | 通过 |
+| 表单标签、错误关联和业务提交不回退 | `PlanForm.test.tsx`、47 项 Vitest | 通过 |
+| 浏览器验证表单校验、创建及窄屏 | `ui-plan-form.spec.ts`；`17-plan-form-mobile.png` | 通过 |
+| Bootstrap 是否移除 | `web/package.json`、`web/src/main.tsx` | 未移除，符合范围 |
+
+### TASK-EL-009 检查记录
+
+- 官方 shadcn/ui Vite 说明确认现有项目走手动配置；Radix peer 范围接受 React 18。未运行会覆盖既有文件的 CLI 初始化。
+- `npm run build` 通过，`npm test` 47 项通过，Playwright 针对计划表单的桌面/窄屏核心操作 1 项通过。
+- 只迁移计划表单试点；未进行 Bootstrap 全量移除或全站视觉回归，列为后续范围。

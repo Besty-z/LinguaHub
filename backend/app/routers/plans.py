@@ -2,7 +2,7 @@ from datetime import date, timedelta
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session, selectinload
 
 from ..constants import SCALE_BY_TRACK
@@ -23,6 +23,7 @@ from ..schemas import (
     PlanUpdateIn,
 )
 from ..services.numbering import next_business_no
+from ..services.plan_generator import generate_activities
 from .common import get_learner
 
 router = APIRouter(prefix="/api", tags=["学习计划"])
@@ -125,6 +126,8 @@ def create_plan(
     db.add(plan)
     db.commit()
     db.refresh(plan)
+    generate_activities(db, plan)
+    db.commit()
     return _plan_payload(plan)
 
 
@@ -150,6 +153,7 @@ def update_plan(
     plan.target_score = validated.targetScore
     plan.scale_id = SCALE_BY_TRACK[validated.exam]
     plan.daily_minutes = validated.dailyMinutes
+    regenerate = "weeks" in updates or "exam" in updates or "dailyMinutes" in updates
     if "weeks" in updates:
         plan.end_date = plan.start_date + timedelta(weeks=validated.weeks)
     if "status" in updates and updates["status"] is not None:
@@ -165,9 +169,28 @@ def update_plan(
         if next_status not in allowed_transitions[plan.status]:
             raise HTTPException(status_code=409, detail="当前学习计划状态不允许此迁移")
         plan.status = next_status
+    if regenerate:
+        db.execute(delete(PlanActivity).where(PlanActivity.plan_id == plan.id))
+        db.flush()
+        generate_activities(db, plan)
     db.commit()
     db.refresh(plan)
     return _plan_payload(plan)
+
+
+@router.post("/plans/{plan_no}/generate", response_model=list[PlanActivityOut])
+def regenerate_plan_activities(
+    plan_no: str,
+    db: Session = Depends(get_db),
+    learner: Learner = Depends(get_learner),
+) -> list[dict[str, Any]]:
+    """Rebuild the learner's generated schedule from current plan inputs."""
+    plan = _owned_plan(db, learner, plan_no)
+    db.execute(delete(PlanActivity).where(PlanActivity.plan_id == plan.id))
+    db.flush()
+    activities = generate_activities(db, plan)
+    db.commit()
+    return [_activity_payload(activity) for activity in activities]
 
 
 @router.get("/plans/{plan_no}/activities", response_model=list[PlanActivityOut])

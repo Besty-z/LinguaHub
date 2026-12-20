@@ -1,3 +1,4 @@
+import re
 from datetime import date, datetime
 from decimal import Decimal
 from typing import Literal
@@ -16,6 +17,125 @@ class ORMModel(BaseModel):
 class MeOut(ORMModel):
     learner_no: str
     display_name: str
+
+
+class RegisterIn(BaseModel):
+    email: str = Field(min_length=3, max_length=254)
+    password: str = Field(min_length=8, max_length=128)
+    display_name: str = Field(min_length=1, max_length=64)
+
+    @model_validator(mode="after")
+    def normalize_and_validate(self) -> "RegisterIn":
+        self.email = self.email.strip().lower()
+        self.display_name = self.display_name.strip()
+        if not self.display_name:
+            raise ValueError("请填写昵称")
+        if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", self.email):
+            raise ValueError("请输入有效的邮箱地址")
+        return self
+
+
+class LoginIn(BaseModel):
+    email: str = Field(min_length=3, max_length=254)
+    password: str = Field(min_length=1, max_length=128)
+
+
+class PasswordResetRequestIn(BaseModel):
+    email: str = Field(min_length=3, max_length=254)
+
+    @model_validator(mode="after")
+    def normalize_email(self) -> "PasswordResetRequestIn":
+        self.email = self.email.strip().lower()
+        if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", self.email):
+            raise ValueError("请输入有效的邮箱地址")
+        return self
+
+
+class PasswordResetConfirmIn(BaseModel):
+    token: str = Field(min_length=20, max_length=256)
+    new_password: str = Field(min_length=8, max_length=128)
+
+
+class PasswordResetRequestOut(BaseModel):
+    message: str
+    debug_token: str | None = None
+
+
+class AuthOut(BaseModel):
+    access_token: str
+    token_type: Literal["bearer"] = "bearer"
+    learner_no: str
+    display_name: str
+    email: str
+
+
+class SpeakingSessionCreateIn(BaseModel):
+    scenario_code: Literal["daily", "campus", "travel", "interview", "cet_topic", "ielts_topic", "free"]
+    topic: str | None = Field(default=None, max_length=200)
+    exam_track: ExamTrack | None = None
+    difficulty: Literal["beginner", "intermediate", "advanced"]
+
+
+class SpeakingMessageIn(BaseModel):
+    content: str = Field(min_length=1, max_length=4000)
+
+    @model_validator(mode="after")
+    def validate_content(self) -> "SpeakingMessageIn":
+        if not self.content.strip():
+            raise ValueError("请输入英文表达")
+        return self
+
+
+class SpeakingSessionOut(BaseModel):
+    session_no: str
+    scenario_code: str
+    topic: str | None
+    exam_track: ExamTrack | None
+    difficulty: str
+    status: str
+    started_at: datetime
+    ended_at: datetime | None
+
+
+class SpeakingTurnOut(BaseModel):
+    turn_no: str
+    sequence_no: int
+    speaker: str
+    content: str
+    created_at: datetime
+
+
+class SpeakingFeedbackOut(BaseModel):
+    feedback_no: str
+    feedback_type: str
+    content: str
+    model_id: str
+    prompt_version: str
+    created_at: datetime
+
+
+class SpeakingSessionDetailOut(SpeakingSessionOut):
+    turns: list[SpeakingTurnOut]
+    feedback: list[SpeakingFeedbackOut]
+
+
+class SpeakingScoreDimension(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    score: int = Field(ge=0, le=5)
+    evidence: str = Field(min_length=1, max_length=500)
+
+
+class SpeakingScoreOut(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    task_completion: SpeakingScoreDimension
+    vocabulary: SpeakingScoreDimension
+    grammar: SpeakingScoreDimension
+    coherence: SpeakingScoreDimension
+    strengths: list[str] = Field(min_length=1, max_length=4)
+    improvements: list[str] = Field(min_length=1, max_length=5)
+    sample_notice: str = Field(max_length=300)
 
 
 class PlanCreateIn(BaseModel):

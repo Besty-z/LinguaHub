@@ -1,6 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 
 test.describe.configure({ mode: "serial" });
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("linguahub:session", JSON.stringify({ account: "student@demo.local", role: "学生" })));
+});
 
 async function shot(page: Page, name: string) {
   // 全页截图时临时取消吸顶导航，避免导航被重复绘制在页面中部

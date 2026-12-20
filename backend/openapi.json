@@ -2,10 +2,178 @@
   "openapi": "3.1.0",
   "info": {
     "title": "LinguaHub EL 学习模块 API",
-    "description": "学习练习、资料与测评模块接口。第一版未接入登录，按配置使用演示学习者；口语与写作不提供自动评分，相关成绩标注为待评分。",
+    "description": "学习练习、资料与测评模块接口。支持邮箱注册、登录和 Bearer 令牌；口语与写作不提供自动评分，相关成绩标注为待评分。",
     "version": "0.1.0"
   },
   "paths": {
+    "/api/auth/register": {
+      "post": {
+        "tags": [
+          "账号认证"
+        ],
+        "summary": "Register",
+        "operationId": "register_api_auth_register_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": [
+          "账号认证"
+        ],
+        "summary": "Login",
+        "operationId": "login_api_auth_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/password-reset/request": {
+      "post": {
+        "tags": [
+          "账号认证"
+        ],
+        "summary": "Request Password Reset",
+        "operationId": "request_password_reset_api_auth_password_reset_request_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordResetRequestIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasswordResetRequestOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/password-reset/confirm": {
+      "post": {
+        "tags": [
+          "账号认证"
+        ],
+        "summary": "Confirm Password Reset",
+        "operationId": "confirm_password_reset_api_auth_password_reset_confirm_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordResetConfirmIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Confirm Password Reset Api Auth Password Reset Confirm Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/me": {
       "get": {
         "tags": [
@@ -28,7 +196,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     },
     "/api/health": {
@@ -78,7 +251,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       },
       "post": {
         "tags": [
@@ -117,7 +295,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     },
     "/api/plans/{plan_no}": {
@@ -127,6 +310,11 @@
         ],
         "summary": "学习计划详情",
         "operationId": "read_plan_api_plans__plan_no__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "plan_no",
@@ -167,6 +355,11 @@
         ],
         "summary": "修改学习计划",
         "operationId": "update_plan_api_plans__plan_no__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "plan_no",
@@ -212,6 +405,58 @@
         }
       }
     },
+    "/api/plans/{plan_no}/generate": {
+      "post": {
+        "tags": [
+          "学习计划"
+        ],
+        "summary": "Regenerate Plan Activities",
+        "description": "Rebuild the learner's generated schedule from current plan inputs.",
+        "operationId": "regenerate_plan_activities_api_plans__plan_no__generate_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "plan_no",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Plan No"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PlanActivityOut"
+                  },
+                  "title": "Response Regenerate Plan Activities Api Plans  Plan No  Generate Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/plans/{plan_no}/activities": {
       "get": {
         "tags": [
@@ -219,6 +464,11 @@
         ],
         "summary": "List Activities",
         "operationId": "list_activities_api_plans__plan_no__activities_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "plan_no",
@@ -263,6 +513,11 @@
         ],
         "summary": "Create Activity",
         "operationId": "create_activity_api_plans__plan_no__activities_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "plan_no",
@@ -315,6 +570,11 @@
         ],
         "summary": "Update Activity",
         "operationId": "update_activity_api_plans__plan_no__activities__activity_no__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "plan_no",
@@ -389,7 +649,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     },
     "/api/resources": {
@@ -649,6 +914,11 @@
         ],
         "summary": "提交练习答案（客观题判分、主观题待评分）",
         "operationId": "submit_attempt_api_practice_questions__question_no__attempts_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "question_no",
@@ -701,6 +971,11 @@
         ],
         "summary": "逐句精听：题目、句段与已标记问题句",
         "operationId": "listening_detail_api_practice_listening__question_no__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "question_no",
@@ -743,6 +1018,11 @@
         ],
         "summary": "标记/取消标记问题句",
         "operationId": "toggle_listening_mark_api_practice_listening__question_no__marks_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "question_no",
@@ -795,6 +1075,11 @@
         ],
         "summary": "单词查询",
         "operationId": "search_vocabulary_api_vocabulary_search_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "q",
@@ -849,6 +1134,11 @@
         ],
         "summary": "收藏生词",
         "operationId": "favorite_vocabulary_api_vocabulary__vocabulary_no__favorite_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "vocabulary_no",
@@ -889,6 +1179,11 @@
         ],
         "summary": "取消收藏",
         "operationId": "unfavorite_vocabulary_api_vocabulary__vocabulary_no__favorite_delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "vocabulary_no",
@@ -946,7 +1241,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     },
     "/api/vocabulary/review/{vocabulary_no}": {
@@ -956,6 +1256,11 @@
         ],
         "summary": "更新生词复习状态",
         "operationId": "update_review_status_api_vocabulary_review__vocabulary_no__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "vocabulary_no",
@@ -1008,6 +1313,11 @@
         ],
         "summary": "错题列表",
         "operationId": "list_mistakes_api_mistakes_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "status",
@@ -1061,6 +1371,11 @@
         ],
         "summary": "错题详情与解析",
         "operationId": "read_mistake_api_mistakes__mistake_no__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "mistake_no",
@@ -1101,6 +1416,11 @@
         ],
         "summary": "更新错题状态",
         "operationId": "update_mistake_status_api_mistakes__mistake_no__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "mistake_no",
@@ -1153,6 +1473,11 @@
         ],
         "summary": "错题重练",
         "operationId": "retry_mistake_api_mistakes__mistake_no__retry_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "mistake_no",
@@ -1300,6 +1625,11 @@
         ],
         "summary": "测评结果与逐题回显",
         "operationId": "read_attempt_api_assessments_attempts__attempt_no__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "attempt_no",
@@ -1342,6 +1672,11 @@
         ],
         "summary": "加载前测/后测试卷（A 卷前测、B 卷后测）",
         "operationId": "read_assessment_api_assessments__blueprint_no___phase__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "blueprint_no",
@@ -1393,6 +1728,11 @@
         ],
         "summary": "提交前测/后测并计算分项成绩",
         "operationId": "submit_assessment_api_assessments__blueprint_no___phase__attempts_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "blueprint_no",
@@ -1454,6 +1794,11 @@
         ],
         "summary": "按考试方向查看前后测分项变化",
         "operationId": "get_progress_api_progress_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "exam_track",
@@ -1511,7 +1856,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     },
     "/api/exam-results": {
@@ -1536,7 +1886,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       },
       "post": {
         "tags": [
@@ -1575,7 +1930,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     },
     "/api/exam-results/{result_no}": {
@@ -1585,6 +1945,11 @@
         ],
         "summary": "删除外部考试成绩",
         "operationId": "delete_result_api_exam_results__result_no__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "result_no",
@@ -1608,6 +1973,277 @@
                   },
                   "title": "Response Delete Result Api Exam Results  Result No  Delete"
                 }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/speaking/sessions": {
+      "get": {
+        "tags": [
+          "AI 口语陪练"
+        ],
+        "summary": "查看本人 AI 口语练习历史",
+        "operationId": "list_sessions_api_speaking_sessions_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "type": "array",
+                  "title": "Response List Sessions Api Speaking Sessions Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "AI 口语陪练"
+        ],
+        "summary": "创建 AI 口语练习",
+        "operationId": "create_session_api_speaking_sessions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SpeakingSessionCreateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Create Session Api Speaking Sessions Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/speaking/sessions/{session_no}": {
+      "get": {
+        "tags": [
+          "AI 口语陪练"
+        ],
+        "summary": "查看本人 AI 口语练习详情",
+        "operationId": "read_session_api_speaking_sessions__session_no__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "session_no",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session No"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Read Session Api Speaking Sessions  Session No  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/speaking/sessions/{session_no}/turns": {
+      "post": {
+        "tags": [
+          "AI 口语陪练"
+        ],
+        "summary": "流式生成 AI 对话与表达建议",
+        "operationId": "create_turn_api_speaking_sessions__session_no__turns_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "session_no",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session No"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SpeakingMessageIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/speaking/sessions/{session_no}/summary": {
+      "post": {
+        "tags": [
+          "AI 口语陪练"
+        ],
+        "summary": "流式生成练习总结",
+        "operationId": "summarize_session_api_speaking_sessions__session_no__summary_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "session_no",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session No"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/speaking/sessions/{session_no}/score": {
+      "post": {
+        "tags": [
+          "AI 口语陪练"
+        ],
+        "summary": "生成文字口语形成性评分",
+        "operationId": "score_session_api_speaking_sessions__session_no__score_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "session_no",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session No"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
               }
             }
           },
@@ -2111,6 +2747,40 @@
         ],
         "title": "AttemptSummaryOut"
       },
+      "AuthOut": {
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "title": "Access Token"
+          },
+          "token_type": {
+            "type": "string",
+            "const": "bearer",
+            "title": "Token Type",
+            "default": "bearer"
+          },
+          "learner_no": {
+            "type": "string",
+            "title": "Learner No"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          }
+        },
+        "type": "object",
+        "required": [
+          "access_token",
+          "learner_no",
+          "display_name",
+          "email"
+        ],
+        "title": "AuthOut"
+      },
       "BlueprintOut": {
         "properties": {
           "blueprint_no": {
@@ -2439,6 +3109,28 @@
         ],
         "title": "ListeningMarksOut"
       },
+      "LoginIn": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "minLength": 3,
+            "title": "Email"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Password"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "LoginIn"
+      },
       "MistakeOut": {
         "properties": {
           "mistake_no": {
@@ -2737,6 +3429,67 @@
           "text"
         ],
         "title": "OptionOut"
+      },
+      "PasswordResetConfirmIn": {
+        "properties": {
+          "token": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 20,
+            "title": "Token"
+          },
+          "new_password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "New Password"
+          }
+        },
+        "type": "object",
+        "required": [
+          "token",
+          "new_password"
+        ],
+        "title": "PasswordResetConfirmIn"
+      },
+      "PasswordResetRequestIn": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "minLength": 3,
+            "title": "Email"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email"
+        ],
+        "title": "PasswordResetRequestIn"
+      },
+      "PasswordResetRequestOut": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "debug_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Debug Token"
+          }
+        },
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "title": "PasswordResetRequestOut"
       },
       "PlanActivityCreateIn": {
         "properties": {
@@ -3343,6 +4096,35 @@
         ],
         "title": "QuestionOut"
       },
+      "RegisterIn": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "minLength": 3,
+            "title": "Email"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "Password"
+          },
+          "display_name": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Display Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "password",
+          "display_name"
+        ],
+        "title": "RegisterIn"
+      },
       "ResourceOut": {
         "properties": {
           "resource_no": {
@@ -3499,6 +4281,81 @@
         ],
         "title": "SkillScoreOut"
       },
+      "SpeakingMessageIn": {
+        "properties": {
+          "content": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Content"
+          }
+        },
+        "type": "object",
+        "required": [
+          "content"
+        ],
+        "title": "SpeakingMessageIn"
+      },
+      "SpeakingSessionCreateIn": {
+        "properties": {
+          "scenario_code": {
+            "type": "string",
+            "enum": [
+              "daily",
+              "campus",
+              "travel",
+              "interview",
+              "cet_topic",
+              "ielts_topic",
+              "free"
+            ],
+            "title": "Scenario Code"
+          },
+          "topic": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic"
+          },
+          "exam_track": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "CET4",
+                  "CET6",
+                  "IELTS"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exam Track"
+          },
+          "difficulty": {
+            "type": "string",
+            "enum": [
+              "beginner",
+              "intermediate",
+              "advanced"
+            ],
+            "title": "Difficulty"
+          }
+        },
+        "type": "object",
+        "required": [
+          "scenario_code",
+          "difficulty"
+        ],
+        "title": "SpeakingSessionCreateIn"
+      },
       "ValidationError": {
         "properties": {
           "loc": {
@@ -3635,6 +4492,12 @@
           "status"
         ],
         "title": "VocabularyStatusIn"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
       }
     }
   }

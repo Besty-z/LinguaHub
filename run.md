@@ -1,87 +1,40 @@
-# LinguaHub 运行说明
+# EnglishLearn 运行说明
 
-本文件说明当前集成版本的网页（TASK-EL-001 + TASK-EL-003）、学习计划 API（TASK-EL-002）、数据库和测试运行方式。
+项目由 FastAPI 后端、React/Vite 前端和 PostgreSQL 数据库组成。以下命令均以仓库根目录为起点。
 
-## 1. 目录结构
+## 1. 首次准备
 
-```text
-LinguaHub/
-├── AGENTS.md              # 项目协作规则
-├── run.md                 # 本文件
-├── pmdocs/EL/             # 澄清、需求、本体、页面、PRD、任务、检查与场景文档
-├── pmdocs/EL/adr/         # 技术决策记录（ADR-EL-001 技术栈与契约、ADR-EL-002 学习模块）
-├── backend/               # FastAPI + SQLAlchemy + Alembic
-│   ├── app/               # 路由、模型、服务、种子数据（含 plans 路由 TASK-EL-002）
-│   ├── migrations/        # Alembic 迁移
-│   ├── media/listening/   # 运行时生成的合成听力音频（不提交）
-│   └── tests/             # 单元测试 + 真实 PostgreSQL 集成测试（含 plan_api 测试）
-└── web/                   # React + TypeScript + Vite
-    ├── src/
-    │   ├── pages/         # 学习模块（听力、阅读、写作、口语、词汇、错题、资料、测评、进展）
-    │   │                # + 计划模块（HomePage、PlanNewPage、PlanDetailPage、PlanEditPage）
-    │   ├── plans/         # 计划模块：types / mapper / planNo / validation / api(fixture+http) / context / PlanForm
-    │   ├── components/    # Layout、Card（TASK-EL-001 维护）+ SentencePlayer、Status、SubjectivePractice
-    │   ├── i18n/          # 中文枚举映射（单一事实源）
-    │   ├── logic/         # 学习模块可单测的纯逻辑
-    │   └── __tests__/     # mapper / validation / api fixture 单元测试
-    └── e2e/               # Playwright 浏览器实测与截图
-```
-
-## 2. 前置条件
-
-| 依赖 | 版本 | 说明 |
-| --- | --- | --- |
-| Node.js | 20+（本机验证 26） | 前端开发与构建 |
-| Python | 3.12 | 后端与测试（不用 3.14，避免依赖轮子缺失） |
-| PostgreSQL | 16+ | 真实数据库；集成测试会新建临时库 |
-| 浏览器 | Chromium（Playwright 自带） | 端到端实测 |
-
-## 3. 数据库准备
-
-默认连接串（可用 `.env` 覆盖）：
-
-```text
-postgresql+psycopg://el_app:el_app_pwd@127.0.0.1:55432/lingualab_el
-```
-
-### 方式 A：Docker Compose（推荐）
-
-在仓库根目录启动开发库和隔离的测试库：
+要求：Docker 或本机 PostgreSQL、Python 3.12、Node.js 20+。
 
 ```powershell
-docker compose -f backend/docker-compose.yml up -d db test-db
 Copy-Item .env.example .env
+docker compose -f backend/docker-compose.yml up -d db test-db
 ```
 
-Compose 会创建 `lingualab_el` 开发库和 `englishlearn_test` 测试库。集成测试只在测试库容器中创建和删除临时数据库，不会清理开发库。
+### 方案 B：不用 Docker，使用本机 PostgreSQL
 
-### 方式 B：本地二进制（本机实际使用）
+先安装并启动 PostgreSQL，然后创建项目账号和数据库。默认连接配置如下：
 
-1. 获取 PostgreSQL 16 Windows 二进制（本机使用 zonky embedded-postgres 的 Windows 包）。
-2. **解压到纯 ASCII 路径**，例如 `C:\Users\<用户>\AppData\Local\Temp\el-pg\pgsql`；放在含中文的目录会导致 `initdb` 引导阶段编码错误。
-3. 初始化并启动：
-
-```powershell
-& "$env:TEMP\el-pg\pgsql\bin\initdb.exe" -D "$env:TEMP\el-pg\data" -U postgres -A trust -E UTF8 --locale=C
-& "$env:TEMP\el-pg\pgsql\bin\postgres.exe" -D "$env:TEMP\el-pg\data" -p 55432 -h 127.0.0.1
+```text
+主机：127.0.0.1
+端口：55432
+用户：englishlearn
+密码：englishlearn
+开发库：lingualab_el
+测试库：englishlearn_test
 ```
 
-4. 用任意 PostgreSQL 客户端创建角色与库：
+使用 PostgreSQL 管理员账号执行：
 
-```powershell
-python - <<'PY'
-import psycopg
-conn = psycopg.connect("host=127.0.0.1 port=55432 user=postgres dbname=postgres")
-conn.autocommit = True
-cur = conn.cursor()
-cur.execute("CREATE ROLE el_app LOGIN PASSWORD 'el_app_pwd' CREATEDB")
-cur.execute("CREATE DATABASE lingualab_el OWNER el_app")
-PY
+```sql
+CREATE USER englishlearn WITH PASSWORD 'englishlearn' CREATEDB;
+CREATE DATABASE lingualab_el OWNER englishlearn;
+CREATE DATABASE englishlearn_test OWNER englishlearn;
 ```
 
-> `postgres.exe` 需要常驻运行。若在受限制的终端里启动，请保持该终端进程存活，否则数据库会随进程树一起被回收。
+如果本机 PostgreSQL 使用其他端口、账号或密码，修改根目录 `.env` 中的 `DATABASE_URL` 和 `TEST_DATABASE_URL`。
 
-## 4. 后端启动
+后端安装依赖并初始化数据库：
 
 ```powershell
 Set-Location backend
@@ -89,83 +42,122 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -i https://mirrors.aliyun.com/pypi/simple/ -e ".[dev]"
 .\.venv\Scripts\alembic.exe upgrade head
 .\.venv\Scripts\python.exe -m app.seed --reset
-.\.venv\Scripts\uvicorn.exe app.main:app --host 127.0.0.1 --port 8000
+Set-Location ..
 ```
 
-- 健康检查：`GET http://127.0.0.1:8000/api/health`
-- 接口文档：`http://127.0.0.1:8000/docs`，契约快照：`backend/openapi.json`
-- 种子数据：13 条资料、10 个词条、36 道题、3 份蓝图（四/六级与雅思各 A/B 卷）
-- 计划 API：`/api/plans`（CRUD）+ `/api/overview`（学习总览），见 ADR-EL-001 §计划 API 契约
-- `--reset` 会清空并重建演示数据；不传则追加（重复执行会因学习者编号唯一而失败，演示环境请始终带 `--reset`）
-
-环境变量模板见仓库根目录 `.env.example`。
-
-第一版未接入登录，后端按 `DEMO_LEARNER_NO` 使用固定演示学习者；认证方案确认后替换 `get_learner` 依赖即可。
-
-## 5. 前端启动
+以后切换分支、拉取更新或数据库容器重建后，先执行迁移；如果需要恢复演示数据，再执行种子重置：
 
 ```powershell
-cd web
+Set-Location backend
+.\.venv\Scripts\alembic.exe upgrade head
+.\.venv\Scripts\python.exe -m app.seed --reset
+Set-Location ..
+```
+
+前端安装依赖：
+
+```powershell
+Set-Location web
 npm install
+Set-Location ..
+```
+
+## 2. 日常启动
+
+Docker 方案启动数据库：
+
+```powershell
+docker compose -f backend/docker-compose.yml up -d db test-db
+```
+
+不用 Docker 时，确认本机 PostgreSQL 服务已启动即可，不需要执行上面的 Docker 命令。
+
+无论使用 Docker 还是本机 PostgreSQL，启动后端前都必须确保数据库已完成迁移：
+
+```powershell
+Set-Location backend
+.\.venv\Scripts\alembic.exe upgrade head
+```
+
+分别打开两个终端。
+
+终端 1，启动后端：
+
+```powershell
+Set-Location backend
+.\.venv\Scripts\uvicorn.exe app.main:app --host 127.0.0.1 --port 8000 --reload
+```
+
+终端 2，启动前端：
+
+```powershell
+Set-Location web
 npm run dev
-# 访问 http://localhost:5173
 ```
 
-### 前端 API 适配器（fixture 默认 + HTTP 可切换）
+访问：
 
-默认使用 localStorage fixture（离线可用，后端未启动也能完整跑通计划流程）。接入真实后端时：
+- 前端：http://127.0.0.1:5173
+- 后端健康检查：http://127.0.0.1:8000/api/health
+- 后端接口文档：http://127.0.0.1:8000/docs
+
+停止数据库：
 
 ```powershell
-Copy-Item .env.example .env
-# 编辑 .env
-VITE_API_BASE_URL=http://localhost:8000
-npm run dev   # 自动走真实 HTTP，页面代码一行不改
+docker compose -f backend/docker-compose.yml down
 ```
 
-工厂函数 `getPlanApi()` 在 `import.meta.env.VITE_API_BASE_URL` 为空时走 fixture（`localStorage['linguahub:plans']`），否则走 fetch HTTP。
+## 3. 环境变量
 
-### 前端路由
+根目录 `.env` 用于后端和本地开发配置。前端真实请求后端时，在 `web/.env` 中同时设置：
 
-| 路径 | 模块 | 负责人 |
-| --- | --- | --- |
-| `/` | 学习总览（计划+技能+待复习） | TASK-EL-001 |
-| `/plans/new`、`/plans/:planNo`、`/plans/:planNo/edit` | 计划创建/详情/修改 | TASK-EL-001 |
-| `/practice/*`、`/vocabulary/*`、`/review/*`、`/resources/*`、`/assessments/*`、`/progress`、`/exam-results` | 学习模块 | TASK-EL-003 |
+```env
+VITE_API_BASE=http://127.0.0.1:8000
+VITE_API_BASE_URL=http://127.0.0.1:8000
+```
 
-## 6. 测试
+两项都留空时，计划模块使用浏览器 `localStorage` fixture；其他页面默认请求 `http://127.0.0.1:8000`。
+
+AI 口语陪练需要在根目录 `.env` 配置 `LLM_BASE_URL`、`LLM_MODEL`、`LLM_API_KEY`；未配置时接口会返回“AI 口语服务尚未配置，请联系管理员”。真实密钥不得提交到 Git。
+
+结束会话后可调用 `POST /api/speaking/sessions/{sessionNo}/score` 流式生成文字形成性评分；评分记录追加到 SpeakingFeedback 并可在历史详情回看。评分四项各 0–5、总分 /20，不评价发音、不映射雅思或四六级官方成绩。当前环境未配置真实模型。
+
+重置演示数据：
 
 ```powershell
-# 后端：单元 + 真实 PostgreSQL 集成 + 迁移上下滚动
-cd backend
-\.venv\Scripts\python.exe -m pytest
+Set-Location backend
+.\.venv\Scripts\python.exe -m app.seed --reset
+```
 
-# 前端：计划模块单元 + fixture 集成测试（Vitest）
-cd ..\web
-npm test            # 计划模块全部用例
-npm run typecheck   # TypeScript strict 零告警
-npm run build       # 类型检查 + vite build
-npm run preview     # 本地预览 dist/
+## 4. 测试与构建
 
-# 浏览器端到端实测（自动启动后端/前端，截图输出到 web/e2e/screenshots）
+后端（需要测试数据库）：
+
+```powershell
+Set-Location backend
+.\.venv\Scripts\python.exe -m pytest
+.\.venv\Scripts\ruff.exe check app tests
+```
+
+前端：
+
+```powershell
+Set-Location web
+npm test
+npm run typecheck
+npm run build
 npm run e2e
 ```
 
-前端 Vitest 测试文件：
-- `src/plans/__tests__/mapper.test.ts` — 中文标签映射 + 量尺范围（16 用例）
-- `src/plans/__tests__/validation.test.ts` — 表单校验空值/量尺/周数/时长（9 用例）
-- `src/plans/__tests__/api.test.ts` — fixture 集成 create/list/get/update/overview/编号格式（7 用例）
+`npm run e2e` 会按 `web/playwright.config.ts` 自动启动隔离的前后端（API 8001、网页 5174），并将截图和报告写入 `web/test-results/`。测试数据库固定为专用 `lingualab_el_e2e`（默认使用 `TEST_DATABASE_URL` 的 PostgreSQL 服务），每次运行仅删除并重建此库；普通开发数据库和自助注册账号不会被测试初始化清除。自定义连接时可在 `.env` 设置 `TEST_DATABASE_URL`，或显式设置指向数据库名 `lingualab_el_e2e` 的 `E2E_DATABASE_URL`。
 
-## 7. ADR 参考
+## 5. 关键目录
 
-| 文档 | 说明 |
-| --- | --- |
-| `pmdocs/EL/adr/ADR-EL-001-tech-stack.md` | 技术栈选型、枚举契约、计划编号、API 契约 |
-| `pmdocs/EL/adr/ADR-EL-002-learning-module.md` | 学习模块 |
-
-## 8. 负责人 / 分支
-
-| 任务 | 分支 | 负责人 |
-| --- | --- | --- |
-| TASK-EL-001 网页骨架 + 学习总览 + 计划流程 | `task-001-web-shell` | 人员 1 |
-| TASK-EL-002 后端 API（FastAPI + PostgreSQL） | 合入 main | 人员 2 |
-| TASK-EL-003 学习模块页面 | 合入 main | 人员 3 |
+```text
+backend/app/       后端路由、模型、服务和种子数据
+backend/migrations 数据库迁移
+backend/tests/     后端单元与集成测试
+web/src/           前端页面、组件和 API 适配器
+web/e2e/           Playwright 端到端测试
+pmdocs/EL/         项目需求、任务和验收文档
+```

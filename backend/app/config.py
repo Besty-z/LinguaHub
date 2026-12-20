@@ -15,8 +15,21 @@ class Settings(BaseSettings):
         "postgresql+psycopg://englishlearn:englishlearn@127.0.0.1:55433/englishlearn_test"
     )
     demo_learner_no: str = "LRN-2026-0001"
+    app_environment: str = "development"
+    auth_secret: str = "local-development-only-change-me"
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_username: str = ""
+    smtp_password: str = ""
+    smtp_from_email: str = ""
+    smtp_use_tls: bool = True
+    frontend_base_url: str = "http://127.0.0.1:5173"
     cors_origins: str = "http://127.0.0.1:5173,http://localhost:5173"
     media_dir: Path = PROJECT_ROOT / "backend" / "media"
+    llm_base_url: str = "https://api.openai.com/v1"
+    llm_model: str = ""
+    llm_api_key: str = ""
+    llm_timeout_seconds: float = 60.0
 
     model_config = SettingsConfigDict(
         env_file=PROJECT_ROOT / ".env",

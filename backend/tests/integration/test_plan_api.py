@@ -19,6 +19,11 @@ def test_plan_crud_and_activity_flow(client):
     assert plan["weeks"] == 8
     assert plan["dailyMinutes"] == 60
 
+    generated = client.get(f"/api/plans/{plan['planNo']}/activities")
+    assert generated.status_code == 200
+    assert len(generated.json()) == 40
+    assert generated.json()[0]["title"].startswith("第1周：")
+
     listed = client.get("/api/plans")
     assert listed.status_code == 200
     assert plan["planNo"] in {item["planNo"] for item in listed.json()}
@@ -29,6 +34,12 @@ def test_plan_crud_and_activity_flow(client):
     assert updated.status_code == 200
     assert updated.json()["weeks"] == 12
     assert updated.json()["dailyMinutes"] == 90
+    regenerated = client.get(f"/api/plans/{plan['planNo']}/activities")
+    assert len(regenerated.json()) == 60
+
+    rebuilt = client.post(f"/api/plans/{plan['planNo']}/generate")
+    assert rebuilt.status_code == 200
+    assert len(rebuilt.json()) == 60
 
     activity = client.post(
         f"/api/plans/{plan['planNo']}/activities",
@@ -53,7 +64,7 @@ def test_plan_crud_and_activity_flow(client):
     overview = client.get("/api/overview")
     assert overview.status_code == 200
     assert overview.json()["currentPlan"]["planNo"] == plan["planNo"]
-    assert overview.json()["todayTasks"][0]["id"] == activity.json()["id"]
+    assert activity.json()["id"] in {item["id"] for item in overview.json()["todayTasks"]}
 
     paused = client.patch(f"/api/plans/{plan['planNo']}", json={"status": "Paused"})
     assert paused.status_code == 200

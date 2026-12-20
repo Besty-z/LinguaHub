@@ -1,9 +1,78 @@
 # EL 学习模块端到端业务场景（TASK-EL-003）
 
-> 环境：本地 PostgreSQL 16（55432） + FastAPI（8000） + Vite（5173）  
+> 环境：学习开发 PostgreSQL（55432） + Playwright 专用 PostgreSQL（55433/`lingualab_el_e2e`） + FastAPI E2E（8001） + Vite E2E（5174）  
 > 演示学习者：`LRN-2026-0001`（林小满）  
 > 数据基线：自编示例题库；听力音频为合成提示音  
-> 执行方式：`npm run e2e`（Playwright 自动重置数据并留截图）
+> 执行方式：`npm run e2e`（仅重建专用 E2E 数据库并留截图；不会清理开发库或自助注册账号）
+
+> 自动确认：用户已授权自动执行全过程。
+
+## 场景 0：登录、角色识别与退出（开发环境）
+
+**步骤**
+1. 无本地会话时访问 `/`，确认跳转 `/login`。
+2. 点击「学生」测试账号并登录，确认进入首页且导航显示学生角色。
+3. 退出后以「教师」测试账号登录，确认导航显示教师角色。
+4. 输入非演示账号密码，确认提示「账号或密码错误，请使用测试账号一键填充」。
+
+**断言与实测**
+- Playwright：`web/e2e/login.spec.ts` 3 项通过。
+- 截图：`web/e2e/screenshots/13-login.png`。
+- 生产构建隐藏测试账号入口并使用邮箱登录 API；开发演示账号只在开发构建出现。
+
+## 场景 0.1：学生邮箱注册
+
+**步骤**
+1. 从 `/login` 进入 `/register`，填写昵称、邮箱、至少 8 位密码及确认密码。
+2. 密码不一致时确认表单提示并阻止请求；一致时调用 `POST /api/auth/register`。
+3. 注册成功后持有 Bearer 令牌并进入学习总览；使用邮箱和密码可通过 `POST /api/auth/login` 再次登录。
+
+**断言与实测**
+- 后端集成脚本：`backend/tests/integration/test_auth.py`；含重复邮箱、弱密码、错误密码和 `/api/me` 令牌身份断言。
+- API 断言：`POST /api/auth/register` 新账号返回 201、重复邮箱返回 409「该邮箱已注册，请直接登录」；错误登录返回 401「邮箱或密码错误」；带令牌 `GET /api/me` 返回对应学习者编号与昵称。
+- 浏览器：`web/e2e/login.spec.ts` 覆盖确认密码校验与注册 API 成功响应后的会话落地（成功响应由浏览器测试桩返回）；截图 `web/e2e/screenshots/15-register.png`。
+- 密码以 PBKDF2-HMAC-SHA256 哈希存储；密码明文不落库。个人接口生产模式要求有效 Bearer 令牌。
+- 注册尚未增加邮箱验证/验证码；注册、登录和密码找回的限流见场景 0.3。
+
+### 场景 0.1a：真实注册账号退出后重新登录
+
+1. 打开 `/register`，输入唯一邮箱、昵称、至少 8 位密码和确认密码，提交真实 `POST /api/auth/register`。
+2. 确认接口返回 201，页面进入学习总览；导航显示该邮箱。
+3. 退出并在 `/login` 输入相同邮箱、密码，提交 `POST /api/auth/login`。
+4. 确认返回首页并显示同一邮箱与学生身份；认证集成还断言登录返回同一 `learner_no`。
+
+【接口/数据】真实 Chromium 流程运行于 `lingualab_el_e2e`，演示学习者占用 `LRN-2026-0001`，新注册账号编号从 `LRN-2026-0002` 继续。`backend/tests/integration/test_numbering.py` 覆盖 0002、0003 连续编号；`test_auth.py` 覆盖注册后登录。
+
+### 场景 0.1b：密码显隐
+
+1. 登录、注册、密码重置页中的所有密码框初始 `type=password`。
+2. 点击显隐按钮（辅助名称如「显示密码：确认密码」）后，仅对应字段切换为文本并保留值；再次触发「隐藏密码：确认密码」恢复掩码。
+3. 注册/重置的密码与确认密码分别切换，互不影响；按钮可通过键盘触发并暴露 `aria-pressed` 与 `aria-controls`。
+
+【浏览器断言】`web/e2e/login.spec.ts` 实测登录、注册、找回密码场景；组件单测覆盖值保留与状态。截图：`web/e2e/screenshots/18-password-visibility.png`。
+
+## 场景 0.2：密码找回
+
+1. 打开 `/forgot-password`，提交已注册邮箱；`POST /api/auth/password-reset/request` 返回通用提示，开发环境提供一次性测试令牌，生产环境发送邮件链接。
+2. 打开令牌链接，设置至少 8 位新密码并确认；`POST /api/auth/password-reset/confirm` 返回「密码已重置，请使用新密码登录」。
+3. 使用旧令牌再次提交时，断言 400「重置链接已失效，请重新申请」；新密码登录成功。
+
+浏览器找回流程使用 API 测试桩；真实 PostgreSQL 单次令牌与改密行为由 `backend/tests/integration/test_auth.py` 集成验证。真实 SMTP 邮件投递尚未执行；截图 `web/e2e/screenshots/16-forgot-password.png`。
+
+## 场景 0.3：认证请求限流
+
+- 同一 IP 在 15 分钟内第 6 次注册、第 11 次登录或第 6 次找回密码请求返回 HTTP 429，文案「操作太频繁，请 15 分钟后再试」。
+- PostgreSQL `auth_rate_limits` 通过 action + HMAC 客户端标识原子递增，多个服务进程共用计数；不持久化 IP 明文。
+- 浏览器 429 提示通过 Playwright 测试桩实测；接口计数和并发语义需 PostgreSQL 集成测试复核。
+
+## 场景 7：口语文字形成性评分与历史复看
+
+1. 在 `/practice/speaking/ai` 完成至少一轮文字对话并结束练习。
+2. 点击「生成口语评分」；`POST /api/speaking/sessions/{sessionNo}/score` 以 SSE 返回 JSON 评分并追加保存为 `SpeakingFeedback.feedback_type=formative_score`。
+3. 检查总分为四项 0–5 分之和（满分 20），页面展示内容完成、词汇、语法、文字连贯四项及依据、建议和“不评价发音/非正式考试分数”说明。
+4. 打开 `/practice/speaking/ai/history/{sessionNo}`，确认最新评分可回看；再次评分追加一条历史，不覆盖旧记录。
+
+【实现断言】未结束会话返回 409「请先结束本次练习，再生成评分」；AI 未配置返回 503「AI 口语服务尚未配置，请联系管理员」；评分结构不合法返回 SSE 错误「评分结果格式异常，未保存，请重新生成」。`backend/tests/integration/test_speaking_api.py` 使用真实 PostgreSQL 验证评分追加持久化、历史读取及未完成会话拒绝（6 项通过）。Chromium 端到端使用 SSE 测试桩验证评分展示与历史回看；真实模型调用待配置服务端密钥后复测。
 
 ## 场景 1：六级听力逐句精听与问题句标记
 
@@ -128,6 +197,34 @@
 - 录入 CET4 800 分被拒绝，提示「成绩超出该考试量尺上限」。
 - 删除后列表不再包含该记录；`/progress` 数据不受影响。
 
+## 场景 9：AI 口语文字陪练与历史回看（TASK-EL-008）
+
+**测试准备**：开发环境配置 `LLM_BASE_URL`、`LLM_MODEL` 和 `LLM_API_KEY`；未配置时执行步骤 2，验证 503 错误分支。固定演示学习者 `LRN-2026-0001`。
+
+| 步骤 | 端/页面 | 操作 | 接口/数据 | 断言 |
+| --- | --- | --- | --- | --- |
+| 1 | 网页 `/practice/speaking` | 点击「开始 AI 口语陪练」 | 跳转 `/practice/speaking/ai` | 页面显示场景、考试方向、难度、话题输入和「AI 反馈仅作学习建议，不是正式考试评分」 |
+| 2 | 网页 `/practice/speaking/ai` | 选择「旅行出行」、难度「入门」，输入英文表达并发送 | `POST /api/speaking/sessions`；随后 `POST /api/speaking/sessions/{sessionNo}/turns`，响应 `text/event-stream` | 成功时收到 `delta` 与 `complete` 事件，显示英文回复和表达建议；未配置模型时返回 HTTP 503「AI 口语服务尚未配置，请联系管理员」，输入保留 |
+| 3 | 网页 `/practice/speaking/ai` | 点击「结束并生成小结」 | `POST /api/speaking/sessions/{sessionNo}/summary`，SSE | 显示「表达亮点」「待改进点」「建议复习表达」中文总结，状态为已完成 |
+| 4 | 网页 `/practice/speaking/ai/history` | 打开最近练习 | `GET /api/speaking/sessions` | 列表显示中文场景、考试方向、难度、对话条数和完成状态 |
+| 5 | 网页 `/practice/speaking/ai/history/{sessionNo}` | 点击记录并刷新页面 | `GET /api/speaking/sessions/{sessionNo}` | 对话轮次和总结可回看；三类记录均归属 `LRN-2026-0001` |
+| 6 | API 边界 | 使用不存在或其他学习者的 `sessionNo` 请求详情 | `GET /api/speaking/sessions/{sessionNo}` | 返回 HTTP 404「口语练习记录不存在」，不得泄露内容 |
+
+**覆盖审计**：覆盖新增网页路由 2 条、创建/列表/详情/对话/总结端点、SpeakingSession/Turn/Feedback 实体、`InProgress/Completed/Failed` 状态及前端发送/结束/历史查询 mutation；语音录制与正式考试评分属于明确不做项。
+
+## 场景 10：计划表单 UI 组件试点（TASK-EL-009）
+
+**测试准备**：启动前端开发服务器；Playwright 使用 fixture API，不依赖数据库重置；视口 390×844。登录状态为演示学生 `student@demo.local`。
+
+| 步骤 | 端/页面 | 操作 | 接口/数据 | 断言 |
+| --- | --- | --- | --- | --- |
+| 1 | 网页 `/plans/new` | 登录状态进入新建计划，检查考试方向按钮、输入框、标签和说明 | shadcn/ui Button/Input/Label；无网络请求 | 页面标题为「创建学习计划」；四级/六级/雅思显示中文；表单控件有可访问中文名称 |
+| 2 | 网页 `/plans/new` | 清空「当前英语起点」并提交 | 前端 `validatePlanInput` | 错误以 role=alert 显示「此项为必填」；输入 `aria-invalid=true` 且 `aria-describedby` 指向错误说明 |
+| 3 | 网页 `/plans/new` | 选择「雅思」，填起点「雅思 5.5」、目标 6.5 并提交 | 默认 fixture adapter 的 `createPlan(input)`；本次无 HTTP 请求；生成 `PLN-{当年}-{4位序号}` | 跳转计划详情；显示起点与中文「雅思」，提交字段与既有业务语义不变 |
+| 4 | 网页 `/plans/new` | 以 390×844 窄屏检查表单并留截图 | `web/e2e/screenshots/17-plan-form-mobile.png` | 页面可滚动、字段和提交按钮可见/可操作；Bootstrap 全局样式未覆盖新组件 |
+
+**覆盖审计**：无新增路由、API、数据集或状态机；核对 `PlanForm` 的全部提交字段（exam/startLevel/targetScore/weeks/dailyMinutes）、错误映射、考试选择按钮和 submit mutation；新增组件单测覆盖按钮禁用、标签关联、Alert/Skeleton 语义。
+
 ## 回归命令与结果
 
 ```powershell
@@ -140,4 +237,4 @@ npm run build                              # 通过
 npm run e2e                                # 5 passed
 ```
 
-截图目录：`web/e2e/screenshots/`（12 张，含窄屏、资料详情、写作待评分、外部成绩）。
+截图目录：`web/e2e/screenshots/`（新增 `13-ai-speaking.png`、`14-ai-speaking-history.png`；目录还包含既有学习模块和登录实测截图）。

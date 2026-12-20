@@ -1,16 +1,32 @@
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..config import settings
 from ..db import get_db
 from ..models import ExerciseQuestion, Learner
+from ..services.auth import token_claims
 
 router = APIRouter(prefix="/api", tags=["学习者"])
+bearer = HTTPBearer(auto_error=False)
 
 
-def get_learner(db: Session = Depends(get_db)) -> Learner:
-    """第一版未接入登录，按配置返回演示学习者。"""
+def get_learner(
+    db: Session = Depends(get_db),
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer),
+) -> Learner:
+    """Resolve a bearer-authenticated learner; retain demo access in development only."""
+
+    if credentials:
+        learner_id, auth_version = token_claims(credentials.credentials)
+        learner = db.get(Learner, learner_id)
+        if learner is None or learner.auth_version != auth_version:
+            raise HTTPException(status_code=401, detail="登录已失效，请重新登录")
+        return learner
+
+    if settings.app_environment.lower() not in {"development", "dev", "test"}:
+        raise HTTPException(status_code=401, detail="请先登录")
 
     learner = db.execute(
         select(Learner).where(Learner.learner_no == settings.demo_learner_no)

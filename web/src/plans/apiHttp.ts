@@ -3,6 +3,10 @@ import type { PlanApi } from './api'
 
 export function createHttpApi(baseUrl: string): PlanApi {
   const url = (p: string) => `${baseUrl.replace(/\/+$/, '')}${p}`
+  const headers = () => {
+    const token = localStorage.getItem('linguahub:token')
+    return { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }
+  }
 
   async function parseBody<T>(res: Response): Promise<T> {
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
@@ -11,12 +15,12 @@ export function createHttpApi(baseUrl: string): PlanApi {
 
   return {
     async list(): Promise<Plan[]> {
-      const res = await fetch(url('/api/plans'))
+      const res = await fetch(url('/api/plans'), { headers: headers() })
       return parseBody<Plan[]>(res)
     },
 
     async get(planNo: string): Promise<Plan | null> {
-      const res = await fetch(url(`/api/plans/${encodeURIComponent(planNo)}`))
+      const res = await fetch(url(`/api/plans/${encodeURIComponent(planNo)}`), { headers: headers() })
       if (res.status === 404) return null
       return parseBody<Plan>(res)
     },
@@ -24,7 +28,7 @@ export function createHttpApi(baseUrl: string): PlanApi {
     async create(input: PlanInput): Promise<Plan> {
       const res = await fetch(url('/api/plans'), {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: headers(),
         body: JSON.stringify(input),
       })
       return parseBody<Plan>(res)
@@ -33,7 +37,7 @@ export function createHttpApi(baseUrl: string): PlanApi {
     async update(planNo: string, patch: Partial<PlanInput>): Promise<Plan | null> {
       const res = await fetch(url(`/api/plans/${encodeURIComponent(planNo)}`), {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers: headers(),
         body: JSON.stringify(patch),
       })
       if (res.status === 404) return null
@@ -41,7 +45,7 @@ export function createHttpApi(baseUrl: string): PlanApi {
     },
 
     async overview(): Promise<Overview> {
-      const res = await fetch(url('/api/overview'))
+      const res = await fetch(url('/api/overview'), { headers: headers() })
       return parseBody<Overview>(res)
     },
   }

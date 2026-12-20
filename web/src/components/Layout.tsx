@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from 'react-router-dom'
+import { Navigate, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import {
   BookOpen,
   BookMarked,
@@ -35,6 +35,9 @@ const LEARNING_NAV = [
 ]
 
 export default function Layout() {
+  if (!localStorage.getItem('linguahub:session')) return <Navigate to="/login" replace />
+  const navigate = useNavigate()
+  const session = JSON.parse(localStorage.getItem('linguahub:session') || '{}') as { role?: string; account?: string }
   const linkBase =
     'inline-flex items-center gap-1.5 rounded-md px-2 sm:px-3 py-1.5 text-sm transition'
   const linkActive = `${linkBase} bg-brand-50 text-brand-700`
@@ -53,6 +56,8 @@ export default function Layout() {
           </NavLink>
 
           <nav className="flex items-center gap-1 ml-auto text-sm flex-wrap">
+            <span data-testid="session-role" className="hidden sm:inline text-xs text-slate-500">{session.role} · {session.account}</span>
+            <button onClick={() => { localStorage.removeItem('linguahub:session'); localStorage.removeItem('linguahub:token'); navigate('/login', { replace: true }) }} className={linkInactive}>退出</button>
             {PLAN_NAV.map((item) => {
               const Icon = item.icon
               return (

@@ -45,10 +45,36 @@ class NumberSequence(Base):
 
 class Learner(TimestampMixin, Base):
     __tablename__ = "learners"
+    __table_args__ = (UniqueConstraint("email", name="ux_learners_email"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
     learner_no: Mapped[str] = mapped_column(String(24), unique=True, nullable=False)
     display_name: Mapped[str] = mapped_column(String(64), nullable=False)
+    email: Mapped[str | None] = mapped_column(String(254), nullable=True)
+    password_salt: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    password_hash: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    auth_version: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+
+
+class PasswordResetToken(TimestampMixin, Base):
+    __tablename__ = "password_reset_tokens"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
+    learner_id: Mapped[int] = mapped_column(
+        ForeignKey("learners.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class AuthRateLimit(Base):
+    __tablename__ = "auth_rate_limits"
+
+    action: Mapped[str] = mapped_column(String(32), primary_key=True)
+    bucket_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    window_started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, index=True)
+    request_count: Mapped[int] = mapped_column(Integer, nullable=False)
 
 
 class LearningPlan(TimestampMixin, Base):
@@ -152,6 +178,58 @@ class PracticeAttempt(TimestampMixin, Base):
     submitted_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=now, nullable=False
     )
+
+
+class SpeakingSession(TimestampMixin, Base):
+    __tablename__ = "speaking_sessions"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    session_no: Mapped[str] = mapped_column(String(24), unique=True, nullable=False)
+    learner_id: Mapped[int] = mapped_column(ForeignKey("learners.id"), nullable=False, index=True)
+    scenario_code: Mapped[str] = mapped_column(String(32), nullable=False)
+    topic: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    exam_track: Mapped[str | None] = mapped_column(String(8), nullable=True)
+    difficulty: Mapped[str] = mapped_column(String(16), nullable=False)
+    status: Mapped[str] = mapped_column(String(16), nullable=False, default="in_progress")
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, nullable=False)
+    ended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    turns: Mapped[list["SpeakingTurn"]] = relationship(
+        back_populates="session", order_by="SpeakingTurn.sequence_no", cascade="all, delete-orphan"
+    )
+    feedback: Mapped[list["SpeakingFeedback"]] = relationship(
+        back_populates="session", order_by="SpeakingFeedback.created_at", cascade="all, delete-orphan"
+    )
+
+
+class SpeakingTurn(TimestampMixin, Base):
+    __tablename__ = "speaking_turns"
+    __table_args__ = (UniqueConstraint("session_id", "sequence_no", name="ux_speaking_turn_sequence"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    turn_no: Mapped[str] = mapped_column(String(24), unique=True, nullable=False)
+    session_id: Mapped[int] = mapped_column(ForeignKey("speaking_sessions.id"), nullable=False, index=True)
+    sequence_no: Mapped[int] = mapped_column(Integer, nullable=False)
+    speaker: Mapped[str] = mapped_column(String(16), nullable=False)
+    content: Mapped[str] = mapped_column(Text, nullable=False)
+    model_id: Mapped[str | None] = mapped_column(String(120), nullable=True)
+
+    session: Mapped[SpeakingSession] = relationship(back_populates="turns")
+
+
+class SpeakingFeedback(TimestampMixin, Base):
+    __tablename__ = "speaking_feedback"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    feedback_no: Mapped[str] = mapped_column(String(24), unique=True, nullable=False)
+    session_id: Mapped[int] = mapped_column(ForeignKey("speaking_sessions.id"), nullable=False, index=True)
+    turn_id: Mapped[int | None] = mapped_column(ForeignKey("speaking_turns.id"), nullable=True)
+    feedback_type: Mapped[str] = mapped_column(String(24), nullable=False)
+    content: Mapped[str] = mapped_column(Text, nullable=False)
+    model_id: Mapped[str] = mapped_column(String(120), nullable=False)
+    prompt_version: Mapped[str] = mapped_column(String(40), nullable=False)
+
+    session: Mapped[SpeakingSession] = relationship(back_populates="feedback")
 
 
 class MistakeRecord(TimestampMixin, Base):
