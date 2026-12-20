@@ -100,17 +100,17 @@ export default function HomePage() {
             }}
           />
 
-          <div className="home-tree-brand" style={{ position: 'absolute', left: '4%', top: '8.5%', lineHeight: 1.25 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div className="home-tree-brand" style={{ position: 'absolute', left: 'calc(4% - 4cm)', top: '8.5%', lineHeight: 1.25 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <img
                 src="/lingualogo.png"
                 alt="英萃标志"
-                style={{ height: 'clamp(30px, 3vw, 46px)', width: 'auto', display: 'block' }}
+                style={{ height: 'clamp(40px, 4vw, 60px)', width: 'auto', display: 'block' }}
               />
               <div
                 style={{
                   fontFamily: 'Georgia, "Songti SC", serif',
-                  fontSize: 'clamp(20px, 2.2vw, 32px)',
+                  fontSize: 'clamp(26px, 2.8vw, 42px)',
                   fontWeight: 600,
                   color: '#3f3a2b',
                   letterSpacing: '0.02em',
@@ -121,9 +121,9 @@ export default function HomePage() {
             </div>
             <div
               style={{
-                marginTop: 2,
+                marginTop: 3,
                 fontFamily: 'Georgia, "Songti SC", serif',
-                fontSize: 'clamp(11px, 1.05vw, 16px)',
+                fontSize: 'clamp(14px, 1.35vw, 21px)',
                 letterSpacing: '0.22em',
                 color: '#6b6350',
               }}
@@ -132,9 +132,9 @@ export default function HomePage() {
             </div>
             <div
               style={{
-                marginTop: 4,
+                marginTop: 5,
                 fontFamily: 'Georgia, "Songti SC", serif',
-                fontSize: 'clamp(9px, 0.78vw, 12px)',
+                fontSize: 'clamp(12px, 1vw, 16px)',
                 color: '#6b6350',
               }}
             >
@@ -147,12 +147,12 @@ export default function HomePage() {
             style={{
               position: 'fixed',
               left: '4.5vw',
-              top: '15vh',
+              top: 'calc(15vh + 3cm)',
               display: 'flex',
               flexDirection: 'row',
               gap: '0.35em',
               fontFamily: '"华文新魏", "STXinwei", "KaiTi", serif',
-              fontSize: 'clamp(28px, 3.9vw, 56px)',
+              fontSize: 'clamp(42px, 5.8vw, 84px)',
               lineHeight: 1.15,
               letterSpacing: '0.1em',
               color: '#3d4a26',
