@@ -1,0 +1,364 @@
+{
+  "level": "cet4",
+  "id": "2024_06_2",
+  "title": "2024年6月 第2套",
+  "year": 2024,
+  "month": 6,
+  "set": "2",
+  "hasAudio": true,
+  "counts": {
+    "listening": 25
+  },
+  "questions": [
+    {
+      "no": 1,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "1",
+      "options": {
+        "A": "It hit a bird shortly after takeoff",
+        "B": "Its crew members went on strike",
+        "C": "It narrowly escaped a plane crash when turning around",
+        "D": "Its captain got slightly injured during the forced landing"
+      },
+      "answer": "A",
+      "groupNote": "Questions 1 and 2 are based on the news report you have just heard"
+    },
+    {
+      "no": 2,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "2",
+      "options": {
+        "A": "Panic",
+        "C": "Relieved",
+        "B": "Nervous",
+        "D": "Contented."
+      },
+      "answer": "C",
+      "groupNote": "Questions 1 and 2 are based on the news report you have just heard"
+    },
+    {
+      "no": 3,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "3",
+      "options": {
+        "A": "He is now kept in a secure area",
+        "C": "He has been caught a second time",
+        "B": "He has escaped the zoo once again",
+        "D": "He finally disappeared six days ago"
+      },
+      "answer": "B",
+      "groupNote": "Questions 3 and 4 are based on the news report you have just heard"
+    },
+    {
+      "no": 4,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "4",
+      "options": {
+        "A": "Squeezed",
+        "C": "Disappointed",
+        "B": "Threatened",
+        "D": "Frustrated."
+      },
+      "answer": "D",
+      "groupNote": "Questions 3 and 4 are based on the news report you have just heard"
+    },
+    {
+      "no": 5,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "5",
+      "options": {
+        "A": "It is condemned as a crazy idea",
+        "C": "It is questioned by local residents",
+        "B": "It is enriching the city’s night life",
+        "D": "It is giving rise to safety concerns"
+      },
+      "answer": "D",
+      "groupNote": "Questions 5 to 7 are based on the news report you have just heard"
+    },
+    {
+      "no": 6,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "6",
+      "options": {
+        "A": "Avoid entering one-way streets",
+        "C": "Follow all the traffic rules drivers do",
+        "B": "Ensure the safety of pedestrians",
+        "D": "Give way to automobiles at all times"
+      },
+      "answer": "C",
+      "groupNote": "Questions 5 to 7 are based on the news report you have just heard"
+    },
+    {
+      "no": 7,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "7",
+      "options": {
+        "A": "To ease the city’s busy traffic",
+        "C": "To add a new means of transport",
+        "B": "To bring new life into the city",
+        "D": "To reduce the city’s air pollution"
+      },
+      "answer": "B",
+      "groupNote": "Questions 5 to 7 are based on the news report you have just heard"
+    },
+    {
+      "no": 8,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "8",
+      "options": {
+        "A": "Take it seriously",
+        "C": "Make it sound scary",
+        "B": "Discuss it regularly",
+        "D": "Talk about it openly"
+      },
+      "answer": "B",
+      "groupNote": "Questions 8 to 11 are based on the conversation you have just heard"
+    },
+    {
+      "no": 9,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "9",
+      "options": {
+        "A": "By shopping around for the best deals",
+        "C": "By citing concrete examples",
+        "B": "By making abstract sums relevant",
+        "D": "By visiting discount stores"
+      },
+      "answer": "C",
+      "groupNote": "Questions 8 to 11 are based on the conversation you have just heard"
+    },
+    {
+      "no": 10,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "10",
+      "options": {
+        "A": "Paying their kids to help with housework",
+        "B": "Setting kids a good example by sharing chores",
+        "C": "Giving kids pocket money according to their needs",
+        "D": "Urging kids to deposit some of their gift money"
+      },
+      "answer": "A",
+      "groupNote": "Questions 8 to 11 are based on the conversation you have just heard"
+    },
+    {
+      "no": 11,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "11",
+      "options": {
+        "A": "The importance of cutting down family expenses",
+        "C": "The delight in seeing their savings grow",
+        "B": "The need to learn important lessons from her elders",
+        "D": "The necessity of saving into a pension."
+      },
+      "answer": "D",
+      "groupNote": "Questions 8 to 11 are based on the conversation you have just heard"
+    },
+    {
+      "no": 12,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "12",
+      "options": {
+        "A": "He is a successful businessman",
+        "C": "He has published a new bestseller",
+        "B": "He reviews books on political affairs",
+        "D": "He has worked in several banks"
+      },
+      "answer": "C",
+      "groupNote": "Questions 12 to 15 are based on the conversation you have just heard"
+    },
+    {
+      "no": 13,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "13",
+      "options": {
+        "A": "The man's ideas about education",
+        "C": "The man's attempts at drawing public attention",
+        "B": "The man's academic background",
+        "D": "The man's proposals to solve economic problems"
+      },
+      "answer": "A",
+      "groupNote": "Questions 12 to 15 are based on the conversation you have just heard"
+    },
+    {
+      "no": 14,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "14",
+      "options": {
+        "A": "To reduce students' financial burden",
+        "C": "To give students incentive to excel in economics",
+        "B": "To motivate all students to be successful",
+        "D": "To provide remedies for students' poor performance"
+      },
+      "answer": "B",
+      "groupNote": "Questions 12 to 15 are based on the conversation you have just heard"
+    },
+    {
+      "no": 15,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "15",
+      "options": {
+        "A": "Improving school budgeting",
+        "C": "Seeking donations",
+        "B": "Increasing tuition fees",
+        "D": "Raising taxes"
+      },
+      "answer": "D",
+      "groupNote": "Questions 12 to 15 are based on the conversation you have just heard"
+    },
+    {
+      "no": 16,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "16",
+      "options": {
+        "A": "To show his sympathy towards people always being busy",
+        "B": "To prevent people from complaining about being “busy”",
+        "C": "To call on busy people to take care of themselves",
+        "D": "To help busy people to sort out their priorities"
+      },
+      "answer": "B",
+      "groupNote": "Questions 16 to 18 are based on the passage you have just heard"
+    },
+    {
+      "no": 17,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "17",
+      "options": {
+        "A": "Avoid saying we are busy",
+        "C": "Describe our schedule in detail",
+        "B": "Reflect on their true purpose",
+        "D": "Respond as most busy people do"
+      },
+      "answer": "A",
+      "groupNote": "Questions 16 to 18 are based on the passage you have just heard"
+    },
+    {
+      "no": 18,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "18",
+      "options": {
+        "A": "To show their achievements resulted from great efforts",
+        "B": "To prove they stand out as accomplished professionals",
+        "C": "To cover up their failure to achieve some purpose",
+        "D": "To tell others a complete lie about their inability."
+      },
+      "answer": "C",
+      "groupNote": "Questions 16 to 18 are based on the passage you have just heard"
+    },
+    {
+      "no": 19,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "19",
+      "options": {
+        "A": "They will help one reduce fear",
+        "C": "They will be less challenging after a time",
+        "B": "They should become so popular",
+        "D": "They should cover so many different types"
+      },
+      "answer": "A",
+      "groupNote": "Questions 19 to 21 are based on the passage you have just heard"
+    },
+    {
+      "no": 20,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "20",
+      "options": {
+        "A": "To break one's ultimate limits",
+        "C": "To avoid dangerous mistakes",
+        "B": "To stop being extremely afraid",
+        "D": "To enjoy the sports to the full"
+      },
+      "answer": "C",
+      "groupNote": "Questions 19 to 21 are based on the passage you have just heard"
+    },
+    {
+      "no": 21,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "21",
+      "options": {
+        "A": "By allowing our motivation to be at an all-time high",
+        "C": "By burning as many as 300 calories per hour",
+        "B": "By stopping us hurting the same muscles repeatedly",
+        "D": "By enabling us to get an all-over workout."
+      },
+      "answer": "D",
+      "groupNote": "Questions 19 to 21 are based on the passage you have just heard"
+    },
+    {
+      "no": 22,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "22",
+      "options": {
+        "A": "It is natural",
+        "C": "It is personal",
+        "B": "It is instrumental",
+        "D": "It is vital"
+      },
+      "answer": "A",
+      "groupNote": "Questions 22 to 25 are based on the passage you have just heard"
+    },
+    {
+      "no": 23,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "23",
+      "options": {
+        "A": "To guard against being perceived negatively",
+        "C": "To conceal personality preferences",
+        "B": "To prevent themselves from being isolated",
+        "D": "To maintain workplace harmony"
+      },
+      "answer": "D",
+      "groupNote": "Questions 22 to 25 are based on the passage you have just heard"
+    },
+    {
+      "no": 24,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "24",
+      "options": {
+        "A": "It helps to enhance team spirit",
+        "C": "It helps to resolve problems",
+        "B": "It stimulates innovative ideas",
+        "D": "It facilitates policy-making"
+      },
+      "answer": "B",
+      "groupNote": "Questions 22 to 25 are based on the passage you have just heard"
+    },
+    {
+      "no": 25,
+      "part": "listening",
+      "kind": "mcq",
+      "stem": "25",
+      "options": {
+        "A": "An innovative mind",
+        "C": "Mutual trust",
+        "B": "Corporate culture",
+        "D": "A healthy mentality"
+      },
+      "answer": "C",
+      "groupNote": "Questions 22 to 25 are based on the passage you have just heard"
+    }
+  ]
+}

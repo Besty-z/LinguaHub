@@ -1,0 +1,50 @@
+{
+  "papers": [
+    {
+      "id": "c6-mock-a",
+      "lv": 6,
+      "title": "CET-6 全真模拟卷 A",
+      "subtitle": "按 2024 年真题结构编写 · 130 分钟",
+      "minutes": 130,
+      "parts": [
+        {
+          "id": "writing",
+          "kind": "writing",
+          "title": "Part I  Writing",
+          "minutes": 30,
+          "instruction": "Directions: For this part, you are allowed 30 minutes to write an essay on the importance of intellectual humility in the age of instant information. You should write at least 150 words but no more than 200 words.",
+          "prompt": "Some people argue that in an age when answers arrive instantly, the willingness to admit 'I may be wrong' has become a form of intelligence. Write an essay commenting on this view, stating your own position and supporting it with reasons or examples.",
+          "reference": "Answers now arrive before questions have been fully formed: a search engine supplies a verdict in less time than it takes to doubt it. In such an environment, intellectual humility — the habit of treating one's own conclusions as provisional — is not a decorative virtue but a practical form of intelligence.\n\nThe reasons are partly epistemic. Complex questions, from public health to artificial intelligence, exceed any single perspective, and the confidence that discourages revision also discourages learning. A student who assumes her first reading of a poem is final stops reading closely; a researcher who treats criticism as hostility stops discovering. Humility keeps the mind open long enough for evidence to do its work. It is also a social competence: admitting uncertainty invites correction, and correction is how groups pool knowledge. The most productive conversations I have witnessed were those in which someone said, 'That had not occurred to me.'\n\nNone of this requires perpetual indecision. Conviction and humility can coexist, since one may act firmly while remaining alert to the possibility of error. In an age of instant answers, that alertness may be the rarest and most useful thing we can cultivate.",
+          "tips": [
+            "开头避免空泛地赞美谦虚，可用“答案先于问题抵达”的反差句直接点题，并给出 humility 的界定。",
+            "主体段从认知层面（复杂问题超出单一视角）与社会层面（承认不确定才能获得纠正）分别论证，每段配一个具体场景，如读诗的学生、被批评的研究者。",
+            "结尾用让步收束：承认谦虚不等于优柔寡断，使立场更有思辨性，也避免绝对化。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c6-mock-b",
+      "lv": 6,
+      "title": "CET-6 全真模拟卷 B",
+      "subtitle": "按 2024 年真题结构编写 · 130 分钟",
+      "minutes": 130,
+      "parts": [
+        {
+          "id": "writing",
+          "kind": "writing",
+          "title": "Part I  Writing",
+          "minutes": 30,
+          "instruction": "Directions: For this part, you are allowed 30 minutes to write an essay on whether community service should be a graduation requirement. You should write at least 150 words but no more than 200 words.",
+          "prompt": "Some universities now make community service a condition of graduation. Write an essay commenting on whether compulsory volunteering is a sensible policy, and suggest what such a requirement should look like if it is adopted.",
+          "reference": "A degree is usually described as a private investment: four years of study, a credential, a better salary. Requiring students to volunteer complicates that story by insisting that education also carries obligations to the community that funds it. The principle is sound; the practice is where the trouble begins.\n\nCompulsion can easily corrode the very disposition it aims to create. People who are paid, graded or required to be generous tend to reinterpret their motives accordingly: what began as sympathy becomes compliance. A student who spends forty hours in a shelter because a form demands it may learn only that service is a box to tick. Yet the objection is not decisive, for two reasons. First, exposure changes preferences: many discover in a hospital ward or a literacy class a commitment they would never have found on campus. Second, universities already require attendance at lectures; structures can incubate habits before those habits become genuine.\n\nDesign, then, matters more than principle. Requirements should be flexible, ungraded, and connected to students' own disciplines — an engineering student repairing equipment for a clinic, a language student tutoring newcomers. Compulsion is defensible only when it opens doors rather than merely filling forms.",
+          "tips": [
+            "首段先交代背景（学位常被视为私人投资），再用一句话亮明立场：原则可取、执行需谨慎，避免开篇即空喊口号。",
+            "论证时承认反方合理之处（强制会侵蚀内在动机），再给出两条反驳（接触会改变偏好、大学本就依靠制度培养习惯），体现六级要求的辩证结构。",
+            "结论落到具体方案：弹性、不计学分、与专业结合，用 rather than 对比句收束，比重复观点更有力。"
+          ]
+        }
+      ]
+    }
+  ]
+}

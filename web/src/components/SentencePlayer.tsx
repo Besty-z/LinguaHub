@@ -28,6 +28,7 @@ export default function SentencePlayer({ question }: Props) {
   const [durationMs, setDurationMs] = useState(0);
   const [notice, setNotice] = useState("");
   const [audioError, setAudioError] = useState("");
+  const speechRef = useRef<SpeechSynthesisUtterance | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -40,6 +41,7 @@ export default function SentencePlayer({ question }: Props) {
     setDurationMs(0);
     setNotice("");
     setAudioError("");
+    window.speechSynthesis?.cancel();
     api
       .get<ListeningDetail>(`/api/practice/listening/${question.question_no}`)
       .then((detail) => {
@@ -61,6 +63,16 @@ export default function SentencePlayer({ question }: Props) {
     setPlayingIndex(index);
     setActiveIndex(index);
     setCurrentMs(start);
+    const segment = question.segments[index];
+    if ("speechSynthesis" in window && segment?.text) {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(segment.text);
+      utterance.lang = "en-US";
+      utterance.rate = 0.88;
+      utterance.onend = () => setIsPlaying(false);
+      speechRef.current = utterance;
+      window.speechSynthesis.speak(utterance);
+    }
     audio
       .play()
       .then(() => setIsPlaying(true))
@@ -72,6 +84,17 @@ export default function SentencePlayer({ question }: Props) {
     if (!audio) return;
     if (audio.ended) audio.currentTime = 0;
     setPlayingIndex(null);
+    if ("speechSynthesis" in window && question.segments.length > 0) {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(
+        question.segments.map((segment) => segment.text).join(" "),
+      );
+      utterance.lang = "en-US";
+      utterance.rate = 0.88;
+      utterance.onend = () => setIsPlaying(false);
+      speechRef.current = utterance;
+      window.speechSynthesis.speak(utterance);
+    }
     audio
       .play()
       .then(() => setIsPlaying(true))
@@ -80,6 +103,7 @@ export default function SentencePlayer({ question }: Props) {
 
   const pause = () => {
     audioRef.current?.pause();
+    window.speechSynthesis?.cancel();
     setPlayingIndex(null);
   };
 

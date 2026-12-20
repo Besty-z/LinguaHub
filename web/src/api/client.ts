@@ -60,12 +60,16 @@ export const api = {
   del: <T>(path: string) => request<T>(path, { method: "DELETE" }),
 };
 
-export type StreamEvent = { type: "delta"; content: string } | { type: "complete" } | { type: "error"; message: string };
+export type StreamEvent =
+  | { type: "delta"; content: string }
+  | { type: "complete"; result?: unknown }
+  | { type: "error"; message: string };
 
 export async function streamPost(
   path: string,
   body: unknown,
   onDelta: (content: string) => void,
+  onComplete?: (event: Extract<StreamEvent, { type: "complete" }>) => void,
 ): Promise<void> {
   let response: Response;
   try {
@@ -104,7 +108,10 @@ export async function streamPost(
     const event = JSON.parse(line.slice(5).trim()) as StreamEvent;
     if (event.type === "delta") onDelta(event.content);
     if (event.type === "error") throw new ApiError(event.message, response.status);
-    if (event.type === "complete") completed = true;
+    if (event.type === "complete") {
+      completed = true;
+      onComplete?.(event);
+    }
   };
 
   try {

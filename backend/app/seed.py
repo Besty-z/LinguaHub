@@ -15,6 +15,7 @@ from .models import (
     ExerciseQuestion,
     ExternalExamResult,
     Learner,
+    LearnerStudyDay,
     LearnerVocabulary,
     LearningPlan,
     ListeningMark,
@@ -237,6 +238,7 @@ def _reset(db: Session) -> None:
         LearningPlan,
         ExternalExamResult,
         Resource,
+        LearnerStudyDay,
         Learner,
         NumberSequence,
     ):

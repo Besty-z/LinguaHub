@@ -1,142 +1,318 @@
+import type { CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
-import { AlertCircle, CalendarDays, Target } from 'lucide-react'
-import Card from '../components/Card'
-import { t } from '../i18n'
-import { examLabel, skillLabel } from '../plans/mapper'
+import { examLabel } from '../plans/mapper'
 import { usePlanContext } from '../plans/context'
+
+interface Chip {
+  text: string
+  to: string
+  x: number
+  y: number
+  align?: 'center' | 'right' | 'left'
+}
+
+// 圆环上每 30° 一个入口，自左下顺时针向上：单词 → 听力 → 阅读 → 写作 → 口语 → 生词 → 错题
+const ARC_CHIPS: Chip[] = [
+  { text: '单词查询', to: '/vocabulary/search', x: 43.4, y: 86.4 },
+  { text: '听力精听', to: '/practice/listening', x: 28.9, y: 81.7 },
+  { text: '阅读练习', to: '/practice/reading', x: 21.5, y: 74.3 },
+  { text: '写作练习', to: '/practice/writing', x: 23.0, y: 66.1 },
+  { text: '口语练习', to: '/practice/speaking', x: 33.1, y: 59.4 },
+  { text: '生词复习', to: '/vocabulary/review', x: 49.1, y: 55.9 },
+  { text: '错题复习', to: '/review/mistakes', x: 66.6, y: 56.7 },
+]
+
+// 树干右侧竖排：资料、进展、成绩
+const SIDE_CHIPS: Chip[] = [
+  { text: '学习资料', to: '/resources', x: 100, y: 18, align: 'left' },
+  { text: '学习进展', to: '/progress', x: 106, y: 27, align: 'left' },
+  { text: '外部成绩', to: '/exam-results', x: 100, y: 36, align: 'left' },
+]
 
 export default function HomePage() {
   const { overview, loading } = usePlanContext()
-
-  if (loading && !overview) {
-    return (
-      <div className="py-20 text-center text-gray-500">
-        <div className="mb-3 inline-block h-6 w-6 animate-spin rounded-full border-2 border-brand-500 border-t-transparent" />
-        <div>{t('plan.loading')}</div>
-      </div>
-    )
-  }
-
   const plan = overview?.currentPlan ?? null
   const tasks = overview?.todayTasks ?? []
-  const skillProgress = overview?.skillProgress ?? []
-  const reviewCount = overview?.reviewCount ?? 0
-
+  const done = tasks.filter((task) => task.done).length
   const dateFmt = plan
     ? new Intl.DateTimeFormat('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(
         new Date(plan.createdAt),
       )
     : ''
 
+  const chipStyle = (chip: Chip): CSSProperties => ({
+    position: 'absolute',
+    left: `${chip.x}%`,
+    top: `${chip.y}%`,
+    transform:
+      chip.align === 'right' ? 'translate(-100%, -50%)' : chip.align === 'left' ? 'translate(0, -50%)' : 'translate(-50%, -50%)',
+    whiteSpace: 'nowrap',
+    fontFamily: 'Georgia, "Songti SC", serif',
+    fontSize: 'clamp(11px, 0.95vw, 15px)',
+    color: '#4a3b22',
+    background: 'rgba(251,246,233,0.95)',
+    border: '1px solid #d8c9a2',
+    borderRadius: 2,
+    padding: '4px 10px',
+    lineHeight: 1.4,
+    textDecoration: 'none',
+    boxShadow: '0 1px 2px rgba(120,100,60,0.14)',
+  })
+
   return (
-    <div className="space-y-6">
-      <header>
-        <h1 className="text-2xl font-bold text-gray-900">{t('home.title')}</h1>
-        <p className="mt-1 text-sm text-gray-500">{t('app.subtitle')}</p>
-      </header>
+    <>
+      {/* 全屏背景：取自底图边缘的同色米纸渐变，填满屏幕且无白边 */}
+      <div
+        style={{
+          position: 'fixed',
+          inset: 0,
+          zIndex: 0,
+          background:
+            'linear-gradient(180deg, #eae1cf 0%, #f6efe0 10%, #f6efe0 88%, #eae4d4 100%)',
+        }}
+      />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        {/* 考试方向 */}
-        <Card title={t('home.examDirection')} action={<Target size={18} className="text-brand-500" />}>
-          {plan ? (
-            <div>
-              <div className="text-lg font-semibold text-gray-900">{examLabel(plan.exam)}</div>
-              <div className="mt-1 text-sm text-gray-500">
-                目标 {plan.targetScore} 分 · 备考 {plan.weeks} 周
-              </div>
+      {/* 居中的完整图鉴，标签按百分比落在图上 */}
+      <div
+        style={{
+          position: 'fixed',
+          inset: 0,
+          zIndex: 1,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <div style={{ position: 'relative', height: '100%', aspectRatio: '1280 / 1824', maxWidth: '100%' }}>
+          <img
+            src="/learning-tree.jpg"
+            alt="英语学习树：树下土层圆环依次分布单词、技能与复习入口"
+            style={{
+              width: '100%',
+              height: '100%',
+              objectFit: 'contain',
+              display: 'block',
+              maskImage: 'linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%)',
+              WebkitMaskImage:
+                'linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%)',
+            }}
+          />
+
+          <div style={{ position: 'absolute', left: '4%', top: '8.5%', lineHeight: 1.25 }}>
+            <div
+              style={{
+                fontFamily: 'Georgia, "Songti SC", serif',
+                fontSize: 'clamp(20px, 2.2vw, 32px)',
+                fontWeight: 600,
+                color: '#3f3a2b',
+                letterSpacing: '0.02em',
+              }}
+            >
+              英萃
             </div>
-          ) : (
-            <div>
-              <p className="text-sm text-gray-500">{t('home.noPlan')}</p>
-              <Link
-                to="/plans/new"
-                className="btn-primary mt-3 inline-flex items-center gap-1 text-sm"
-              >
-                {t('home.createPlan')}
-              </Link>
+            <div
+              style={{
+                marginTop: 2,
+                fontFamily: 'Georgia, "Songti SC", serif',
+                fontSize: 'clamp(11px, 1.05vw, 16px)',
+                letterSpacing: '0.22em',
+                color: '#6b6350',
+              }}
+            >
+              LinguaHub
             </div>
-          )}
-        </Card>
-
-        {/* 当前计划 */}
-        <Card title={t('home.currentPlan')}>
-          {plan ? (
-            <div>
-              <Link
-                to={`/plans/${plan.planNo}`}
-                className="text-base font-semibold text-brand-700 hover:underline"
-              >
-                计划编号 {plan.planNo}
-              </Link>
-              <div className="mt-1 text-sm text-gray-500">
-                {t('plan.createdAt')}：{dateFmt}
-              </div>
+            <div
+              style={{
+                marginTop: 4,
+                fontFamily: 'Georgia, "Songti SC", serif',
+                fontSize: 'clamp(9px, 0.78vw, 12px)',
+                color: '#6b6350',
+              }}
+            >
+              词汇为根，技能成枝，复习与成绩结果
             </div>
-          ) : (
-            <Link to="/plans/new" className="btn-primary text-sm">
-              {t('home.createPlan')}
-            </Link>
-          )}
-        </Card>
-
-        {/* 今日安排 */}
-        <Card title={t('home.today')} action={<CalendarDays size={18} className="text-brand-500" />}>
-          {tasks.length === 0 ? (
-            <p className="text-sm text-gray-400">{t('home.todayEmpty')}</p>
-          ) : (
-            <ul className="space-y-2">
-              {tasks.map((task) => (
-                <li key={task.id} className="flex items-center gap-2 text-sm">
-                  <span
-                    className={
-                      'inline-block h-4 w-4 rounded-full border-2 ' +
-                      (task.done ? 'border-emerald-500 bg-emerald-500' : 'border-gray-300')
-                    }
-                  />
-                  <span className={task.done ? 'text-gray-400 line-through' : 'text-gray-800'}>
-                    {task.title}
-                  </span>
-                  <span className="ml-auto rounded-full bg-brand-50 px-2 py-0.5 text-xs text-brand-700">
-                    {skillLabel(task.skill)}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
-
-        {/* 技能进展 */}
-        <Card title={t('home.skillProgress')}>
-          {skillProgress.length === 0 ? (
-            <p className="text-sm text-gray-400">{t('home.todayEmpty')}</p>
-          ) : (
-            <div className="space-y-3">
-              {skillProgress.map((sp) => (
-                <div key={sp.skill}>
-                  <div className="mb-1 flex items-center justify-between text-xs text-gray-600">
-                    <span>{skillLabel(sp.skill)}</span>
-                    <span>{sp.percent}%</span>
-                  </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-gray-100">
-                    <div
-                      className="h-full rounded-full bg-brand-500 transition-all"
-                      style={{ width: `${sp.percent}%` }}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </Card>
-
-        {/* 待复习 */}
-        <Card title={t('home.reviewEntry')} action={<AlertCircle size={18} className="text-amber-500" />}>
-          <div className="flex items-center gap-2">
-            <span className="text-3xl font-bold text-gray-900">{reviewCount}</span>
-            <span className="text-sm text-gray-500">{t('home.reviewCount')}</span>
           </div>
-        </Card>
+
+          {/* 树右上方：学习计划 */}
+          <div
+            style={{
+              position: 'fixed',
+              right: '1vw',
+              top: '12vh',
+              width: 'clamp(230px, 17vw, 270px)',
+              minHeight: 'clamp(220px, 30vh, 300px)',
+              background: 'rgba(252,247,235,0.96)',
+              border: '1px solid #d8c9a2',
+              borderRadius: 2,
+              padding: '12px 14px',
+              lineHeight: 1.55,
+              color: '#4a3b22',
+              boxShadow: '0 2px 6px rgba(120,100,60,0.12)',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
+              <span
+                style={{
+                  fontFamily: 'Georgia, "Songti SC", serif',
+                  fontSize: 'clamp(14px, 1.15vw, 17px)',
+                  fontWeight: 600,
+                }}
+              >
+                学习计划
+              </span>
+              <span style={{ fontSize: 'clamp(10px, 0.8vw, 13px)', color: '#8a7a4e' }}>
+                {loading ? '加载中…' : plan ? '进行中' : '未建立'}
+              </span>
+            </div>
+
+            {plan ? (
+              <div style={{ marginTop: 8, fontSize: 'clamp(10px, 0.85vw, 14px)' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span style={{ color: '#8a7f66' }}>考试方向</span>
+                  <span>{examLabel(plan.exam)}</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span style={{ color: '#8a7f66' }}>目标分数</span>
+                  <span>{plan.targetScore} 分</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span style={{ color: '#8a7f66' }}>备考周期</span>
+                  <span>{plan.weeks} 周</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span style={{ color: '#8a7f66' }}>计划编号</span>
+                  <span>{plan.planNo}</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span style={{ color: '#8a7f66' }}>今日任务</span>
+                  <span>
+                    {done}/{tasks.length}
+                  </span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span style={{ color: '#8a7f66' }}>建档日期</span>
+                  <span>{dateFmt}</span>
+                </div>
+
+                <div style={{ marginTop: 10, borderTop: '1px solid #e6dabd', paddingTop: 8 }}>
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      color: '#8a7a4e',
+                      fontSize: 'clamp(10px, 0.78vw, 12px)',
+                      letterSpacing: '0.08em',
+                    }}
+                  >
+                    <span>今日计划</span>
+                    <span>
+                      {done}/{tasks.length} 已完成
+                    </span>
+                  </div>
+                  {tasks.length === 0 ? (
+                    <p style={{ marginTop: 6, color: '#8a7f66', fontSize: 'clamp(10px, 0.78vw, 12px)' }}>
+                      今天还没有安排，去练习页做一组题即可计入进度。
+                    </p>
+                  ) : (
+                    <ul style={{ marginTop: 6, listStyle: 'none', padding: 0 }}>
+                      {tasks.slice(0, 5).map((task) => (
+                        <li
+                          key={task.id}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 6,
+                            padding: '2px 0',
+                            fontSize: 'clamp(10px, 0.8vw, 13px)',
+                          }}
+                        >
+                          <span
+                            style={{
+                              width: 9,
+                              height: 9,
+                              borderRadius: 9999,
+                              border: `1px solid ${task.done ? '#7d8a5c' : '#c9b98d'}`,
+                              background: task.done ? '#7d8a5c' : 'transparent',
+                              flex: '0 0 auto',
+                            }}
+                          />
+                          <span
+                            style={{
+                              color: task.done ? '#a39a86' : '#4a3b22',
+                              textDecoration: task.done ? 'line-through' : 'none',
+                            }}
+                          >
+                            {task.title}
+                          </span>
+                        </li>
+                      ))}
+                      {tasks.length > 5 && (
+                        <li style={{ marginTop: 2, color: '#a08f6c', fontSize: 'clamp(9px, 0.72vw, 11px)' }}>
+                          还有 {tasks.length - 5} 项…
+                        </li>
+                      )}
+                    </ul>
+                  )}
+                </div>
+                <Link
+                  to={`/plans/${plan.planNo}`}
+                  style={{
+                    display: 'inline-block',
+                    marginTop: 8,
+                    fontSize: 'clamp(10px, 0.8vw, 12px)',
+                    color: '#7a6234',
+                    textDecoration: 'underline',
+                  }}
+                >
+                  查看计划详情 →
+                </Link>
+              </div>
+            ) : (
+              <div style={{ marginTop: 8, fontSize: 'clamp(10px, 0.82vw, 13px)' }}>
+                <p style={{ color: '#8a7f66' }}>还没有学习计划，先确定考试方向与目标分数。</p>
+                <Link
+                  to="/plans/new"
+                  style={{
+                    display: 'inline-block',
+                    marginTop: 8,
+                    padding: '4px 10px',
+                    border: '1px solid #b39a5f',
+                    borderRadius: 2,
+                    color: '#4a3b22',
+                    textDecoration: 'none',
+                  }}
+                >
+                  新建学习计划
+                </Link>
+
+                <div style={{ marginTop: 10, borderTop: '1px solid #e6dabd', paddingTop: 8 }}>
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      color: '#8a7a4e',
+                      fontSize: 'clamp(10px, 0.78vw, 12px)',
+                      letterSpacing: '0.08em',
+                    }}
+                  >
+                    <span>今日计划</span>
+                    <span>未安排</span>
+                  </div>
+                  <p style={{ marginTop: 6, color: '#8a7f66', fontSize: 'clamp(10px, 0.78vw, 12px)' }}>
+                    计划建立后，这里会列出今天的练习与复习任务。
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {[...ARC_CHIPS, ...SIDE_CHIPS].map((chip) => (
+            <Link key={chip.text} to={chip.to} className="home-chip" style={chipStyle(chip)} title={chip.text}>
+              {chip.text}
+            </Link>
+          ))}
+        </div>
       </div>
-    </div>
+    </>
   )
 }

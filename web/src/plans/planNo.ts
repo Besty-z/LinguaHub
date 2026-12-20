@@ -1,5 +1,20 @@
 export const PLAN_NO_STORAGE_KEY = 'linguahub:plans'
 
+/** Fixture plans must be scoped to the signed-in account, even on one browser. */
+export function planStorageKey(): string {
+  let account = 'anonymous'
+  try {
+    const raw = localStorage.getItem('linguahub:session')
+    if (raw) {
+      const session = JSON.parse(raw) as { learnerNo?: string; account?: string }
+      account = session.learnerNo || session.account || 'anonymous'
+    }
+  } catch {
+    // Treat malformed session data as signed out.
+  }
+  return `${PLAN_NO_STORAGE_KEY}:${encodeURIComponent(account.trim().toLowerCase())}`
+}
+
 export function genPlanNo(seq: number, date: Date = new Date()): string {
   const year = date.getFullYear()
   const padded = String(seq).padStart(4, '0')

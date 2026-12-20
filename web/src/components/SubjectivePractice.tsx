@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { api } from "../api/client";
-import type { ExamTrack, PracticeResult, Question } from "../api/types";
+import type { ExamTrack, PracticeResult, Question, WritingAiScore } from "../api/types";
+import { streamPost } from "../api/client";
 import { EmptyState, ErrorBox, Loading, PageHeader, Tag } from "../components/Status";
 import { lbl } from "../labels";
 
@@ -31,18 +32,38 @@ export default function SubjectivePractice({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [scoring, setScoring] = useState(false);
+  const [scoreError, setScoreError] = useState("");
+  const [scores, setScores] = useState<WritingAiScore[]>([]);
+  const [writingAttemptNo, setWritingAttemptNo] = useState("");
 
   const load = useCallback(async () => {
     setLoading(true);
     setError("");
     setResult(null);
+    setScores([]);
+    setScoreError("");
+    setWritingAttemptNo("");
     setText("");
     try {
       const data = await api.get<Question[]>(
         `/api/practice/questions?skill=${skill}&exam_track=${track}`,
       );
       setQuestions(data);
-      setSelected(data[0] ?? null);
+      const savedQuestionNo = skill === "writing" ? sessionStorage.getItem("linguahub:writing-question") : null;
+      const savedAttemptNo = skill === "writing" ? sessionStorage.getItem("linguahub:writing-attempt") : null;
+      const savedQuestion = data.find((item) => item.question_no === savedQuestionNo);
+      setSelected(savedQuestion ?? data[0] ?? null);
+      if (savedQuestion && savedAttemptNo) {
+        setWritingAttemptNo(savedAttemptNo);
+        try {
+          setScores(await api.get<WritingAiScore[]>(`/api/practice/attempts/${savedAttemptNo}/ai-scores`));
+        } catch {
+          setWritingAttemptNo("");
+          sessionStorage.removeItem("linguahub:writing-attempt");
+          sessionStorage.removeItem("linguahub:writing-question");
+        }
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "加载题目失败");
     } finally {
@@ -63,10 +84,43 @@ export default function SubjectivePractice({
         { answer: text },
       );
       setResult(response);
+      if (skill === "writing") {
+        setWritingAttemptNo(response.attempt_no);
+        sessionStorage.setItem("linguahub:writing-question", selected.question_no);
+        sessionStorage.setItem("linguahub:writing-attempt", response.attempt_no);
+        setScores([]);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "提交失败");
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const scoreWriting = async () => {
+    const attemptNo = result?.attempt_no ?? writingAttemptNo;
+    if (skill !== "writing" || !attemptNo) return;
+    setScoring(true);
+    setScoreError("");
+    let payload = "";
+    let completedScore: WritingAiScore | null = null;
+    try {
+      await streamPost(`/api/practice/attempts/${attemptNo}/ai-score`, {}, (content) => {
+        payload += content;
+      }, (event) => {
+        if (event.result && typeof event.result === "object") {
+          completedScore = event.result as WritingAiScore;
+        }
+      });
+      const score = completedScore ?? JSON.parse(payload) as WritingAiScore;
+      const history = await api.get<WritingAiScore[]>(
+        `/api/practice/attempts/${attemptNo}/ai-scores`,
+      );
+      setScores(history.length ? history : [score]);
+    } catch (err) {
+      setScoreError(err instanceof Error ? err.message : "评分暂不可用，请重试");
+    } finally {
+      setScoring(false);
     }
   };
 
@@ -94,10 +148,10 @@ export default function SubjectivePractice({
         }
       />
 
-      <div className="alert alert-secondary small py-2">
+      {skill !== "writing" && <div className="alert alert-secondary small py-2">
         <i className="fa-solid fa-circle-info me-1" aria-hidden="true" />
-        口语与写作当前未接入自动评分：提交后会保存作答记录并标记为「待评分」，系统不会给出自动分数。
-      </div>
+        口语作答会保存为练习记录；当前不提供口语自动评分。
+      </div>}
 
       {loading && <Loading text="正在加载题目…" />}
       {error && <ErrorBox message={error} onRetry={() => void load()} />}
@@ -120,6 +174,11 @@ export default function SubjectivePractice({
                       setSelected(question);
                       setText("");
                       setResult(null);
+                      setScores([]);
+                      setScoreError("");
+                      setWritingAttemptNo("");
+                      sessionStorage.removeItem("linguahub:writing-attempt");
+                      sessionStorage.removeItem("linguahub:writing-question");
                     }}
                   >
                     {question.prompt}
@@ -173,6 +232,32 @@ export default function SubjectivePractice({
                   <p className="fw-semibold mb-1">已提交，记录编号：{result.attempt_no}</p>
                   <p className="mb-0 small">{result.message}</p>
                 </div>
+              )}
+              {skill === "writing" && (result || writingAttemptNo) && (
+                <section className="mt-3" aria-live="polite" data-testid="writing-ai-score">
+                  <p className="small text-muted">AI 写作练习反馈仅供学习参考，不是官方考试评分。</p>
+                  <p className="small text-muted">评分时作文会发送至服务端配置的 AI 服务处理，请勿填写姓名、联系方式等敏感信息。</p>
+                  <button type="button" className="btn btn-outline-primary btn-sm" disabled={scoring} onClick={() => void scoreWriting()}>
+                    {scoring ? "正在分析作文…" : scores.length ? "重新评分" : "生成 AI 评分"}
+                  </button>
+                  {scoreError && <p role="alert" className="text-danger small mt-2">{scoreError}</p>}
+                  {scores[0] && <div className="lh-card p-3 mt-3" data-testid="writing-ai-score-result">
+                    <h3 className="h5">总分：{scores[0].total_score} / {scores[0].max_score}</h3>
+                    {([ ["content", "内容完成"], ["vocabulary", "词汇表达"], ["grammar", "语法准确"], ["structure", "结构连贯"] ] as const).map(([key, label]) => {
+                      const item = scores[0].dimension_feedback[key];
+                      return <div key={key} className="border-top py-2">
+                        <h4 className="h6 mb-1">{label}：{item.score} / 5</h4>
+                        <p className="small mb-1">依据：{item.evidence}</p>
+                        <p className="small mb-0">建议：{item.suggestion}</p>
+                      </div>;
+                    })}
+                    <p className="small mb-1"><strong>亮点：</strong>{scores[0].strengths.join("；")}</p>
+                    <p className="small mb-0"><strong>改进建议：</strong>{scores[0].improvements.join("；")}</p>
+                    {scores.length > 1 && <details className="mt-2"><summary>查看此前评分（{scores.length - 1}）</summary>
+                      {scores.slice(1).map((score) => <p className="small mt-2" key={score.score_no}>{score.created_at}: {score.total_score} / {score.max_score}（{score.score_no}）</p>)}
+                    </details>}
+                  </div>}
+                </section>
               )}
             </div>
           </div>

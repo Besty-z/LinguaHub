@@ -1,0 +1,436 @@
+{
+  "level": "cet4",
+  "id": "2025_06_1",
+  "title": "2025年6月 第1套",
+  "year": 2025,
+  "month": 6,
+  "set": "1",
+  "hasAudio": true,
+  "readingOnly": false,
+  "counts": {
+    "total": 30,
+    "listening": 0,
+    "cloze": 10,
+    "matching": 10,
+    "reading": 10
+  },
+  "questions": [
+    {
+      "no": 26,
+      "part": "reading",
+      "kind": "cloze",
+      "stem": "第 26 空",
+      "options": {},
+      "answer": "D",
+      "answerText": "complex",
+      "passage": "cloze"
+    },
+    {
+      "no": 27,
+      "part": "reading",
+      "kind": "cloze",
+      "stem": "第 27 空",
+      "options": {},
+      "answer": "G",
+      "answerText": "previously",
+      "passage": "cloze"
+    },
+    {
+      "no": 28,
+      "part": "reading",
+      "kind": "cloze",
+      "stem": "第 28 空",
+      "options": {},
+      "answer": "A",
+      "answerText": "accepted",
+      "passage": "cloze"
+    },
+    {
+      "no": 29,
+      "part": "reading",
+      "kind": "cloze",
+      "stem": "第 29 空",
+      "options": {},
+      "answer": "E",
+      "answerText": "constitutes",
+      "passage": "cloze"
+    },
+    {
+      "no": 30,
+      "part": "reading",
+      "kind": "cloze",
+      "stem": "第 30 空",
+      "options": {},
+      "answer": "C",
+      "answerText": "building",
+      "passage": "cloze"
+    },
+    {
+      "no": 31,
+      "part": "reading",
+      "kind": "cloze",
+      "stem": "第 31 空",
+      "options": {},
+      "answer": "O",
+      "answerText": "vary",
+      "passage": "cloze"
+    },
+    {
+      "no": 32,
+      "part": "reading",
+      "kind": "cloze",
+      "stem": "第 32 空",
+      "options": {},
+      "answer": "N",
+      "answerText": "understand",
+      "passage": "cloze"
+    },
+    {
+      "no": 33,
+      "part": "reading",
+      "kind": "cloze",
+      "stem": "第 33 空",
+      "options": {},
+      "answer": "B",
+      "answerText": "audiences",
+      "passage": "cloze"
+    },
+    {
+      "no": 34,
+      "part": "reading",
+      "kind": "cloze",
+      "stem": "第 34 空",
+      "options": {},
+      "answer": "L",
+      "answerText": "struggle",
+      "passage": "cloze"
+    },
+    {
+      "no": 35,
+      "part": "reading",
+      "kind": "cloze",
+      "stem": "第 35 空",
+      "options": {},
+      "answer": "M",
+      "answerText": "suddenly",
+      "passage": "cloze"
+    },
+    {
+      "no": 36,
+      "part": "reading",
+      "kind": "matching",
+      "stem": "36. During the course of preparing for Design Ventura, teachers receive training and support while students get tutoring from designers",
+      "options": {},
+      "answer": "H",
+      "passage": "matching"
+    },
+    {
+      "no": 37,
+      "part": "reading",
+      "kind": "matching",
+      "stem": "37. A visit to the Design Museum shop in London can reduce the designers’ fears about the future supply of talents educated in Britain",
+      "options": {},
+      "answer": "C",
+      "passage": "matching"
+    },
+    {
+      "no": 38,
+      "part": "reading",
+      "kind": "matching",
+      "stem": "38. One of Design Ventura’s judges says the competition adds vigour to the standard curriculum in schools",
+      "options": {},
+      "answer": "L",
+      "passage": "matching"
+    },
+    {
+      "no": 39,
+      "part": "reading",
+      "kind": "matching",
+      "stem": "39. Enrollment in Design and Technology decreased by nearly ten percent last year in the UK",
+      "options": {},
+      "answer": "A",
+      "passage": "matching"
+    },
+    {
+      "no": 40,
+      "part": "reading",
+      "kind": "matching",
+      "stem": "40. Participation of ninth graders in Design Ventura can motivate them to choose design technology as their subject",
+      "options": {},
+      "answer": "M",
+      "passage": "matching"
+    },
+    {
+      "no": 41,
+      "part": "reading",
+      "kind": "matching",
+      "stem": "41. Design Ventura is welcomed by teachers because it helps to prove the worth of design as a school subject",
+      "options": {},
+      "answer": "G",
+      "passage": "matching"
+    },
+    {
+      "no": 42,
+      "part": "reading",
+      "kind": "matching",
+      "stem": "42. The schools don’t have to pay anything to take part in the Design Ventura competition",
+      "options": {},
+      "answer": "K",
+      "passage": "matching"
+    },
+    {
+      "no": 43,
+      "part": "reading",
+      "kind": "matching",
+      "stem": "43. Participants in Design Ventura are challenged to create sustainable and marketable products",
+      "options": {},
+      "answer": "D",
+      "passage": "matching"
+    },
+    {
+      "no": 44,
+      "part": "reading",
+      "kind": "matching",
+      "stem": "44. Students benefit from Design Ventura because they can learn about budgeting and marketing in addition to game design",
+      "options": {},
+      "answer": "J",
+      "passage": "matching"
+    },
+    {
+      "no": 45,
+      "part": "reading",
+      "kind": "matching",
+      "stem": "45. According to an officer of the Creative Industries Federation, there is difficulty now in recruiting engineers in the UK",
+      "options": {},
+      "answer": "B",
+      "passage": "matching"
+    },
+    {
+      "no": 46,
+      "part": "reading",
+      "kind": "mcq",
+      "stem": "46. What do we learn from new research about pandas?",
+      "options": {
+        "A": "They are losing habitat due to the building of roads and houses",
+        "B": "They have stopped seeking new mates for reproduction",
+        "C": "They may not adapt to the fragmentation of their habitat",
+        "D": "They may cease to exist as a result of enjoying too good a life"
+      },
+      "answer": "D",
+      "passage": "passage1",
+      "groupNote": "Questions 46 to 50 are based on the following passage"
+    },
+    {
+      "no": 47,
+      "part": "reading",
+      "kind": "mcq",
+      "stem": "47. What can we conclude from the new research by scientists at Michigan State University?",
+      "options": {
+        "A": "Environmentalists’ long-time belief regarding panda conservation may be misleading",
+        "B": "Housing development near pandas’ homes may threaten their survival",
+        "C": "Pandas’ natural habitats are becoming less suitable for reproduction",
+        "D": "The increased panda population is attributed to the fragmentation of their habitat"
+      },
+      "answer": "A",
+      "passage": "passage1",
+      "groupNote": "Questions 46 to 50 are based on the following passage"
+    },
+    {
+      "no": 48,
+      "part": "reading",
+      "kind": "mcq",
+      "stem": "48. What is the experts’ conclusion regarding pandas?",
+      "options": {
+        "A": "It is urgent to provide an ideal habitat for them to thrive",
+        "B": "It is very important to preserve their genetic diversity",
+        "C": "Their chances of finding new mates have a lot to do with their habitat",
+        "D": "Their environment for survival has been continuously worsening"
+      },
+      "answer": "C",
+      "passage": "passage1",
+      "groupNote": "Questions 46 to 50 are based on the following passage"
+    },
+    {
+      "no": 49,
+      "part": "reading",
+      "kind": "mcq",
+      "stem": "49.What can we infer from the passage about the Goldilocks principle?",
+      "options": {
+        "A": "It needs to be confirmed by more studies on pandas",
+        "B": "It applies to the preservation of pandas too",
+        "C": "It has implications for future panda research",
+        "D": "It can be used to locate the right spot for pandas"
+      },
+      "answer": "B",
+      "passage": "passage1",
+      "groupNote": "Questions 46 to 50 are based on the following passage"
+    },
+    {
+      "no": 50,
+      "part": "reading",
+      "kind": "mcq",
+      "stem": "50. What can the new findings do according to Professor Sillero?",
+      "options": {
+        "A": "Help discover new ways for the conservation of pandas",
+        "B": "Help remove pandas from the list of endangered species",
+        "C": "Shed light on the conservation of most large meat-eating animals",
+        "D": "Show the complexity of interactions between humans and animals"
+      },
+      "answer": "C",
+      "passage": "passage1",
+      "groupNote": "Questions 46 to 50 are based on the following passage"
+    },
+    {
+      "no": 51,
+      "part": "reading",
+      "kind": "mcq",
+      "stem": "51. What does the passage say about people born with natural talents?",
+      "options": {
+        "A": "They seem to outdo others without hard work",
+        "C": "They feel it only too logical to succeed",
+        "B": "They appear to know all the secrets to success",
+        "D": "They are bound to excel effortlessly"
+      },
+      "answer": "A",
+      "passage": "passage2",
+      "groupNote": "Questions 51 to 55 are based on the following passage"
+    },
+    {
+      "no": 52,
+      "part": "reading",
+      "kind": "mcq",
+      "stem": "52. What does Duckworth say about talent?",
+      "options": {
+        "A": "It is a new concept much too overrated",
+        "C": "It plays a lesser role in one’s success",
+        "B": "It proves necessary for big achievements",
+        "D": "It is a guarantee for real success in life"
+      },
+      "answer": "C",
+      "passage": "passage2",
+      "groupNote": "Questions 51 to 55 are based on the following passage"
+    },
+    {
+      "no": 53,
+      "part": "reading",
+      "kind": "mcq",
+      "stem": "53. What does the passage say about people thinking of attaining success?",
+      "options": {
+        "A": "They are puzzled how to present their best to the employer",
+        "B": "They are burdened by their expectation of perfection",
+        "C": "They will try hard to land a job that fits their skills best",
+        "D": "They will find themselves lacking in all the skills they need"
+      },
+      "answer": "B",
+      "passage": "passage2",
+      "groupNote": "Questions 51 to 55 are based on the following passage"
+    },
+    {
+      "no": 54,
+      "part": "reading",
+      "kind": "mcq",
+      "stem": "54. How does the author think grit can be helpful to us?",
+      "options": {
+        "A": "It allows us to know what we are good at",
+        "C": "It focuses our attention on what we do",
+        "B": "It opens our eyes to new opportunities",
+        "D": "It lets us reconsider the goals to achieve"
+      },
+      "answer": "D",
+      "passage": "passage2",
+      "groupNote": "Questions 51 to 55 are based on the following passage"
+    },
+    {
+      "no": 55,
+      "part": "reading",
+      "kind": "mcq",
+      "stem": "55. What message does Duckworth try to convey in her book Grit?",
+      "options": {
+        "A": "We should perfect ourselves to ensure success",
+        "B": "We should stay persistent even in face of failures",
+        "C": "We can never master a skill without constant practice",
+        "D": "We can never expect to reach our goals without passion"
+      },
+      "answer": "B",
+      "passage": "passage2",
+      "groupNote": "Questions 51 to 55 are based on the following passage"
+    }
+  ],
+  "passages": {
+    "cloze": {
+      "kind": "cloze",
+      "text": "Psychologists have long been interested in how we construc t our identities and the sorts of strategies that we use to \npresent ourselves in society. New findings suggest that the kinds of _ __26___ and strategic self-presentation behaviour we \nsee in adults appear at a much younger age than ___27___ known.  \nResearch shows that a child’s awareness of social standing comes from adults. Like grown-ups, kids want to be ___28___ \nby those they admire. Interactive experiences may provide opportunities for children to learn about what ___29___ a desirable \nreputation and the kinds of strategies that are effective for ___30___ a good reputation in their social environment.  \nFive-year-olds aren’t just aware of their reputations, they also behave strategically to alter their outward image. They \nwill ___31___ their behaviour in order to appear moral or socially good in the eyes of key observers. While we know that \nadults use a large variety of attributes to manage and create impressions, we don’t yet know whether children ___32___ and \nuse the fact that different attributes are valu able at different times to different ___33___. It’s important for us to further \nconsider where in this process children succeed in controlling their reputation and where they ___34___.  \nA question to think about is, “What happens even earlier than age five?” Children don’t just show up to the first day of \nkindergarten and have the idea of reputation pop ___35___ into existence. The logical question to ask is, “What happens even \nearlier?”",
+      "wordBank": {
+        "A": "accepted",
+        "I": "samples",
+        "B": "audiences",
+        "J": "selected",
+        "C": "building",
+        "K": "solemn",
+        "D": "complex",
+        "L": "struggle",
+        "E": "constitutes",
+        "M": "suddenly",
+        "F": "deputies",
+        "N": "understand",
+        "G": "previously",
+        "O": "vary",
+        "H": "revolving"
+      },
+      "blanks": [
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35
+      ]
+    },
+    "matching": {
+      "kind": "matching",
+      "paragraphs": {
+        "A": "Recently, a leading design federation in the UK warned that the UK could face a creative skills shortage, after the latest figures revealed a drop of almost 10 percent in students studying Design and Technology. These figures showe d that the number of pupils that sat exams in Design and Technology fell 10 percent from 204,788 to 185,279 last year",
+        "B": "Chief executive John Kampfner of the Creative Industries Federation thinks that this drop in figures has worrying implications for the skills pipeline in Britain ’s hugely successful arts and creative industries. He said, “We already have skills shortages in many jobs such as animation (动画制作) and special effects.” He added: “Engineering, which requires a similar mix of creative and technical skills, also has recruitment problems.”",
+        "C": "Many other designers and architects have expressed concern over the future supply of home -grown talent for UK firms, and industry bodies have pointed out that there has been a lack of roots -level support. Ho wever, if these designers had visited the Design Museum shop in London earlier this year their fears may have been eased. With £10 to spend, they could have bought a fascinating children’s toy called “Dazzle Racer”. An automotive cylinder(圆柱体), it included a wind-up, elastic (有弹性的)-band-powered mechanism, minimal parts, all 100 percent recycled and lots of stickers. It was good fun, simple, eye-catching and very original",
+        "D": "Well you ’d expect the Design Museum to commission and make some interesting items, but this one was different. Designed by a group of six Year 9 and Year 10 boys from Finchley Catholic High School, the toy was the winning entry in the museum’s 2015 Design Ventura competition, which brings the business of design to life for students aged 13 to 16 by challenging them to develop a new creative, sustainable and commercially feasible product for the Design Museum shop and attracts hundreds of entries nationwide",
+        "E": "“We did Design Ventura in my previous school,” says Liam Hourican, Finchley Catholic High School’s design technology curriculum leader. “Then when I changed schools four years ago, I introduced it here because it helps to develop so many skills.”",
+        "F": "The theme for last year ’s competition was “Move”, and Hourican began with three gr oups working in lunch breaks and after school before selecting the group with the most innovative idea. Each participating school may submit just one proposal. “It’s the taking part and doing the work which is important,” he says. “And I never dreamt we’d win.”",
+        "G": "Catherine Ritman Smith, head of learning at the Design Museum, is expecting around 10,000 participants aged 13 to 16 to take part this year and says that the project — funded by Deutsche Bank as part of its youth engagement programme Born To Be — is the biggest event in the museum’s calendar. “We started Design Ventura with around 800 young people in 2010 and it has grown steadily since, ” she says. “Teachers like it because the skills are all transferable and it helps to validate the value of design as a subject,” she explains, telling me that nearly 600 schools have taken part so far",
+        "H": "So how does the competition work? A single-word theme is announced in the summer. This year it is “Change”. Schools work with groups to produce imaginative design ideas for a product in simple materials that could sell for £10 in the Design Museum Shop. Participating schools then register by November and eventually submit their design id ea. Along the way there is training and support for teachers and tutoring for students from designers. An additional bonus is when the winners see their design on sale in the spring of the following year",
+        "I": "Hourican and his pupils have happy memories of spending a whole day at the museum, having been selected as one of 10 shortlisted schools to present their idea to a panel of judges, including designer Jasper Conran. Then they worked with the Kin Design Studio in Shoreditch, met designers at their school and attended a lunch with Deutsche Bank employees. The students helped to make decisions and there were plenty of discussions — they changed the product’s name, for example",
+        "J": "“One of the really useful things about this competition,” says Hourican, “is that there’s a commercial element because the product is going on sale for real and the boys had to learn about budgeting and marketing, as well as designing their game.” Profits go to charity. “The winning team chooses where it wants the profits to go, ” says Ritman Smith. “The Finchley Catholic High School product raised about £1,000 for Great Ormond Street Hospital.” Winning entries in past years have included a make-your-own cloth kit called Dove Bunting and a threefold, wallet-sized travel game with goals at each end, called Badoiiing",
+        "K": "It costs the schools nothing to participate in Design Ventura; the professional designers provide their services for free. Among them are architect Asif Khan, a Design Museum trustee who has worked as designer-in-residence at the museum, helping emerging architects. He has recently been commissioned to design the new Museum of London building in Smithfield",
+        "L": "Another is television presenter and interior designer Naomi Cleaver, who is one of the compet ition’s judges. “I'm very keen to encourage young people, ” she says, observing that design brings together other subjects such as literature, art, history, geography and science. “Now that design education is limited in the curriculum, I’m all in favour of competitions such as Design Ventura, which helps to bring the standard curriculum to life,” says Cleaver. “And the judging day is terrific fun. Some of these students are very imaginative. One group presented their idea in the form of a puppet show and we see some marvelous demonstration models. “I’m always impressed by the levels of confidence and the support the students get from their teachers.”",
+        "M": "Ritman Smith adds: “Design technology has become a tricky subject to make a case for, and we’ve heard of departments closing in some schools. We find that if pupils take part in Design Ventura in Year Nine it can be the trigger which leads them to opt for it at General Certificate of Secondary Education, so we are helping to keep alive something which is crucial to industry and entrepreneurship.”"
+      },
+      "letters": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H",
+        "I",
+        "J",
+        "K",
+        "L",
+        "M"
+      ]
+    },
+    "passage1": {
+      "kind": "passage",
+      "text": "New research suggests that pandas may be at risk of dying out because they are too comfortable. Experts say too much \nhappiness can stop the bears from searching for new mates.  \nEnvironmentalists have long believed that building roads or homes near the bears may threaten their survival by \n“reducing or fragmenting their natural habitats”, The Times reported. But the new research suggests that a “modest degree of \ndiscomfort and fragmentation” may actually help preserve panda populations.  \nThe research was conducted by scientists from Michigan State University. It concluded that pandas fail to wander off in \nsearch of new mates if they find their habitat too comfortable, resulting in a lack of vital genetic diversity.  \nFor their study — outlined in a paper in the journal Conservation Biology  — the team looked at genetic diversity and \nspread among a Chinese panda population. The ideal level of perfectly livable habitat was found to be only 80% of an area, \nwith the remainder either too harsh or too affected by human activity.  \nThe experts concluded that pandas should ideally “be happy enough to thrive, but not so content that they don’t want to \nmove around and find new mates”.  \nTheir conclusions about what The Guardian described as this “sweet spot” are in line with the so -called Goldilocks \nprinciple: that there can be just the right amount of something. The concept has been applied to a wide range of disciplines,  \nfrom developmental psychology to economics and engineering.  \nClaudio Sillero, a professor of conservation biology at Oxford University, told the newspaper that the new findings could \nhave implications beyond panda conservation.  \n“Most large animals that eat meat live in increasingly fragmented landscapes,” said Sillero, who was not involved in the \nresearch. “It may well be that the messy nature of their relationship with human efforts induces more animals to scatter or \ntravel further, and might result in greater genetic connectivity and enhanced population persistence.”  \nThe most recent count of pandas found that there were more than 1,800 left in the wild, putting them on the list of \nvulnerable, but not endangered, species."
+    },
+    "passage2": {
+      "kind": "passage",
+      "text": "With those born with natural talents, it feels as if they excel  without really trying. But what about those of us who don ’t \nhave a natural talent? We’ve been told all our lives that if you work hard, you too can succeed. But with the release of Angela \nDuckworth’s Grit, we are given a new key to success.  \n“As much as talent counts, effort counts twice,” says Duckworth in Grit. She introduces a new concept that talent may be \noverrated, and if you want real success, what you need is grit the perfect combination of passion and persistence. Even if you \nhave natural talent it’s nothing without grit.  \nDuckworth says grit is the difference between success and failure. A person who has grit is more likely to succeed than a \nperson who does not. When we think about attaining success — whether it’s landing that job or learning that  new skill — \nour thoughts are immediately burdened by all the things we must first learn. If you want that new job, you have to learn the \njob skills, then the interview skills, then the dress part  — and you must be perfect at all of  them. Grit is different because it \ntells us that perfection isn’t the goal.  \nGrit lifts the unreasonable expectations off our shoulders. Grit tells us that the door is open wider than we first thought \npossible. Grit allows us to redefine our goals. Think about it: what’s something you ’ve always wanted to do, but gave up \nbecause you “don’t have the skills for it”? What’s something you love but aren’t good at?  \nThe real workings of grit are to have sustainable passion and continue to try. Effort means more than yo ur natural ability. \nEven if you haven’t mastered a skill, grit tells you that you can still succeed if you can transform your passion into action. In \na way, Duckworth is giving new hope to people who have shut the doors on their dreams. She is saying it is possible that you \ncan accomplish anything. If at first you fail, then try one more time with grit."
+    }
+  },
+  "warnings": []
+}

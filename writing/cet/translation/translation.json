@@ -1,0 +1,244 @@
+{
+  "topics": [
+    {
+      "id": "festival",
+      "name": "传统节日与民俗",
+      "en": "Traditional Festivals",
+      "intro": "春节、端午、中秋是四六级翻译出场率最高的主题，重点记熟节日名、习俗动词和「象征着……」的常用句型。",
+      "terms": [
+        { "cn": "农历 / 阴历", "en": "the lunar calendar" },
+        { "cn": "家庭团聚", "en": "family reunion" },
+        { "cn": "贴春联", "en": "put up Spring Festival couplets" },
+        { "cn": "年夜饭", "en": "New Year's Eve dinner" },
+        { "cn": "赛龙舟", "en": "dragon boat racing" },
+        { "cn": "赏月", "en": "admire the full moon" },
+        { "cn": "象征团圆与美满", "en": "symbolize reunion and harmony" },
+        { "cn": "代代相传", "en": "be passed down from generation to generation" }
+      ],
+      "practices": [
+        {
+          "lv": 4,
+          "title": "中秋节与赏月习俗",
+          "cn": "中秋节是中国最重要的传统节日之一，通常在农历八月十五庆祝。这一天，无论离家多远，人们都会尽量赶回家与亲人团聚。夜晚，全家人一起品尝月饼、欣赏明月，寄托对幸福生活的祝愿。",
+          "ref": "The Mid-Autumn Festival is one of the most important traditional festivals in China, usually celebrated on the 15th day of the eighth lunar month. On this day, no matter how far away from home they are, people try their best to return and reunite with their families. At night, the whole family gathers to enjoy mooncakes and admire the bright full moon, expressing their wishes for a happy life.",
+          "tips": [
+            "「在农历八月十五」固定译为 on the 15th day of the eighth lunar month。",
+            "「无论离家多远」用 no matter how far away from home they are。",
+            "「寄托对……的祝愿」用非谓语 expressing their wishes for... 收尾最自然。"
+          ]
+        },
+        {
+          "lv": 6,
+          "title": "春节文化的当代传承",
+          "cn": "随着生活方式的变化，越来越多中国家庭开始以新颖的方式庆祝春节。除了贴春联、吃年夜饭等传统习俗，许多人选择在假期举家出游，或通过手机向远方亲友发送电子红包。然而，无论形式如何演变，团圆与感恩始终是春节不变的核心。",
+          "ref": "With changes in lifestyle, an increasing number of Chinese families have begun celebrating the Spring Festival in novel ways. Apart from traditional customs such as putting up Spring Festival couplets and having New Year's Eve dinner, many people choose to travel with their families during the holiday or send digital red envelopes to distant relatives and friends via smartphones. However, no matter how the forms evolve, family reunion and gratitude always remain the unchanged core of the festival.",
+          "tips": [
+            "「随着……的变化」用 With changes in... 开头简洁地道。",
+            "「电子红包」译为 digital red envelopes；「举家出游」译为 travel with their families。",
+            "「不变的核心」可用 the unchanged core / the enduring essence。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "transport",
+      "name": "高铁与现代基建",
+      "en": "High-Speed Rail & Infrastructure",
+      "intro": "高铁、港珠澳大桥、新能源交通是近几年真题热词，常考数字表达、被动语态和「大大缩短了……时间」类句型。",
+      "terms": [
+        { "cn": "高速铁路网", "en": "high-speed railway network" },
+        { "cn": "基础设施建设", "en": "infrastructure construction" },
+        { "cn": "大幅缩短出行时间", "en": "significantly shorten travel time" },
+        { "cn": "连接主要城市", "en": "connect major cities" },
+        { "cn": "促进区域经济发展", "en": "boost regional economic development" },
+        { "cn": "便捷又环保", "en": "convenient and eco-friendly" },
+        { "cn": "位居世界第一", "en": "rank first in the world" },
+        { "cn": "自主研发", "en": "independently developed" }
+      ],
+      "practices": [
+        {
+          "lv": 4,
+          "title": "中国高铁的发展",
+          "cn": "过去十余年间，中国建成了世界上规模最大的高速铁路网。高铁不仅大大缩短了城市之间的出行时间，也极大地方便了人们的日常工作和旅游。如今，乘坐高铁出行已成为越来越多中国人的首选。",
+          "ref": "Over the past decade or so, China has built the world's largest high-speed railway network. High-speed trains have not only significantly shortened travel time between cities, but also brought great convenience to people's daily work and travel. Today, traveling by high-speed rail has become the first choice for an increasing number of Chinese people.",
+          "tips": [
+            "「过去十余年间」用 Over the past decade or so，主句配现在完成时 has built。",
+            "「不仅……而且……」用 not only... but also... 连接两个并列谓语。",
+            "「成为首选」译为 become the first choice / top preference。"
+          ]
+        },
+        {
+          "lv": 6,
+          "title": "城市轨道交通与绿色出行",
+          "cn": "为缓解日益严重的交通拥堵，中国众多大中城市加大了对地铁和公交系统的投入。完善的公共交通网络使居民能够更快捷地往返于居住区与商业中心，同时有效降低了碳排放。绿色出行正逐渐成为现代城市生活的新风尚。",
+          "ref": "To ease increasingly severe traffic congestion, many large and medium-sized Chinese cities have increased investment in subway and bus systems. A well-developed public transit network enables residents to commute more efficiently between residential areas and business centers while effectively reducing carbon emissions. Green travel is gradually becoming a new trend in modern urban life.",
+          "tips": [
+            "「缓解交通拥堵」固定搭配 ease / alleviate traffic congestion。",
+            "「往返于 A 与 B」用 commute between A and B 比 go back and forth 更地道。",
+            "「新风尚」可译为 a new trend / a new fashion。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "digital",
+      "name": "数字经济与移动生活",
+      "en": "Digital Economy & Mobile Life",
+      "intro": "移动支付、网购、外卖、在线教育几乎隔一两年就会考一次，注意把中文里的无主句转化成英文的清晰主语。",
+      "terms": [
+        { "cn": "移动支付", "en": "mobile payment" },
+        { "cn": "扫码付款", "en": "pay by scanning a QR code" },
+        { "cn": "电子商务", "en": "e-commerce" },
+        { "cn": "直播带货", "en": "livestreaming e-commerce" },
+        { "cn": "足不出户", "en": "without leaving home" },
+        { "cn": "无现金社会", "en": "a cashless society" },
+        { "cn": "提高生活效率", "en": "improve the efficiency of daily life" },
+        { "cn": "数字鸿沟", "en": "the digital divide" }
+      ],
+      "practices": [
+        {
+          "lv": 4,
+          "title": "移动支付的普及",
+          "cn": "如今在中国，出门不带现金早已不是新鲜事。无论是逛超市、坐公交，还是在街边买早餐，人们只需用手机扫一下二维码就能完成付款。移动支付不仅省去了找零的麻烦，也让消费变得更加高效安全。",
+          "ref": "Nowadays in China, going out without cash is no longer anything new. Whether shopping in a supermarket, taking a bus, or buying breakfast at a street stall, people can complete payment simply by scanning a QR code with their smartphones. Mobile payment not only saves the trouble of making change, but also makes consumption more efficient and secure.",
+          "tips": [
+            "「无论是 A、B 还是 C」用 Whether doing A, doing B, or doing C 非常紧凑。",
+            "「省去找零的麻烦」译为 save the trouble of making change。",
+            "「完成付款」译为 complete payment / pay for goods。"
+          ]
+        },
+        {
+          "lv": 6,
+          "title": "数字技术赋能乡村振兴",
+          "cn": "随着农村互联网基础设施不断完善，电子商务和直播带货为农产品打开了更广阔的市场。过去因交通不便而难以销往外地的特色水果和手工艺品，如今可以直接送到全国各地消费者手中。数字经济正在为乡村振兴注入新的活力。",
+          "ref": "With the continuous improvement of rural internet infrastructure, e-commerce and livestreaming sales have opened up broader markets for agricultural products. Specialty fruits and handicrafts that were once hard to sell outside due to inconvenient transportation can now be delivered directly to consumers across the country. The digital economy is injecting new vitality into rural revitalization.",
+          "tips": [
+            "中文长定语「过去因……而难以销往外地的」放英文里拆成 that 引导的定语从句。",
+            "「为……注入新活力」高频表达：inject new vitality into...。",
+            "「乡村振兴」标准译法为 rural revitalization。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ecology",
+      "name": "生态保护与绿色发展",
+      "en": "Ecology & Green Development",
+      "intro": "植树造林、垃圾分类、新能源、保护野生动物都是常考话题，重点掌握因果连接和「既要……又要……」的平衡表达。",
+      "terms": [
+        { "cn": "生态保护", "en": "ecological conservation" },
+        { "cn": "可持续发展", "en": "sustainable development" },
+        { "cn": "清洁能源", "en": "clean / renewable energy" },
+        { "cn": "垃圾分类", "en": "waste sorting / garbage classification" },
+        { "cn": "植树造林", "en": "afforestation / tree planting" },
+        { "cn": "改善空气质量", "en": "improve air quality" },
+        { "cn": "人与自然和谐共生", "en": "harmony between humanity and nature" },
+        { "cn": "采取切实措施", "en": "take concrete measures" }
+      ],
+      "practices": [
+        {
+          "lv": 4,
+          "title": "城市垃圾分类",
+          "cn": "近年来，中国许多城市开始全面推行垃圾分类，以减少环境污染并提高资源回收率。社区里设置了不同颜色的垃圾桶，志愿者也经常向居民讲解分类方法。虽然一开始有些不习惯，但越来越多的人已经把垃圾分类当成日常习惯。",
+          "ref": "In recent years, many Chinese cities have implemented comprehensive waste sorting to reduce environmental pollution and raise resource recycling rates. Color-coded bins have been placed in communities, and volunteers often explain sorting rules to residents. Although it felt unfamiliar at first, more and more people have turned waste sorting into a daily habit.",
+          "tips": [
+            "「不同颜色的垃圾桶」可用 color-coded bins 或 bins of different colors。",
+            "「把 A 变成 B」用 turn A into B。",
+            "注意「虽然……但是……」在英文里 Although 和 but 不能同时出现。"
+          ]
+        },
+        {
+          "lv": 6,
+          "title": "新能源转型与减碳",
+          "cn": "为应对气候变化，中国正加快推进风能、太阳能等可再生能源的建设。与此同时，新能源汽车产销量连续多年稳居全球前列，逐步替代传统燃油车。这些努力不仅改善了生态环境，也推动了绿色产业的蓬勃发展。",
+          "ref": "To address climate change, China is accelerating the development of renewable energy sources such as wind and solar power. Meanwhile, the production and sales of new energy vehicles have ranked among the top globally for consecutive years, gradually replacing traditional fuel cars. These efforts have not only improved the ecological environment, but also driven the booming growth of green industries.",
+          "tips": [
+            "「应对气候变化」常用 address / tackle climate change。",
+            "「连续多年稳居全球前列」译为 have ranked among the top globally for consecutive years。",
+            "「推动……蓬勃发展」可用 drive the booming growth of...。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "culture",
+      "name": "茶食文化与非遗传承",
+      "en": "Tea, Cuisine & Cultural Heritage",
+      "intro": "中国菜、茶文化、书法、京剧、丝绸瓷器属于经典文化翻译题，专有名词别硬翻，可以用拼音加简短解释。",
+      "terms": [
+        { "cn": "非物质文化遗产", "en": "intangible cultural heritage" },
+        { "cn": "悠久的历史", "en": "a long history dating back to..." },
+        { "cn": "以……而闻名", "en": "be renowned / famous for" },
+        { "cn": "色香味俱全", "en": "appeal to the eyes, nose, and palate" },
+        { "cn": "以茶会友", "en": "make friends over a cup of tea" },
+        { "cn": "精湛的工艺", "en": "exquisite craftsmanship" },
+        { "cn": "走向世界", "en": "gain global popularity" },
+        { "cn": "文化自信", "en": "cultural confidence" }
+      ],
+      "practices": [
+        {
+          "lv": 4,
+          "title": "中国茶文化",
+          "cn": "中国是茶的故乡，饮茶习俗已有数千年历史。不同地区出产不同种类的茶叶，如绿茶、红茶和乌龙茶，各具风味。对中国人而言，泡一壶好茶招待客人不仅是一种礼节，更表达了热情与尊重。",
+          "ref": "China is the birthplace of tea, with tea-drinking customs dating back thousands of years. Different regions produce different varieties of tea, such as green tea, black tea, and oolong tea, each with its own unique flavor. For Chinese people, brewing a pot of fine tea for guests is not only a form of etiquette, but also an expression of warmth and respect.",
+          "tips": [
+            "注意「红茶」在英文里是 black tea，千万别写成 red tea！",
+            "「已有数千年历史」用 with ... dating back thousands of years 很加分。",
+            "「泡茶」用 brew / make tea。"
+          ]
+        },
+        {
+          "lv": 6,
+          "title": "非遗在年轻人中焕发新生",
+          "cn": "过去，许多传统手工艺因制作周期长、受众有限而面临失传的风险。近年来，借助短视频平台和文创产品设计，剪纸、刺绣、景德镇陶瓷等非遗项目重新吸引了大量年轻人的目光。传统技艺与现代审美的结合，让古老文化焕发出新的生机。",
+          "ref": "In the past, many traditional handicrafts faced the risk of dying out due to long production cycles and limited audiences. In recent years, with the help of short-video platforms and cultural creative product design, intangible cultural heritage items such as paper-cutting, embroidery, and Jingdezhen porcelain have regained the attention of young people. The integration of traditional craftsmanship and modern aesthetics has breathed new life into ancient culture.",
+          "tips": [
+            "「面临失传风险」译为 face the risk of dying out / disappearing。",
+            "「文创产品」译为 cultural creative products。",
+            "「焕发新生机」地道表达：breathe new life into...。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "education",
+      "name": "教育、阅读与健康生活",
+      "en": "Education, Reading & Wellness",
+      "intro": "全民阅读、校园体育、终身学习、中医药养生也是高频题材，多用动名词作主语和状语从句，句子会通顺很多。",
+      "terms": [
+        { "cn": "全民阅读", "en": "nationwide reading" },
+        { "cn": "终身学习", "en": "lifelong learning" },
+        { "cn": "公共图书馆", "en": "public libraries" },
+        { "cn": "强身健体", "en": "build up physical fitness" },
+        { "cn": "平衡工作与生活", "en": "strike a balance between work and life" },
+        { "cn": "中医", "en": "Traditional Chinese Medicine (TCM)" },
+        { "cn": "预防胜于治疗", "en": "prevention is better than cure" },
+        { "cn": "开阔视野", "en": "broaden one's horizons" }
+      ],
+      "practices": [
+        {
+          "lv": 4,
+          "title": "全民健身与校园运动",
+          "cn": "近年来，越来越多中国人开始重视体育锻炼，把跑步、打球和太极拳融入日常生活。各地新建了不少免费开放的体育公园和健身步道，让居民下楼就能运动。坚持锻炼不仅有助于强身健体，还能有效缓解学习和工作压力。",
+          "ref": "In recent years, more and more Chinese people have attached importance to physical exercise, integrating running, ball games, and Tai Chi into their daily routines. Many free sports parks and fitness trails have been built across the country, enabling residents to work out right near their homes. Regular exercise not only helps build up physical fitness, but also effectively relieves study and work stress.",
+          "tips": [
+            "「重视」用 attach importance to... 比 pay attention to 更亮眼。",
+            "「免费开放的」译为 open to the public for free 或 free。",
+            "「坚持锻炼」用 Regular exercise 作主语，简洁明了。"
+          ]
+        },
+        {
+          "lv": 6,
+          "title": "数字时代的深度阅读",
+          "cn": "尽管手机阅读让获取信息变得前所未有的便捷，碎片化浏览却容易让人难以静心思考。为此，许多城市修建了设计精美的社区书屋，并定期举办读书分享会，鼓励市民重拾纸质书阅读。培养深度阅读的习惯，不仅能拓宽知识面，也有助于提升独立思考能力。",
+          "ref": "Although reading on smartphones has made accessing information more convenient than ever, fragmented browsing often makes it hard to think deeply. To address this, many cities have built well-designed community reading rooms and regularly hold book-sharing events to encourage citizens to pick up printed books again. Cultivating the habit of deep reading not only expands one's knowledge, but also helps enhance independent thinking.",
+          "tips": [
+            "「前所未有的便捷」译为 more convenient than ever。",
+            "「为此」承接前文问题，用 To address this / To this end 非常自然。",
+            "「培养……习惯」固定搭配 cultivate / develop the habit of...。"
+          ]
+        }
+      ]
+    }
+  ]
+}

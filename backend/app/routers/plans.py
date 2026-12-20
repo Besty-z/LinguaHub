@@ -24,6 +24,7 @@ from ..schemas import (
 )
 from ..services.numbering import next_business_no
 from ..services.plan_generator import generate_activities
+from ..services.engagement import record_study_day
 from .common import get_learner
 
 router = APIRouter(prefix="/api", tags=["学习计划"])
@@ -250,6 +251,14 @@ def update_activity(
     if activity is None:
         raise HTTPException(status_code=404, detail="计划活动不存在")
     activity.status = payload.status
+    if payload.status == "completed":
+        record_study_day(
+            db,
+            learner.id,
+            minutes=plan.daily_minutes,
+            points=min(100, max(10, plan.daily_minutes // 3)),
+            source="plan_activity",
+        )
     db.commit()
     db.refresh(activity)
     return _activity_payload(activity)

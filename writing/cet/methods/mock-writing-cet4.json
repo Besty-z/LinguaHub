@@ -1,0 +1,50 @@
+{
+  "papers": [
+    {
+      "id": "c4-mock-a",
+      "lv": 4,
+      "title": "CET-4 全真模拟卷 A",
+      "subtitle": "按 2024 年真题结构编写 · 125 分钟",
+      "minutes": 125,
+      "parts": [
+        {
+          "id": "writing",
+          "kind": "writing",
+          "title": "Part I  Writing",
+          "minutes": 30,
+          "instruction": "Directions: For this part, you are allowed 30 minutes to write an essay on the importance of time management for college students. You should write at least 120 words but no more than 180 words.",
+          "prompt": "Write an essay entitled “The Importance of Time Management”. Explain why managing time well matters in college life, and offer two practical suggestions. 不少于 120 词，不超过 180 词。",
+          "reference": "College offers young people an unusual amount of freedom, and that freedom is easy to waste. Learning to manage time is therefore one of the most useful lessons a student can take from campus life.\n\nGood time management turns vague intentions into visible progress. A student who plans the week ahead can set aside steady hours for reading, exercise and rest instead of rushing through assignments the night before they are due. Such a rhythm also lowers stress, because the mind is no longer haunted by work that was never scheduled.\n\nTwo simple habits make a difference. First, write down three priorities each morning and finish them before opening social media. Second, review the plan every Sunday and adjust it honestly. Time is the one resource that cannot be stored for later, and whoever learns to spend it wisely at college will carry that advantage into every job afterwards.",
+          "tips": [
+            "开头用一两句话直接点明观点：大学的自由容易被浪费，时间管理因此是必修课，不要花太多笔墨铺垫。",
+            "主体段按「计划—执行—减压」的逻辑展开，用提前安排阅读时间、不临时赶作业这类具体场景支撑，避免空谈。",
+            "结尾给出两条可操作的建议（每天三件事、每周复盘），并用 cannot be stored for later 这类凝练表达收束全文。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c4-mock-b",
+      "lv": 4,
+      "title": "CET-4 全真模拟卷 B",
+      "subtitle": "按 2024 年真题结构编写 · 125 分钟",
+      "minutes": 125,
+      "parts": [
+        {
+          "id": "writing",
+          "kind": "writing",
+          "title": "Part I  Writing",
+          "minutes": 30,
+          "instruction": "Directions: For this part, you are allowed 30 minutes to write an essay on the importance of face-to-face communication in the digital age. You should write at least 120 words but no more than 180 words.",
+          "prompt": "Write an essay entitled “The Importance of Face-to-Face Communication”. State why real conversations still matter, and suggest how students can keep them in daily life. 不少于 120 词，不超过 180 词。",
+          "reference": "Smartphones allow us to reach a friend on the other side of the world in a second, yet many people now feel lonelier than ever. The convenience of digital contact has not replaced the value of talking face to face.\n\nA real conversation carries information that a screen cannot deliver. Tone of voice, a pause, a change of expression — these tell us how the other person really feels, and they let us respond with sympathy rather than with a carefully edited reply. When a classmate is worried about an exam or a friend has lost a relative, a text message can seem almost cold, while sitting together for half an hour can be a genuine comfort.\n\nThis does not mean abandoning our phones. It means protecting a little time for meals without screens, for walking home together, for asking a question and waiting for the answer. These small habits keep friendships alive, and they remind us that communication is not only the exchange of words but the sharing of attention.",
+          "tips": [
+            "开头用对比切入：手机让联系更便捷，但孤独感并未减少，从而自然引出面对面交流的价值。",
+            "主体段抓住「屏幕无法传递的信息」这一核心，用语气、停顿、表情等细节说明，再举安慰同学或朋友的具体例子。",
+            "结尾不要空喊口号，落到「无屏幕的一餐、一起走回家」等可操作的小习惯，并用 the sharing of attention 提升立意。"
+          ]
+        }
+      ]
+    }
+  ]
+}
