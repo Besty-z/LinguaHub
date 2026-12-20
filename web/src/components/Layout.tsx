@@ -1,4 +1,5 @@
-import { Navigate, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { useState } from 'react'
+import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   BookOpen,
   BookMarked,
@@ -9,8 +10,10 @@ import {
   GraduationCap,
   Headphones,
   Layers,
+  Menu,
   Plus,
   PenTool,
+  X,
 } from 'lucide-react'
 import { t } from '../i18n'
 
@@ -35,66 +38,117 @@ const LEARNING_NAV = [
 ]
 
 export default function Layout() {
-  if (!localStorage.getItem('linguahub:session')) return <Navigate to="/login" replace />
+  const location = useLocation()
   const navigate = useNavigate()
+  const [menuOpen, setMenuOpen] = useState(false)
+  const onHome = location.pathname === '/'
+  if (!localStorage.getItem('linguahub:session')) return <Navigate to="/login" replace />
+
   const session = JSON.parse(localStorage.getItem('linguahub:session') || '{}') as { role?: string; account?: string }
-  const linkBase =
-    'inline-flex items-center gap-1.5 rounded-md px-2 sm:px-3 py-1.5 text-sm transition'
+  const linkBase = 'inline-flex items-center gap-1.5 rounded-md px-2 sm:px-3 py-1.5 text-sm transition'
   const linkActive = `${linkBase} bg-brand-50 text-brand-700`
   const linkInactive = `${linkBase} text-slate-600 hover:bg-slate-100 hover:text-slate-900`
+  const logout = () => {
+    localStorage.removeItem('linguahub:session')
+    localStorage.removeItem('linguahub:token')
+    navigate('/login', { replace: true })
+  }
 
   return (
     <div className="min-h-full flex flex-col">
-      <header className="sticky top-0 z-10 bg-white/90 backdrop-blur border-b border-slate-200">
-        <div className="max-w-5xl mx-auto px-4 h-14 flex items-center gap-4">
-          <NavLink to="/" className="flex items-center gap-2 font-bold text-brand-700">
-            <BookOpen className="w-5 h-5" />
-            <span>{t('app.title')}</span>
-            <span className="hidden md:inline text-xs text-slate-400 font-normal">
-              {t('app.subtitle')}
-            </span>
-          </NavLink>
+      {onHome ? (
+        <div className="fixed left-3 top-3 z-30">
+          <button
+            type="button"
+            onClick={() => setMenuOpen((value) => !value)}
+            aria-label={menuOpen ? '收起菜单' : '打开菜单'}
+            className="flex items-center gap-1.5 rounded-sm border border-[#d8c9a2] bg-[rgba(251,246,233,0.95)] px-2.5 py-1.5 text-sm text-[#4a3b22] shadow-sm transition hover:border-[#a8945f]"
+          >
+            {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            <span>{menuOpen ? '收起' : '菜单'}</span>
+          </button>
 
-          <nav className="flex items-center gap-1 ml-auto text-sm flex-wrap">
-            <span data-testid="session-role" className="hidden sm:inline text-xs text-slate-500">{session.role} · {session.account}</span>
-            <button onClick={() => { localStorage.removeItem('linguahub:session'); localStorage.removeItem('linguahub:token'); navigate('/login', { replace: true }) }} className={linkInactive}>退出</button>
-            {PLAN_NAV.map((item) => {
-              const Icon = item.icon
-              return (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  end={item.end}
-                  className={({ isActive }) => (isActive ? linkActive : linkInactive)}
-                >
-                  <Icon className="w-4 h-4" />
-                  <span className="hidden sm:inline">{item.label}</span>
-                </NavLink>
-              )
-            })}
-            <span className="w-px h-5 bg-slate-200 mx-1 hidden md:inline" />
-            {LEARNING_NAV.map((item) => {
-              const Icon = item.icon
-              return (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  className={({ isActive }) => (isActive ? linkActive : linkInactive)}
-                >
-                  <Icon className="w-4 h-4" />
-                  <span className="hidden md:inline">{item.label}</span>
-                </NavLink>
-              )
-            })}
-          </nav>
+          {menuOpen && (
+            <nav className="mt-2 w-56 rounded-sm border border-[#d8c9a2] bg-[rgba(251,246,233,0.97)] p-2 shadow-lg">
+              <div className="mb-2 border-b border-[#e3d7ba] px-2 pb-2 text-xs text-[#8a7a4e]">
+                {session.role} · {session.account}
+              </div>
+              {[...PLAN_NAV, ...LEARNING_NAV].map((item) => {
+                const Icon = item.icon
+                return (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    end={(item as { end?: boolean }).end}
+                    onClick={() => setMenuOpen(false)}
+                    className={({ isActive }) =>
+                      'flex items-center gap-2 rounded-sm px-2 py-1.5 text-sm ' +
+                      (isActive ? 'bg-[#efe6cf] text-[#4a3b22]' : 'text-[#5d5544] hover:bg-[#f3ecda]')
+                    }
+                  >
+                    <Icon className="h-4 w-4 text-[#7d8a5c]" />
+                    {item.label}
+                  </NavLink>
+                )
+              })}
+              <button
+                type="button"
+                onClick={logout}
+                className="mt-1 flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm text-[#5d5544] hover:bg-[#f3ecda]"
+              >
+                <X className="h-4 w-4 text-[#7d8a5c]" /> 退出登录
+              </button>
+            </nav>
+          )}
         </div>
-      </header>
-      <main className="flex-1 max-w-5xl w-full mx-auto px-4 py-6">
+      ) : (
+        <header className="sticky top-0 z-10 border-b border-slate-200 bg-white/90 backdrop-blur">
+          <div className="max-w-5xl mx-auto px-4 h-14 flex items-center gap-4">
+            <NavLink to="/" className="flex items-center gap-2 font-bold text-brand-700">
+              <BookOpen className="w-5 h-5" />
+              <span>{t('app.title')}</span>
+              <span className="hidden md:inline text-xs text-slate-400 font-normal">{t('app.subtitle')}</span>
+            </NavLink>
+
+            <nav className="flex items-center gap-1 ml-auto text-sm flex-wrap">
+              <span data-testid="session-role" className="hidden sm:inline text-xs text-slate-500">
+                {session.role} · {session.account}
+              </span>
+              <button onClick={logout} className={linkInactive}>
+                退出
+              </button>
+              {PLAN_NAV.map((item) => {
+                const Icon = item.icon
+                return (
+                  <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => (isActive ? linkActive : linkInactive)}>
+                    <Icon className="w-4 h-4" />
+                    <span className="hidden sm:inline">{item.label}</span>
+                  </NavLink>
+                )
+              })}
+              <span className="w-px h-5 bg-slate-200 mx-1 hidden md:inline" />
+              {LEARNING_NAV.map((item) => {
+                const Icon = item.icon
+                return (
+                  <NavLink key={item.to} to={item.to} className={({ isActive }) => (isActive ? linkActive : linkInactive)}>
+                    <Icon className="w-4 h-4" />
+                    <span className="hidden md:inline">{item.label}</span>
+                  </NavLink>
+                )
+              })}
+            </nav>
+          </div>
+        </header>
+      )}
+
+      <main className={onHome ? 'flex-1 w-full' : 'flex-1 max-w-5xl w-full mx-auto px-4 py-6'}>
         <Outlet />
       </main>
-      <footer className="border-t border-slate-200 py-4 text-center text-xs text-slate-400">
-        LinguaHub · 资料仅登记来源与链接，不复制未授权原文
-      </footer>
+      {!onHome && (
+        <footer className="border-t border-slate-200 py-4 text-center text-xs text-slate-400">
+          LinguaHub · 资料仅登记来源与链接，不复制未授权原文
+        </footer>
+      )}
     </div>
   )
 }

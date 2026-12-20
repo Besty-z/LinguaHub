@@ -1,6 +1,6 @@
 /* 全局视觉变量：与 Bootstrap 主题配合，避免页面各自硬编码颜色 */
 :root {
-  --lh-bg: #f5f7fa;
+  --lh-bg: #f6efe0;
   --lh-ink: #1f2937;
   --lh-muted: #6b7280;
   --lh-primary: #3b5bdb;
