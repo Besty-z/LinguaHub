@@ -16,7 +16,6 @@ import {
   Plus,
   PenTool,
   Trophy,
-  UserRound,
   Sun,
   X,
 } from 'lucide-react'
@@ -78,7 +77,11 @@ export default function Layout() {
       {/* 首页是不透明全屏层，花瓣在 HomePage 内部单独挂一份 */}
       {!onHome && <PetalBackdrop />}
       {onHome ? (
-        <div className="fixed left-3 top-3 z-30">
+        <div
+          className="fixed left-3 top-3 z-30"
+          onMouseEnter={() => setMenuOpen(true)}
+          onMouseLeave={() => setMenuOpen(false)}
+        >
           <button
             type="button"
             onClick={() => setMenuOpen((value) => !value)}
@@ -102,7 +105,7 @@ export default function Layout() {
                   (isActive ? 'bg-[#efe6cf] text-[#4a3b22]' : 'text-[#5d5544] hover:bg-[#f3ecda]')
                 }
               >
-                <UserRound className="h-4 w-4 text-[#7d8a5c]" /> 我的
+                <span className="text-sm leading-none" style={{ fontSize: 18 }}>{localStorage.getItem('linguahub:avatar') || '👤'}</span> 我的
               </NavLink>
               <button type="button" onClick={toggleTheme} aria-label={theme === 'dark' ? '切换到浅色模式' : '切换到夜间模式'} className="flex items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-[#5d5544] hover:bg-[#f3ecda]">
                 {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}{theme === 'dark' ? '浅色模式' : '夜间模式'}
@@ -136,7 +139,7 @@ export default function Layout() {
           )}
         </div>
       ) : (
-        <header className="sticky top-0 z-10 bg-white/90 backdrop-blur border-b border-slate-200">
+        <header className="app-header sticky top-0 z-10 bg-white/90 backdrop-blur border-b border-slate-200">
           <div className="max-w-5xl mx-auto w-full px-4 min-h-14 flex items-center gap-3">
             <button
               type="button"
@@ -161,7 +164,7 @@ export default function Layout() {
                 {session.role} · {session.account}
               </span>
               <NavLink to="/me" aria-label="我的" className={({ isActive }) => (isActive ? linkActive : linkInactive)}>
-                <UserRound className="w-4 h-4" />
+                <span style={{ fontSize: 16 }}>{localStorage.getItem('linguahub:avatar') || '👤'}</span>
                 <span className="hidden sm:inline">我的</span>
               </NavLink>
               <button type="button" onClick={toggleTheme} aria-label={theme === 'dark' ? '切换到浅色模式' : '切换到夜间模式'} title={theme === 'dark' ? '浅色模式' : '夜间模式'} className={linkInactive}>
