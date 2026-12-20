@@ -21,6 +21,7 @@ import {
   X,
 } from 'lucide-react'
 import { t } from '../i18n'
+import PetalBackdrop from './PetalBackdrop'
 import PracticeSidebar, { type PracticeSkill } from './PracticeSidebar'
 import { useTheme } from '../theme/context'
 
@@ -73,7 +74,9 @@ export default function Layout() {
   }
 
   return (
-    <div className="min-h-full flex flex-col">
+    <div className="min-h-full flex flex-col relative">
+      {/* 首页是不透明全屏层，花瓣在 HomePage 内部单独挂一份 */}
+      {!onHome && <PetalBackdrop />}
       {onHome ? (
         <div className="fixed left-3 top-3 z-30">
           <button
@@ -202,12 +205,18 @@ export default function Layout() {
         </header>
       )}
 
-      <main className={onHome ? 'flex-1 w-full' : 'flex-1 max-w-5xl w-full mx-auto px-4 py-6'}>
+      <main
+        className={
+          onHome
+            ? 'flex-1 w-full relative z-10'
+            : 'flex-1 max-w-5xl w-full mx-auto px-4 py-6 relative z-10'
+        }
+      >
         <Outlet />
       </main>
       {practiceSkill && <PracticeSidebar skill={practiceSkill} />}
       {!onHome && (
-        <footer className="border-t border-slate-200 py-4 text-center text-xs text-slate-400">
+        <footer className="relative z-10 border-t border-slate-200 py-4 text-center text-xs text-slate-400">
           LinguaHub · 资料仅登记来源与链接，不复制未授权原文
         </footer>
       )}

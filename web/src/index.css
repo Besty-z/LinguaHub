@@ -8,6 +8,43 @@ body {
   color: #1f2937;
 }
 
+/* 花瓣下落：整体从屏幕上方飘到下方，横向摆动与自转交给 .petal-sway */
+@keyframes petal-fall {
+  from {
+    transform: translate3d(0, -14vh, 0);
+  }
+  to {
+    transform: translate3d(0, 114vh, 0);
+  }
+}
+
+@keyframes petal-sway {
+  0% {
+    transform: translateX(-12px) rotate(-8deg);
+  }
+  50% {
+    transform: translateX(12px) rotate(10deg);
+  }
+  100% {
+    transform: translateX(-12px) rotate(-8deg);
+  }
+}
+
+.petal-fall {
+  will-change: transform;
+}
+
+.petal-sway {
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .petal-fall,
+  .petal-sway {
+    animation: none !important;
+  }
+}
+
 @layer components {
   .home-chip {
     transition: background 0.15s ease, border-color 0.15s ease;

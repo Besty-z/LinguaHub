@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { examLabel } from '../plans/mapper'
 import { usePlanContext } from '../plans/context'
 import HomeEngagementWidget from '../components/HomeEngagementWidget'
+import PetalBackdrop from '../components/PetalBackdrop'
 
 interface Chip {
   text: string
@@ -100,6 +101,9 @@ export default function HomePage() {
                 'linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%)',
             }}
           />
+
+          {/* 花瓣落在树图之上、文字与卡片之下 */}
+          <PetalBackdrop mode="fixed" />
 
           <div className="home-tree-brand" style={{ position: 'absolute', left: '4%', top: '8.5%', lineHeight: 1.25 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
