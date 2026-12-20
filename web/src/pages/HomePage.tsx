@@ -99,16 +99,23 @@ export default function HomePage() {
           />
 
           <div style={{ position: 'absolute', left: '4%', top: '8.5%', lineHeight: 1.25 }}>
-            <div
-              style={{
-                fontFamily: 'Georgia, "Songti SC", serif',
-                fontSize: 'clamp(20px, 2.2vw, 32px)',
-                fontWeight: 600,
-                color: '#3f3a2b',
-                letterSpacing: '0.02em',
-              }}
-            >
-              英萃
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <img
+                src="/lingualogo.png"
+                alt="英萃标志"
+                style={{ height: 'clamp(30px, 3vw, 46px)', width: 'auto', display: 'block' }}
+              />
+              <div
+                style={{
+                  fontFamily: 'Georgia, "Songti SC", serif',
+                  fontSize: 'clamp(20px, 2.2vw, 32px)',
+                  fontWeight: 600,
+                  color: '#3f3a2b',
+                  letterSpacing: '0.02em',
+                }}
+              >
+                英萃
+              </div>
             </div>
             <div
               style={{
@@ -131,6 +138,27 @@ export default function HomePage() {
             >
               词汇为根，技能成枝，复习与成绩结果
             </div>
+          </div>
+
+          {/* 树的左侧：竖排标语 */}
+          <div
+            style={{
+              position: 'fixed',
+              left: '4.5vw',
+              top: '15vh',
+              display: 'flex',
+              flexDirection: 'row',
+              gap: '0.35em',
+              fontFamily: '"华文新魏", "STXinwei", "KaiTi", serif',
+              fontSize: 'clamp(28px, 3.9vw, 56px)',
+              lineHeight: 1.15,
+              letterSpacing: '0.1em',
+              color: '#3d4a26',
+              textShadow: '0 1px 0 rgba(255,255,255,0.35)',
+            }}
+          >
+            <span style={{ writingMode: 'vertical-rl' }}>学好英语</span>
+            <span style={{ writingMode: 'vertical-rl', marginTop: '1em' }}>出类拔萃</span>
           </div>
 
           {/* 树右上方：学习计划 */}
