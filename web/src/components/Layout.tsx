@@ -75,7 +75,11 @@ export default function Layout() {
   return (
     <div className="min-h-full flex flex-col">
       {onHome ? (
-        <div className="fixed left-3 top-3 z-30">
+        <div
+          className="fixed left-3 top-3 z-30"
+          onMouseEnter={() => setMenuOpen(true)}
+          onMouseLeave={() => setMenuOpen(false)}
+        >
           <button
             type="button"
             onClick={() => setMenuOpen((value) => !value)}
