@@ -1,11 +1,11 @@
 import type { Overview, Plan, PlanInput, SkillProgress, TodayTask } from './types'
-import { PLAN_NO_STORAGE_KEY, nextPlanNo } from './planNo'
+import { planStorageKey, nextPlanNo } from './planNo'
 import { SKILL_TYPES } from './mapper'
 import type { PlanApi } from './api'
 
 function readPlans(): Plan[] {
   try {
-    const raw = localStorage.getItem(PLAN_NO_STORAGE_KEY)
+    const raw = localStorage.getItem(planStorageKey())
     if (!raw) return []
     const parsed = JSON.parse(raw)
     return Array.isArray(parsed) ? parsed : []
@@ -15,7 +15,7 @@ function readPlans(): Plan[] {
 }
 
 function writePlans(plans: Plan[]): void {
-  localStorage.setItem(PLAN_NO_STORAGE_KEY, JSON.stringify(plans))
+  localStorage.setItem(planStorageKey(), JSON.stringify(plans))
 }
 
 export function overviewFrom(plans: Plan[]): Overview {

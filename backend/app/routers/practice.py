@@ -1,8 +1,12 @@
+import json
+
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from starlette.responses import StreamingResponse
 
 from ..constants import EXAM_TRACKS, SKILLS
+from ..config import settings
 from ..db import get_db
 from ..models import (
     ExerciseQuestion,
@@ -10,6 +14,7 @@ from ..models import (
     ListeningMark,
     MistakeRecord,
     PracticeAttempt,
+    WritingAiScoreRecord,
 )
 from ..schemas import (
     ListeningDetailOut,
@@ -18,14 +23,126 @@ from ..schemas import (
     PracticeResultOut,
     PracticeSubmitIn,
     QuestionOut,
+    WritingAiScoreOut,
 )
 from ..serializers import question_payload
 from ..services.listening import validate_segments
 from ..services.numbering import next_business_no
 from ..services.scoring import grade_answer, is_objective
+from ..services import speaking_ai, writing_ai
 from .common import get_learner, get_question
 
 router = APIRouter(prefix="/api/practice", tags=["学习练习"])
+
+
+def _score_event(event_type: str, data: dict) -> str:
+    return f"data: {json.dumps({'type': event_type, **data}, ensure_ascii=False)}\n\n"
+
+
+def _owned_writing_attempt(db: Session, learner: Learner, attempt_no: str) -> tuple[PracticeAttempt, ExerciseQuestion]:
+    row = db.execute(
+        select(PracticeAttempt, ExerciseQuestion)
+        .join(ExerciseQuestion, PracticeAttempt.question_id == ExerciseQuestion.id)
+        .where(PracticeAttempt.attempt_no == attempt_no, PracticeAttempt.learner_id == learner.id)
+    ).first()
+    if row is None:
+        raise HTTPException(status_code=404, detail="写作练习记录不存在")
+    attempt, question = row
+    if question.skill_type != "writing" or question.content_type != "subjective":
+        raise HTTPException(status_code=400, detail="该记录不是可评分的写作练习")
+    if not (attempt.answer or "").strip():
+        raise HTTPException(status_code=400, detail="作文内容为空，无法评分")
+    return attempt, question
+
+
+@router.get("/attempts/{attempt_no}/ai-scores", response_model=list[WritingAiScoreOut], summary="读取本人写作 AI 评分历史")
+def list_writing_ai_scores(
+    attempt_no: str,
+    db: Session = Depends(get_db),
+    learner: Learner = Depends(get_learner),
+) -> list[dict]:
+    attempt, _ = _owned_writing_attempt(db, learner, attempt_no)
+    records = list(
+        db.execute(
+            select(WritingAiScoreRecord)
+            .where(WritingAiScoreRecord.attempt_id == attempt.id, WritingAiScoreRecord.learner_id == learner.id)
+            .order_by(WritingAiScoreRecord.created_at.desc(), WritingAiScoreRecord.id.desc())
+        ).scalars()
+    )
+    return [
+        {
+            "score_no": record.score_no,
+            "attempt_no": attempt.attempt_no,
+            "total_score": float(record.total_score),
+            "max_score": float(record.max_score),
+            "dimension_feedback": record.dimension_feedback,
+            "strengths": record.strengths,
+            "improvements": record.improvements,
+            "model_id": record.model_id,
+            "prompt_version": record.prompt_version,
+            "created_at": record.created_at,
+        }
+        for record in records
+    ]
+
+
+@router.post("/attempts/{attempt_no}/ai-score", summary="生成写作练习 AI 形成性评分")
+def score_writing_attempt(
+    attempt_no: str,
+    db: Session = Depends(get_db),
+    learner: Learner = Depends(get_learner),
+) -> StreamingResponse:
+    if not speaking_ai.configured():
+        raise HTTPException(status_code=503, detail="AI 写作评分服务尚未配置，请联系管理员")
+    attempt, question = _owned_writing_attempt(db, learner, attempt_no)
+    messages = [
+        {"role": "system", "content": writing_ai.scoring_prompt()},
+        {"role": "user", "content": json.dumps({"题目": question.prompt, "作文": attempt.answer}, ensure_ascii=False)},
+    ]
+
+    async def generate():
+        chunks: list[str] = []
+        try:
+            async for chunk in speaking_ai.stream_chat(messages):
+                chunks.append(chunk)
+                yield _score_event("delta", {"content": chunk})
+            generated = writing_ai.parse_score("".join(chunks))
+            result = writing_ai.result_payload(generated, question.score_value)
+            record = WritingAiScoreRecord(
+                score_no=next_business_no(db, "WRF"),
+                attempt_id=attempt.id,
+                learner_id=learner.id,
+                question_id=question.id,
+                total_score=result["total_score"],
+                max_score=result["max_score"],
+                dimension_feedback=result["dimension_feedback"],
+                strengths=result["strengths"],
+                improvements=result["improvements"],
+                model_id=settings.llm_model,
+                prompt_version=writing_ai.PROMPT_VERSION,
+                status="valid",
+            )
+            db.add(record)
+            db.commit()
+            db.refresh(record)
+            result.update({
+                "score_no": record.score_no,
+                "attempt_no": attempt.attempt_no,
+                "model_id": record.model_id,
+                "prompt_version": record.prompt_version,
+                "created_at": record.created_at.isoformat(),
+            })
+            yield _score_event("complete", {"result": result})
+        except Exception as exc:
+            db.rollback()
+            message = str(exc) if isinstance(exc, (RuntimeError, ValueError)) else "评分服务暂时不可用，请检查网络后重试"
+            yield _score_event("error", {"message": message})
+
+    return StreamingResponse(
+        generate(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
 
 
 @router.get("/questions", response_model=list[QuestionOut], summary="按技能获取练习题目")
@@ -86,7 +203,11 @@ def submit_attempt(
             "answer_key": None,
             "explanation": None,
             "mistake_no": None,
-            "message": "已提交，等待评分；系统当前未接入自动评分，不显示自动得分。",
+            "message": (
+                "作文已保存，可生成 AI 练习反馈。"
+                if question.skill_type == "writing"
+                else "已提交，等待评分；当前口语练习不提供自动评分。"
+            ),
         }
 
     is_correct = grade_answer(question.answer_key, payload.answer)

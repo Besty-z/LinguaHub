@@ -1,10 +1,12 @@
 import json
 import re
+import wave
+from io import BytesIO
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException
-from fastapi.responses import StreamingResponse
+from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.responses import Response, StreamingResponse
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
@@ -13,13 +15,22 @@ from ..db import get_db
 from ..models import Learner, SpeakingFeedback, SpeakingSession, SpeakingTurn
 from ..schemas import SpeakingMessageIn, SpeakingScoreOut, SpeakingSessionCreateIn
 from ..services.numbering import next_business_no
+from ..services.rate_limit import enforce_auth_rate_limit
 from ..services.speaking_ai import (
     PROMPT_VERSION,
     SCORE_PROMPT_VERSION,
     configured,
+    english_reply,
+    ogg_opus_duration_ms,
+    request_tts,
     scoring_prompt,
     stream_chat,
     system_prompt,
+    transcribe_audio,
+    SpeakingAIError,
+    strip_markdown_fence,
+    valid_chat_response,
+    valid_summary,
 )
 from .common import get_learner
 
@@ -54,6 +65,7 @@ def _session_out(session: SpeakingSession, detail: bool = False) -> dict[str, An
                 "sequence_no": turn.sequence_no,
                 "speaker": turn.speaker,
                 "content": turn.content,
+                "input_source": turn.input_source,
                 "created_at": turn.created_at,
             }
             for turn in session.turns
@@ -86,9 +98,90 @@ def _owned_session(db: Session, learner: Learner, session_no: str) -> SpeakingSe
     return session
 
 
+def _bounded_turns(turns: list[SpeakingTurn], max_turns: int = 40, max_chars: int = 24_000) -> list[SpeakingTurn]:
+    selected: list[SpeakingTurn] = []
+    total = 0
+    for turn in reversed(turns):
+        if len(selected) >= max_turns or total + len(turn.content) > max_chars:
+            break
+        selected.append(turn)
+        total += len(turn.content)
+    return list(reversed(selected))
+
+
 def _event(event: str, payload: dict[str, Any]) -> str:
     data = json.dumps({"type": event, **payload}, ensure_ascii=False)
     return f"data: {data}\n\n"
+
+
+@router.post("/transcribe", summary="临时转写语音", response_model=dict[str, str])
+async def transcribe(
+    request: Request,
+    db: Session = Depends(get_db),
+    learner: Learner = Depends(get_learner),
+) -> dict[str, str]:
+    enforce_auth_rate_limit(db, action="speaking_asr", identity=learner.learner_no, maximum=30)
+    content_type = request.headers.get("content-type", "").split(";", 1)[0].lower()
+    if content_type not in {"audio/wav", "audio/x-wav", "audio/ogg"}:
+        raise HTTPException(status_code=415, detail="音频格式不受支持，请使用 16-bit PCM WAV 或 Ogg Opus")
+    length = request.headers.get("content-length")
+    if length:
+        try:
+            if int(length) > 8 * 1024 * 1024:
+                raise HTTPException(status_code=413, detail="录音超过 8 MiB，请缩短后重试")
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail="音频请求长度无效") from exc
+    chunks: list[bytes] = []
+    total = 0
+    async for chunk in request.stream():
+        total += len(chunk)
+        if total > 8 * 1024 * 1024:
+            raise HTTPException(status_code=413, detail="录音超过 8 MiB，请缩短后重试")
+        chunks.append(chunk)
+    data = b"".join(chunks)
+    chunks.clear()
+    if "wav" in content_type:
+        try:
+            with wave.open(BytesIO(data), "rb") as wav:
+                if wav.getsampwidth() != 2 or wav.getnchannels() not in {1, 2}:
+                    raise HTTPException(status_code=415, detail="WAV 需为 16-bit PCM 单声道或双声道音频")
+                if wav.getframerate() < 8000 or wav.getnframes() / wav.getframerate() > 120:
+                    raise HTTPException(status_code=413, detail="录音最长 120 秒，请缩短后重试")
+        except (wave.Error, EOFError) as exc:
+            raise HTTPException(status_code=415, detail="WAV 音频无效，请重新录制") from exc
+    else:
+        duration_ms = ogg_opus_duration_ms(data)
+        if duration_ms is None:
+            raise HTTPException(status_code=415, detail="Ogg 音频无效或不是 Opus 编码，请重新录制")
+        if duration_ms > 120_000:
+            raise HTTPException(status_code=413, detail="录音最长 120 秒，请缩短后重试")
+    try:
+        transcript = await transcribe_audio(data, content_type)
+    except SpeakingAIError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    finally:
+        data = b""
+    return {"text": transcript}
+
+
+@router.post("/tts", summary="朗读英文回应")
+async def text_to_speech(
+    payload: dict[str, str],
+    db: Session = Depends(get_db),
+    learner: Learner = Depends(get_learner),
+) -> Response:
+    enforce_auth_rate_limit(db, action="speaking_tts", identity=learner.learner_no, maximum=60)
+    markdown = payload.get("text", "").strip()
+    if len(markdown) > 4000:
+        raise HTTPException(status_code=413, detail="朗读文本过长，请缩短后重试")
+    text = english_reply(markdown)
+    if not text:
+        raise HTTPException(status_code=422, detail="只朗读结构化 AI 回应中的英文对话内容")
+    try:
+        audio, media_type = await request_tts(text)
+    except SpeakingAIError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    return Response(content=audio, media_type=media_type.split(";", 1)[0], headers={"Cache-Control": "no-store"})
 
 
 @router.post("/sessions", summary="创建 AI 口语练习")
@@ -156,10 +249,11 @@ def create_turn(
     if not configured():
         raise HTTPException(status_code=503, detail="AI 口语服务尚未配置，请联系管理员")
     session = _owned_session(db, learner, session_no)
+    enforce_auth_rate_limit(db, action="speaking_chat", identity=learner.learner_no, maximum=60)
     if session.status != "in_progress":
         raise HTTPException(status_code=409, detail="本次练习已结束，请开始新的练习")
     recent_turn = db.execute(
-        select(SpeakingTurn.id)
+        select(SpeakingTurn)
         .where(
             SpeakingTurn.session_id == session.id,
             SpeakingTurn.speaker == "learner",
@@ -167,24 +261,42 @@ def create_turn(
         )
         .limit(1)
     ).scalar_one_or_none()
-    if recent_turn is not None:
+    if recent_turn is not None and recent_turn.content.strip() != payload.content.strip():
         raise HTTPException(status_code=429, detail="发送太快了，请稍等片刻再试")
-    next_sequence = max((turn.sequence_no for turn in session.turns), default=0) + 1
-    user_turn = SpeakingTurn(
-        turn_no=next_business_no(db, "SPT"),
-        session_id=session.id,
-        sequence_no=next_sequence,
-        speaker="learner",
-        content=payload.content.strip(),
+    if len(session.turns) >= 40:
+        raise HTTPException(status_code=429, detail="本次练习轮数已达上限，请结束练习后重新开始")
+    retry_existing = bool(
+        recent_turn
+        and recent_turn == session.turns[-1]
+        and recent_turn.content.strip() == payload.content.strip()
     )
-    db.add(user_turn)
-    db.commit()
-    db.refresh(user_turn)
+    next_sequence = max((turn.sequence_no for turn in session.turns), default=0) + (0 if retry_existing else 1)
+    if retry_existing:
+        user_turn = recent_turn
+    else:
+        user_turn = SpeakingTurn(
+            turn_no=next_business_no(db, "SPT"),
+            session_id=session.id,
+            sequence_no=next_sequence,
+            speaker="learner",
+            content=payload.content.strip(),
+            input_source=payload.input_source,
+        )
+        db.add(user_turn)
+        db.commit()
+        db.refresh(user_turn)
 
     messages = [
         {"role": "system", "content": system_prompt(session.scenario_code, session.topic, session.difficulty, session.exam_track)}
     ]
-    for turn in [*session.turns, user_turn][-20:]:
+    recent: list[SpeakingTurn] = []
+    context_chars = 0
+    for turn in reversed([*session.turns, user_turn]):
+        if len(recent) >= 20 or context_chars + len(turn.content) > 24000:
+            break
+        recent.append(turn)
+        context_chars += len(turn.content)
+    for turn in reversed(recent):
         messages.append(
             {"role": "user" if turn.speaker == "learner" else "assistant", "content": turn.content}
         )
@@ -195,9 +307,9 @@ def create_turn(
             async for chunk in stream_chat(messages):
                 chunks.append(chunk)
                 yield _event("delta", {"content": chunk})
-            content = "".join(chunks).strip()
-            if not content:
-                yield _event("error", {"message": "AI 未返回可用内容，请重试"})
+            content = strip_markdown_fence("".join(chunks))
+            if not valid_chat_response(content):
+                yield _event("error", {"message": "AI 回应格式异常，未保存，请重试"})
                 return
             assistant = SpeakingTurn(
                 turn_no=next_business_no(db, "SPT"),
@@ -224,7 +336,7 @@ def create_turn(
             yield _event("complete", {"turn_no": assistant.turn_no})
         except Exception as exc:  # errors are sent as data so the SSE connection stays readable
             db.rollback()
-            message = str(exc) if isinstance(exc, RuntimeError) else "AI 服务暂时不可用，请检查网络后重试"
+            message = str(exc) if isinstance(exc, SpeakingAIError) else "AI 服务暂时不可用，请检查网络后重试"
             yield _event("error", {"message": message})
 
     return StreamingResponse(
@@ -243,13 +355,14 @@ def summarize_session(
     if not configured():
         raise HTTPException(status_code=503, detail="AI 口语服务尚未配置，请联系管理员")
     session = _owned_session(db, learner, session_no)
+    enforce_auth_rate_limit(db, action="speaking_summary", identity=learner.learner_no, maximum=6)
     if session.status == "completed":
         raise HTTPException(status_code=409, detail="本次练习已生成总结")
     if not any(turn.speaker == "learner" for turn in session.turns):
         raise HTTPException(status_code=400, detail="请先完成至少一轮对话")
     transcript = "\n".join(
         f"{'Learner' if turn.speaker == 'learner' else 'AI'}: {turn.content}"
-        for turn in session.turns
+        for turn in _bounded_turns(session.turns)
     )
     messages = [
         {
@@ -269,8 +382,8 @@ def summarize_session(
             async for chunk in stream_chat(messages):
                 chunks.append(chunk)
                 yield _event("delta", {"content": chunk})
-            content = "".join(chunks).strip()
-            if not content:
+            content = strip_markdown_fence("".join(chunks))
+            if not valid_summary(content):
                 yield _event("error", {"message": "AI 未返回可用总结，请重试"})
                 return
             db.add(
@@ -289,7 +402,7 @@ def summarize_session(
             yield _event("complete", {"session_no": session.session_no})
         except Exception as exc:
             db.rollback()
-            message = str(exc) if isinstance(exc, RuntimeError) else "AI 服务暂时不可用，请检查网络后重试"
+            message = str(exc) if isinstance(exc, SpeakingAIError) else "AI 服务暂时不可用，请检查网络后重试"
             yield _event("error", {"message": message})
 
     return StreamingResponse(
@@ -308,15 +421,19 @@ def score_session(
     if not configured():
         raise HTTPException(status_code=503, detail="AI 口语服务尚未配置，请联系管理员")
     session = _owned_session(db, learner, session_no)
+    enforce_auth_rate_limit(db, action="speaking_score", identity=learner.learner_no, maximum=10)
     if session.status != "completed":
         raise HTTPException(status_code=409, detail="请先结束本次练习，再生成评分")
     learner_turns = [turn for turn in session.turns if turn.speaker == "learner"]
     if not learner_turns:
         raise HTTPException(status_code=400, detail="没有可评分的英语表达")
+    score_count = sum(feedback.feedback_type == "formative_score" for feedback in session.feedback)
+    if score_count >= 5:
+        raise HTTPException(status_code=429, detail="本次练习评分次数已达上限，请查看已有评分")
 
     transcript = [
         {"speaker": "learner" if turn.speaker == "learner" else "assistant", "text": turn.content}
-        for turn in session.turns
+        for turn in _bounded_turns(session.turns)
     ]
     messages = [
         {"role": "system", "content": scoring_prompt(session.exam_track)},
@@ -364,7 +481,7 @@ def score_session(
             yield _event("complete", {"session_no": session.session_no})
         except Exception as exc:
             db.rollback()
-            message = str(exc) if isinstance(exc, RuntimeError) else "评分服务暂时不可用，请检查网络后重试"
+            message = str(exc) if isinstance(exc, SpeakingAIError) else "评分服务暂时不可用，请检查网络后重试"
             yield _event("error", {"message": message})
 
     return StreamingResponse(

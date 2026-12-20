@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "LinguaHub EL 学习模块 API",
-    "description": "学习练习、资料与测评模块接口。支持邮箱注册、登录和 Bearer 令牌；口语与写作不提供自动评分，相关成绩标注为待评分。",
+    "description": "学习练习、资料与测评模块接口。支持邮箱注册、登录和 Bearer 令牌；口语助手提供 DeepSeek 文字对话、临时语音转写、语音朗读和非官方文字形成性反馈。",
     "version": "0.1.0"
   },
   "paths": {
@@ -222,6 +222,134 @@
                   },
                   "type": "object",
                   "title": "Response Health Api Health Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/engagement": {
+      "get": {
+        "tags": [
+          "学习自律与排行榜"
+        ],
+        "summary": "查看自己的连续学习与打卡统计",
+        "operationId": "read_engagement_api_engagement_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Read Engagement Api Engagement Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/engagement/check-in": {
+      "post": {
+        "tags": [
+          "学习自律与排行榜"
+        ],
+        "summary": "今日学习打卡",
+        "operationId": "check_in_api_engagement_check_in_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StudyCheckInIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Check In Api Engagement Check In Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/engagement/leaderboard": {
+      "get": {
+        "tags": [
+          "学习自律与排行榜"
+        ],
+        "summary": "查看累计学习排行榜",
+        "operationId": "read_leaderboard_api_engagement_leaderboard_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Read Leaderboard Api Engagement Leaderboard Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -787,6 +915,102 @@
                   "additionalProperties": true,
                   "title": "Response Get Resource Api Resources  Resource No  Get"
                 }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/practice/attempts/{attempt_no}/ai-scores": {
+      "get": {
+        "tags": [
+          "学习练习"
+        ],
+        "summary": "读取本人写作 AI 评分历史",
+        "operationId": "list_writing_ai_scores_api_practice_attempts__attempt_no__ai_scores_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "attempt_no",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Attempt No"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WritingAiScoreOut"
+                  },
+                  "title": "Response List Writing Ai Scores Api Practice Attempts  Attempt No  Ai Scores Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/practice/attempts/{attempt_no}/ai-score": {
+      "post": {
+        "tags": [
+          "学习练习"
+        ],
+        "summary": "生成写作练习 AI 形成性评分",
+        "operationId": "score_writing_attempt_api_practice_attempts__attempt_no__ai_score_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "attempt_no",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Attempt No"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
               }
             }
           },
@@ -1987,6 +2211,84 @@
             }
           }
         }
+      }
+    },
+    "/api/speaking/transcribe": {
+      "post": {
+        "tags": [
+          "AI 口语陪练"
+        ],
+        "summary": "临时转写语音",
+        "operationId": "transcribe_api_speaking_transcribe_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Transcribe Api Speaking Transcribe Post"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/speaking/tts": {
+      "post": {
+        "tags": [
+          "AI 口语陪练"
+        ],
+        "summary": "朗读英文回应",
+        "operationId": "text_to_speech_api_speaking_tts_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object",
+                "title": "Payload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     },
     "/api/speaking/sessions": {
@@ -4288,6 +4590,15 @@
             "maxLength": 4000,
             "minLength": 1,
             "title": "Content"
+          },
+          "input_source": {
+            "type": "string",
+            "enum": [
+              "text",
+              "confirmed_asr_transcript"
+            ],
+            "title": "Input Source",
+            "default": "text"
           }
         },
         "type": "object",
@@ -4355,6 +4666,19 @@
           "difficulty"
         ],
         "title": "SpeakingSessionCreateIn"
+      },
+      "StudyCheckInIn": {
+        "properties": {
+          "minutes": {
+            "type": "integer",
+            "maximum": 600.0,
+            "minimum": 1.0,
+            "title": "Minutes",
+            "default": 30
+          }
+        },
+        "type": "object",
+        "title": "StudyCheckInIn"
       },
       "ValidationError": {
         "properties": {
@@ -4492,6 +4816,104 @@
           "status"
         ],
         "title": "VocabularyStatusIn"
+      },
+      "WritingAiScoreOut": {
+        "properties": {
+          "score_no": {
+            "type": "string",
+            "title": "Score No"
+          },
+          "attempt_no": {
+            "type": "string",
+            "title": "Attempt No"
+          },
+          "total_score": {
+            "type": "number",
+            "title": "Total Score"
+          },
+          "max_score": {
+            "type": "number",
+            "title": "Max Score"
+          },
+          "dimension_feedback": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/WritingDimensionScore"
+            },
+            "type": "object",
+            "title": "Dimension Feedback"
+          },
+          "strengths": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Strengths"
+          },
+          "improvements": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Improvements"
+          },
+          "model_id": {
+            "type": "string",
+            "title": "Model Id"
+          },
+          "prompt_version": {
+            "type": "string",
+            "title": "Prompt Version"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "score_no",
+          "attempt_no",
+          "total_score",
+          "max_score",
+          "dimension_feedback",
+          "strengths",
+          "improvements",
+          "model_id",
+          "prompt_version",
+          "created_at"
+        ],
+        "title": "WritingAiScoreOut"
+      },
+      "WritingDimensionScore": {
+        "properties": {
+          "score": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 0.0,
+            "title": "Score"
+          },
+          "evidence": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Evidence"
+          },
+          "suggestion": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Suggestion"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "score",
+          "evidence",
+          "suggestion"
+        ],
+        "title": "WritingDimensionScore"
       }
     },
     "securitySchemes": {

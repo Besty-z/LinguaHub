@@ -68,6 +68,25 @@ export interface PracticeResult {
   message: string;
 }
 
+export interface WritingAiScoreDimension {
+  score: number;
+  evidence: string;
+  suggestion: string;
+}
+
+export interface WritingAiScore {
+  score_no: string;
+  attempt_no: string;
+  total_score: number;
+  max_score: number;
+  dimension_feedback: Record<"content" | "vocabulary" | "grammar" | "structure", WritingAiScoreDimension>;
+  strengths: string[];
+  improvements: string[];
+  model_id: string;
+  prompt_version: string;
+  created_at: string;
+}
+
 export interface ListeningDetail {
   question: Question;
   marked_positions: number[];

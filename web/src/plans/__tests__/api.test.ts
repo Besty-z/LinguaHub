@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, test } from 'vitest'
 import { createFixtureApi } from '../apiFixture'
+import { PLAN_NO_STORAGE_KEY } from '../planNo'
 
 describe('Fixture PlanApi', () => {
   beforeEach(() => {
@@ -104,5 +105,26 @@ describe('Fixture PlanApi', () => {
     expect(overview.currentPlan).not.toBeNull()
     expect(overview.skillProgress.some((sp) => sp.percent > 0)).toBe(true)
     expect(overview.reviewCount).toBeGreaterThan(0)
+  })
+
+  test('同一浏览器不同登录账号的计划互相隔离', async () => {
+    const setAccount = (account: string, learnerNo: string) => {
+      localStorage.setItem('linguahub:session', JSON.stringify({ account, learnerNo }))
+    }
+    setAccount('alice@example.com', 'LRN-2026-0001')
+    const alicePlan = await api.create({
+      exam: 'CET4', startLevel: '420', targetScore: 550, weeks: 12, dailyMinutes: 45,
+    })
+
+    setAccount('bob@example.com', 'LRN-2026-0002')
+    expect(await api.list()).toEqual([])
+    const bobPlan = await api.create({
+      exam: 'IELTS', startLevel: '5.0', targetScore: 6.5, weeks: 10, dailyMinutes: 60,
+    })
+    expect(await api.list()).toEqual([bobPlan])
+
+    setAccount('alice@example.com', 'LRN-2026-0001')
+    expect(await api.list()).toEqual([alicePlan])
+    expect(localStorage.getItem(PLAN_NO_STORAGE_KEY)).toBeNull()
   })
 })

@@ -162,6 +162,8 @@ TASK-EL-001：总览与计划网页 ───────┘
 
 ### 自动执行全过程补充（2026-12-19）
 
+- TASK-EL-MY-001–004：新增“我的”个人学习中心，聚合真实学习概览、连续学习、错题、生词与 AI 口语历史，支持模块筛选和复习入口；文档见 `1-req-my-EL.md`、`1.1-onto-my-EL.md`、`1.2-menupages-my-EL.md`、`2-prd-my-EL.md`、`3-task-my-EL.md`。
+
 - TASK-EL-004：计划自动活动生成。创建计划后按周期生成五项技能轮转活动，活动日期受计划周期约束；已补充集成测试。
 - TASK-EL-004 增强：修改计划周期、考试方向或每日时长时自动重算活动；新增 `POST /api/plans/{planNo}/generate` 幂等重建接口。
 - TASK-EL-008：开发演示登录界面、学生/教师测试账号填充与角色展示、退出流程；真实后端认证仍为后续任务。
@@ -278,3 +280,39 @@ TASK-EL-001：总览与计划网页 ───────┘
 - **单元/集成测试**：PasswordField 测试默认掩码、显隐、值保留和 aria 状态；真实 PostgreSQL 测试演示账号后续编号为 `LRN-2026-0002`、`0003`，并覆盖注册后同邮箱密码登录。
 - **端到端/手工验证**：Chromium 实测三类认证表单独立显隐、实际注册新用户、退出并用相同邮箱密码登录；截图 `web/e2e/screenshots/18-password-visibility.png`。确认测试准备只重建 E2E 专用数据库，不触碰开发库。
 - **验收/状态**：后端认证与编号集成测试、前端 Vitest/typecheck/build、Playwright 认证显隐及注册登录用例全部通过；运行说明、场景、检查清单、变更日志同步。状态：已实现并完成本地验收。
+
+### TASK-EL-013：排行榜与自律天数
+
+> 自动确认：用户已授权自动执行全过程。变更依据：`pmdocs/changes/2026-12-20-002-engagement-leaderboard.md`。
+
+- **目标/映射**：实现 REQ-EL-ENGAGE-001–003；涉及类：Learner、LearnerStudyDay；页面：`/leaderboard`。
+- **实现**：新增每日学习记录表与迁移；新增 `GET /api/engagement`、`POST /api/engagement/check-in`、`GET /api/engagement/leaderboard`；完成计划活动自动写入当日记录；新增中文排行榜页面和导航入口。
+- **单元/集成测试**：真实 PostgreSQL 验证打卡幂等、连续天数、计划活动自动打卡、排行榜排序与所有者排名；Pydantic 校验分钟上下限。
+- **端到端/手工验证**：Chromium 实测 `/leaderboard` 今日打卡、按钮变为“今日已打卡”、统计卡、个人排名和中文表格，截图 `web/e2e/screenshots/19-leaderboard-streak.png`。
+- **验收/状态**：迁移 upgrade/downgrade、Ruff、后端集成测试、前端 Vitest/typecheck/build、Chromium 核心路径均通过；状态：已实现并完成本地验收。
+
+### TASK-EL-014：写作练习 AI 形成性评分（CHG-2026-12-20-003）
+
+> 用户已确认任务范围和测试方案，并授权一次真实模型验收；仅发送自编无个人信息作文，不发送真实用户作文。
+
+- 按 `3-task-ai-writing-EL.md` 实现服务端评分与 WRF 追加存储、写作页 SSE/历史、文档及验收；须覆盖单元测试、真实 PostgreSQL 集成、Chromium E2E、typecheck/build。
+- 真实供应商验收与自动化测试分开；密钥只读取本地服务端配置，不回显；禁止未授权生产部署。
+
+### TASK-EL-015：DeepSeek AI 口语助手可靠性与语音闭环
+
+> 自动确认：用户已授权自动执行全过程。依据 `CHG-2026-12-20-008`；修改前读取并遵循 `run.md`、本任务、变更提案、PRD、本体、页面清单、需求和 ADR。
+
+- **目标/映射**：实现 REQ-EL-AI-012–022 与 NFR-EL-AI-006–009；PRD CHG-2026-12-20-008。涉及类 SpeakingSession、SpeakingTurn、SpeakingFeedback、ModelCallMetric；页面 `/practice/speaking/ai`、`/practice/speaking/ai/history`、`/practice/speaking/ai/history/:sessionNo`。不新增用户业务实体或页面。
+- **工作**：
+  - 统一 DeepSeek 服务适配器；分类清洗错误，限制输入/上下文/评分请求，避免 SSE 断流时重复写入；验证回复 Markdown 和评分 schema。
+  - 新增 ASR API：只收 WAV/Ogg Opus，8 MiB/120 秒限制；内存处理，清空临时缓冲；用户确认转写后才进入文字输入。
+  - 新增 TTS 音频接口；默认朗读已显示的英文回应，中文反馈不读；停止/关闭并支持偏好恢复。
+  - 增加非敏感调用指标；审计日志/异常响应不泄露 key、Authorization、音频、转写或供应商原文。
+  - 完成可访问状态、错误/加载文案、窄屏处理，更新 OpenAPI、ADR、run、场景、检查表、CHANGELOG。
+  - 提供受控后端 CLI 配置/连通性诊断，只输出是否配置、模型别名、脱敏结果与耗时；连通性默认关闭、明确使用 16 token 合成短句。
+- **验收**：Chat/ASR/TTS 走服务端 DeepSeek；语音主动触发并明确告知；只有确认转写才能发送/持久化；不支持/拒权/无效音频/超限/空转写有中文恢复路径；错误分类稳定、无敏感日志；断流重试不重复学习者轮次；TTS 失败不阻断阅读和聊天；自动朗读仅英文 AI 回应。真实服务验收需有效 DeepSeek key 与三个能力权限，未具备则如实阻塞。
+- **单元测试**：错误分类映射、围栏清理、结构化反馈校验、输入/上下文/请求边界、WAV MIME/尺寸/时长校验、ASR 表单响应解析、英文回应抽取、模型配置与敏感值清洗；禁止 skip/only。
+- **集成测试**：真实 PostgreSQL 验证历史/反馈追加与失败不落库；本地可控 HTTP 服务覆盖 Chat SSE、ASR multipart、TTS 音频、401/403/404/429/超时/断流/畸形 JSON；音频验证不得写媒体目录或 DB；迁移 upgrade/downgrade 往返。禁止 mock DB。
+- **端到端/手工验证**：Chromium 走通会话、录音权限允许/拒绝、转写编辑确认后发送、默认朗读/停止/关闭、总结/评分/历史、断流重试与窄屏；录屏/截图留证。真实 DeepSeek Chat/ASR/TTS 单独记录非敏感状态与耗时。
+- **依赖/优先级**：DeepSeek 官方 API 规格及 `LLM_BASE_URL=https://api.deepseek.com/v1`、`LLM_MODEL=deepseek-flash`；P0，本迭代执行。
+- **状态**：已完成并验证。后端 Ruff 通过、pytest 102 项通过（含真实 PostgreSQL、迁移往返及 ASR/Chat/TTS 受控 HTTP）；前端 typecheck、Vitest 51 项、build、Chromium E2E 22 项通过。真实 DeepSeek Chat/TTS 成功；TTS 合成短音频经 DeepSeek ASR 往返成功；运行诊断仅输出脱敏类别/耗时，不输出模型内容或密钥。截图 `web/e2e/screenshots/21-ai-speaking-transcript-confirm.png`。

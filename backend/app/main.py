@@ -9,6 +9,7 @@ from .routers import (
     auth,
     assessments,
     common,
+    engagement,
     exam_results,
     mistakes,
     plans,
@@ -24,7 +25,7 @@ app = FastAPI(
     version="0.1.0",
     description=(
         "学习练习、资料与测评模块接口。支持邮箱注册、登录和 Bearer 令牌；"
-        "口语与写作不提供自动评分，相关成绩标注为待评分。"
+        "口语助手提供 DeepSeek 文字对话、临时语音转写、语音朗读和非官方文字形成性反馈。"
     ),
 )
 
@@ -43,6 +44,7 @@ app.mount("/media", StaticFiles(directory=str(media_dir)), name="media")
 for router in (
     auth.router,
     common.router,
+    engagement.router,
     plans.router,
     resources.router,
     practice.router,

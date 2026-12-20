@@ -26,8 +26,8 @@ class Settings(BaseSettings):
     frontend_base_url: str = "http://127.0.0.1:5173"
     cors_origins: str = "http://127.0.0.1:5173,http://localhost:5173"
     media_dir: Path = PROJECT_ROOT / "backend" / "media"
-    llm_base_url: str = "https://api.openai.com/v1"
-    llm_model: str = ""
+    llm_base_url: str = "https://api.deepseek.com/v1"
+    llm_model: str = "deepseek-flash"
     llm_api_key: str = ""
     llm_timeout_seconds: float = 60.0
 

@@ -1,5 +1,7 @@
 from collections.abc import AsyncIterator
 import json
+import io
+import wave
 
 from app.routers import speaking
 
@@ -52,19 +54,29 @@ def test_streamed_turn_and_summary_are_saved(client, monkeypatch):
 
     turn = client.post(
         f"/api/speaking/sessions/{session['session_no']}/turns",
-        json={"content": "I go to Paris last year."},
+        json={"content": "I go to Paris last year.", "input_source": "confirmed_asr_transcript"},
     )
     assert turn.status_code == 200
     assert turn.headers["content-type"].startswith("text/event-stream")
     assert '"type": "delta"' in turn.text
     assert '"type": "complete"' in turn.text
 
+    async def fake_summary(_messages: list[dict[str, str]]) -> AsyncIterator[str]:
+        yield "### 表达亮点\n用词清楚。\n### 待改进点\n- 注意时态。\n### 建议复习表达\n- I went there."
+
+    monkeypatch.setattr(speaking, "stream_chat", fake_summary)
+
+    async def fake_summary(_messages: list[dict[str, str]]) -> AsyncIterator[str]:
+        yield "### 表达亮点\n叙述清楚。\n### 待改进点\n- 增加细节。\n### 建议复习表达\n- I went there last year."
+
+    monkeypatch.setattr(speaking, "stream_chat", fake_summary)
     summary = client.post(f"/api/speaking/sessions/{session['session_no']}/summary")
     assert summary.status_code == 200
     assert '"type": "complete"' in summary.text
 
     detail = client.get(f"/api/speaking/sessions/{session['session_no']}").json()
     assert [item["speaker"] for item in detail["turns"]] == ["learner", "assistant"]
+    assert detail["turns"][0]["input_source"] == "confirmed_asr_transcript"
     assert detail["status"] == "completed"
     assert {item["feedback_type"] for item in detail["feedback"]} == {"turn_suggestion", "session_summary"}
 
@@ -110,6 +122,14 @@ def test_formative_score_requires_completed_session_and_is_persisted(client, mon
         f"/api/speaking/sessions/{session['session_no']}/turns",
         json={"content": "I went to the library yesterday and studied with my friend."},
     )
+    async def fake_summary(_messages: list[dict[str, str]]) -> AsyncIterator[str]:
+        yield "### 表达亮点\n回答切题。\n### 待改进点\n- 增加细节。\n### 建议复习表达\n- I went there."
+
+    monkeypatch.setattr(speaking, "stream_chat", fake_summary)
+    async def fake_summary(_messages: list[dict[str, str]]) -> AsyncIterator[str]:
+        yield "### 表达亮点\n叙述清楚。\n### 待改进点\n- 增加细节。\n### 建议复习表达\n- I went there last year."
+
+    monkeypatch.setattr(speaking, "stream_chat", fake_summary)
     client.post(f"/api/speaking/sessions/{session['session_no']}/summary")
 
     monkeypatch.setattr(speaking, "stream_chat", fake_stream)
@@ -131,3 +151,94 @@ def test_score_requires_configured_ai(client, monkeypatch):
     response = client.post(f"/api/speaking/sessions/{session['session_no']}/score")
     assert response.status_code == 503
     assert response.json()["detail"] == "AI 口语服务尚未配置，请联系管理员"
+
+
+def _wav_bytes(seconds: int = 1) -> bytes:
+    buffer = io.BytesIO()
+    with wave.open(buffer, "wb") as output:
+        output.setnchannels(1)
+        output.setsampwidth(2)
+        output.setframerate(16000)
+        output.writeframes(b"\0\0" * 16000 * seconds)
+    return buffer.getvalue()
+
+
+def test_transcription_is_temporary_and_returns_only_text(client, monkeypatch):
+    async def fake_transcribe(data: bytes, content_type: str) -> str:
+        assert len(data) > 44
+        assert content_type == "audio/wav"
+        return "I went to the park."
+
+    monkeypatch.setattr(speaking, "transcribe_audio", fake_transcribe)
+    response = client.post(
+        "/api/speaking/transcribe", content=_wav_bytes(), headers={"Content-Type": "audio/wav"}
+    )
+    assert response.status_code == 200
+    assert response.json() == {"text": "I went to the park."}
+
+
+def test_transcription_rejects_unsupported_and_overlong_audio(client, monkeypatch):
+    unsupported = client.post(
+        "/api/speaking/transcribe", content=b"x", headers={"Content-Type": "audio/webm"}
+    )
+    assert unsupported.status_code == 415
+    too_long = client.post(
+        "/api/speaking/transcribe",
+        content=_wav_bytes(121),
+        headers={"Content-Type": "audio/wav"},
+    )
+    assert too_long.status_code == 413
+    assert "120 秒" in too_long.json()["detail"]
+
+    overlong_ogg = client.post(
+        "/api/speaking/transcribe",
+        content=b"OggS" + b"\0" * 40,
+        headers={"Content-Type": "audio/ogg"},
+    )
+    assert overlong_ogg.status_code == 415
+
+
+def test_tts_returns_audio_without_persisting_or_logging_text(client, monkeypatch):
+    async def fake_tts(text: str) -> tuple[bytes, str]:
+        assert text == "Hello there."
+        return b"RIFF-test-audio", "audio/wav"
+
+    monkeypatch.setattr(speaking, "request_tts", fake_tts)
+    response = client.post(
+        "/api/speaking/tts",
+        json={"text": "### 对话回应\nHello there.\n### 表达建议\n- 很自然。"},
+    )
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "audio/wav"
+    assert response.headers["cache-control"] == "no-store"
+    assert response.content == b"RIFF-test-audio"
+    rejected = client.post("/api/speaking/tts", json={"text": "只读这一句"})
+    assert rejected.status_code == 422
+
+
+def test_failed_stream_retry_does_not_duplicate_learner_turn(client, monkeypatch):
+    session = client.post(
+        "/api/speaking/sessions", json={"scenario_code": "daily", "difficulty": "beginner"}
+    ).json()
+
+    async def broken_stream(_messages: list[dict[str, str]]) -> AsyncIterator[str]:
+        raise speaking.SpeakingAIError("AI 对话连接中断，请重试；已输入内容会保留")
+        yield ""  # pragma: no cover
+
+    monkeypatch.setattr(speaking, "configured", lambda: True)
+    monkeypatch.setattr(speaking, "stream_chat", broken_stream)
+    first = client.post(
+        f"/api/speaking/sessions/{session['session_no']}/turns", json={"content": "Hello there"}
+    )
+    assert '"type": "error"' in first.text
+
+    async def recovered_stream(_messages: list[dict[str, str]]) -> AsyncIterator[str]:
+        yield "### 对话回应\nHello!\n### 表达建议\n表达自然。"
+
+    monkeypatch.setattr(speaking, "stream_chat", recovered_stream)
+    retry = client.post(
+        f"/api/speaking/sessions/{session['session_no']}/turns", json={"content": "Hello there"}
+    )
+    assert '"type": "complete"' in retry.text
+    detail = client.get(f"/api/speaking/sessions/{session['session_no']}").json()
+    assert [turn["speaker"] for turn in detail["turns"]] == ["learner", "assistant"]

@@ -97,7 +97,7 @@ def test_correct_answer_scores_without_mistake(client, db_session):
     assert result["score"] == result["score_value"]
 
 
-def test_subjective_practice_is_pending_review(client):
+def test_subjective_practice_is_pending_review_and_writing_can_be_scored(client):
     questions = client.get(
         "/api/practice/questions", params={"skill": "writing", "exam_track": "CET6"}
     ).json()
@@ -108,7 +108,7 @@ def test_subjective_practice_is_pending_review(client):
     ).json()
     assert result["status"] == "pending_review"
     assert result["score"] is None
-    assert "未接入自动评分" in result["message"]
+    assert "作文已保存" in result["message"]
 
 
 def test_unknown_question_returns_chinese_404(client):

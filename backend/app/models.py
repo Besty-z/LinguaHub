@@ -77,6 +77,23 @@ class AuthRateLimit(Base):
     request_count: Mapped[int] = mapped_column(Integer, nullable=False)
 
 
+class LearnerStudyDay(TimestampMixin, Base):
+    """One idempotent learning check-in per learner and calendar day."""
+
+    __tablename__ = "learner_study_days"
+    __table_args__ = (
+        UniqueConstraint("learner_id", "study_date", name="ux_learner_study_day"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    study_day_no: Mapped[str] = mapped_column(String(24), unique=True, nullable=False)
+    learner_id: Mapped[int] = mapped_column(ForeignKey("learners.id", ondelete="CASCADE"), nullable=False, index=True)
+    study_date: Mapped[date] = mapped_column(Date, nullable=False, index=True)
+    minutes: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    points: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    source: Mapped[str] = mapped_column(String(24), nullable=False, default="check_in")
+
+
 class LearningPlan(TimestampMixin, Base):
     __tablename__ = "learning_plans"
 
@@ -180,6 +197,35 @@ class PracticeAttempt(TimestampMixin, Base):
     )
 
 
+class WritingAiScoreRecord(TimestampMixin, Base):
+    """Append-only formative AI score for a learner's writing practice attempt."""
+
+    __tablename__ = "writing_ai_score_records"
+    __table_args__ = (
+        UniqueConstraint("score_no", name="ux_writing_ai_score_records_no"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    score_no: Mapped[str] = mapped_column(String(24), nullable=False)
+    attempt_id: Mapped[int] = mapped_column(
+        ForeignKey("practice_attempts.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    learner_id: Mapped[int] = mapped_column(
+        ForeignKey("learners.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    question_id: Mapped[int] = mapped_column(
+        ForeignKey("exercise_questions.id", ondelete="CASCADE"), nullable=False
+    )
+    total_score: Mapped[Decimal] = mapped_column(Numeric(6, 1), nullable=False)
+    max_score: Mapped[Decimal] = mapped_column(Numeric(6, 1), nullable=False)
+    dimension_feedback: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False)
+    strengths: Mapped[list[str]] = mapped_column(JSON, nullable=False)
+    improvements: Mapped[list[str]] = mapped_column(JSON, nullable=False)
+    model_id: Mapped[str] = mapped_column(String(100), nullable=False)
+    prompt_version: Mapped[str] = mapped_column(String(64), nullable=False)
+    status: Mapped[str] = mapped_column(String(16), nullable=False, default="valid")
+
+
 class SpeakingSession(TimestampMixin, Base):
     __tablename__ = "speaking_sessions"
 
@@ -212,6 +258,7 @@ class SpeakingTurn(TimestampMixin, Base):
     sequence_no: Mapped[int] = mapped_column(Integer, nullable=False)
     speaker: Mapped[str] = mapped_column(String(16), nullable=False)
     content: Mapped[str] = mapped_column(Text, nullable=False)
+    input_source: Mapped[str] = mapped_column(String(32), nullable=False, default="text")
     model_id: Mapped[str | None] = mapped_column(String(120), nullable=True)
 
     session: Mapped[SpeakingSession] = relationship(back_populates="turns")

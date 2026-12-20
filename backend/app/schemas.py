@@ -69,6 +69,10 @@ class AuthOut(BaseModel):
     email: str
 
 
+class StudyCheckInIn(BaseModel):
+    minutes: int = Field(default=30, ge=1, le=600)
+
+
 class SpeakingSessionCreateIn(BaseModel):
     scenario_code: Literal["daily", "campus", "travel", "interview", "cet_topic", "ielts_topic", "free"]
     topic: str | None = Field(default=None, max_length=200)
@@ -78,6 +82,7 @@ class SpeakingSessionCreateIn(BaseModel):
 
 class SpeakingMessageIn(BaseModel):
     content: str = Field(min_length=1, max_length=4000)
+    input_source: Literal["text", "confirmed_asr_transcript"] = "text"
 
     @model_validator(mode="after")
     def validate_content(self) -> "SpeakingMessageIn":
@@ -268,6 +273,38 @@ class PracticeResultOut(BaseModel):
     explanation: str | None
     mistake_no: str | None = None
     message: str
+
+
+class WritingDimensionScore(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    score: int = Field(ge=0, le=5)
+    evidence: str = Field(min_length=1, max_length=500)
+    suggestion: str = Field(min_length=1, max_length=500)
+
+
+class WritingAiScoreGenerated(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    content: WritingDimensionScore
+    vocabulary: WritingDimensionScore
+    grammar: WritingDimensionScore
+    structure: WritingDimensionScore
+    strengths: list[str] = Field(min_length=1, max_length=5)
+    improvements: list[str] = Field(min_length=1, max_length=5)
+
+
+class WritingAiScoreOut(BaseModel):
+    score_no: str
+    attempt_no: str
+    total_score: float
+    max_score: float
+    dimension_feedback: dict[str, WritingDimensionScore]
+    strengths: list[str]
+    improvements: list[str]
+    model_id: str
+    prompt_version: str
+    created_at: datetime
 
 
 class ListeningMarkIn(BaseModel):
