@@ -86,6 +86,13 @@ body {
 :root[data-theme='dark'] .home-menu-toggle,
 :root[data-theme='dark'] .home-menu-panel,
 :root[data-theme='dark'] .home-plan-card { background: rgba(31, 41, 55, 0.96) !important; color: #e5e7eb !important; border-color: #4b5563 !important; }
+:root[data-theme='dark'] .app-header { background: rgba(31, 41, 55, 0.96) !important; color: #e5e7eb !important; border-color: #374151 !important; }
+:root[data-theme='dark'] .app-header nav a,
+:root[data-theme='dark'] .app-header nav button { color: #cbd5e1 !important; }
+:root[data-theme='dark'] .app-header nav a[aria-current='page'] { background: #334155 !important; color: #bfdbfe !important; }
+:root[data-theme='dark'] .app-header nav a:hover,
+:root[data-theme='dark'] .app-header nav button:hover { background: #374151 !important; color: #f8fafc !important; }
+:root[data-theme='dark'] .app-header .bg-slate-200 { background: #4b5563 !important; }
 :root[data-theme='dark'] .home-tree-brand { color: #e5e7eb !important; text-shadow: 0 1px 4px #111827; }
 :root[data-theme='dark'] .home-tree-brand > div { color: #e5e7eb !important; }
 :root[data-theme='dark'] .home-plan-card [style*='color'] { color: #b8c1cf !important; }

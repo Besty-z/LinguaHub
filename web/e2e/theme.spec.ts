@@ -11,6 +11,8 @@ test('夜间模式在页面跳转和刷新后保持，并可切回浅色', async
   await page.getByRole('link', { name: '我的' }).click()
   await expect(page).toHaveURL(/\/me$/)
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await expect(page.locator('header.app-header')).toHaveCSS('background-color', 'rgba(31, 41, 55, 0.96)')
+  await expect(page.getByRole('navigation', { name: '主导航' }).getByRole('link', { name: '我的' })).toHaveCSS('color', 'rgb(191, 219, 254)')
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   await page.getByRole('button', { name: '切换到浅色模式' }).click()

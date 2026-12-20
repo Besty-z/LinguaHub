@@ -82,7 +82,6 @@ export default function HomePage() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          pointerEvents: 'none',
         }}
       >
         <div className="home-tree-canvas" style={{ position: 'relative', height: '100%', aspectRatio: '1280 / 1824', maxWidth: '100%' }}>
@@ -168,8 +167,7 @@ export default function HomePage() {
           <div
             className="home-plan-card"
             style={{
-              position: 'absolute',
-              pointerEvents: 'auto',
+              position: 'fixed',
               right: '1vw',
               top: '12vh',
               width: 'clamp(230px, 17vw, 270px)',
