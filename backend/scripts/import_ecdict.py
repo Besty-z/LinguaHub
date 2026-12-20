@@ -87,35 +87,76 @@ _EN_POS = {
     "phr.", "phrase.",
 }
 
-# 中文领域标记（ECDICT 特色）
+# 中文领域标记（ECDICT 特色，先列缩写再列全称，匹配时按长度倒序）
 _CN_POS = [
-    "[网络]", "[医]", "[植]", "[法]", "[数]", "[电]", "[物]", "[化]", "[生]",
-    "[经济]", "[军]", "[建]", "[服]", "[教]", "[商]", "[农]", "[食]", "[宗]",
-    "[文]", "[乐]", "[地]", "[航]", "[机]", "[工]", "[计]", "[语]", "[逻]",
-    "[画]", "[戏]", "[音]", "[修]", "[旅]", "[体]", "[冶]", "[纺]", "[制]",
+    # 领域缩写（ECDICT 最常用）
+    "[经]", "[医]", "[化]", "[生]", "[计]", "[农]", "[建]", "[机]", "[电]",
+    "[物]", "[数]", "[语]", "[文]", "[法]", "[军]", "[政]", "[史]", "[哲]",
+    "[宗]", "[艺]", "[音]", "[画]", "[修]", "[体]", "[航]", "[地]", "[商]",
+    "[服]", "[教]", "[乐]", "[戏]", "[旅]", "[冶]", "[纺]", "[制]", "[食]",
+    "[逻]", "[考]", "[摄]", "[古]", "[俚]", "[口]", "[美]", "[英]", "[澳]",
+    # 领域全称（较少）
+    "[网络]", "[经济]", "[机械]", "[医学]", "[化学]", "[生物]", "[计算机]",
 ]
 
 
 def _extract_main_pos(parts: list[str]) -> str | None:
-    """从已分行的 definitions 里提取主词性，存入 vocabulary_entries.part_of_speech"""
-    found: list[str] = []
+    """从 definitions 里提取主词性，存入 vocabulary_entries.part_of_speech。
+
+    返回规则：
+    - 有英文词性（n./v./a. 等）+ 可选领域标记 → 组合返回（如 "n. [计]"）
+    - 只有领域标记（[经]/[医] 等，无英文词性）→ 返回领域标记（短语类）
+    - 完全无标记 → None
+    """
+    en_found: list[str] = []
+    cn_found: list[str] = []
     for line in parts:
-        # 英文词性：开头是 n. / v. / adj. 等
         for en in _EN_POS:
             if line.startswith(en + " ") or line == en:
-                if en not in found:
-                    found.append(en)
+                if en not in en_found:
+                    en_found.append(en)
                 break
-        # 中文领域标记
         for cn in _CN_POS:
             if cn in line:
-                if cn not in found:
-                    found.append(cn)
+                if cn not in cn_found:
+                    cn_found.append(cn)
                 break
-    if not found:
+    if not en_found and not cn_found:
         return None
-    # 主词性不超过 3 个，太长截断
-    return " ".join(found[:3])
+    # 英文词性优先 + 领域标记跟进；只有领域标记也返回
+    combined = en_found[:2] + cn_found[:1]  # 上限 3
+    return " ".join(combined)
+
+
+def _has_english_pos(parts: list[str]) -> bool:
+    """判定是否有英文词性（n./v./a./...），领域标记不算。
+    用于决定 definition 里是否保留词性前缀。"""
+    for line in parts:
+        for en in _EN_POS:
+            if line.startswith(en + " ") or line == en:
+                return True
+    return False
+
+
+def _strip_pos_prefix(line: str) -> str:
+    """去掉 definitions 行首的词性/领域前缀（n./v./a./[医]/[网络] 等）。
+    用于短语/无词性词条，让释义显示干净。"""
+    s = line.strip()
+    # 中文领域标记优先去掉（更长的先匹配，避免 [经济] 被 [经] 部分匹配）
+    for cn in sorted(_CN_POS, key=len, reverse=True):
+        if s.startswith(cn + " "):
+            s = s[len(cn) + 1:].strip()
+            break
+        if s == cn:
+            return ""
+    # 英文词性前缀
+    for en in sorted(_EN_POS, key=len, reverse=True):
+        if s.startswith(en + " "):
+            s = s[len(en) + 1:].strip()
+            break
+        if s == en:
+            return ""
+    return s
 
 
 def _iter_rows(csv_path: Path, frq_min: int = 0, bnc_min: int = 0, limit: int = 0):
@@ -138,10 +179,17 @@ def _iter_rows(csv_path: Path, frq_min: int = 0, bnc_min: int = 0, limit: int = 
             if not word:
                 continue
             definitions = _clean_list(row.get("translation"))
+            pos = _extract_main_pos(definitions)
+            # 无英文词性（n./v./a. 等）的短语/词条 → definition 里也不带词性前缀，显示干净
+            if not _has_english_pos(definitions):
+                definitions = [
+                    stripped for d in definitions
+                    if (stripped := _strip_pos_prefix(d))  # 去掉前缀后非空才保留
+                ]
             yield {
                 "lemma": word[:64],
                 "phonetic": (row.get("phonetic") or "").strip()[:80] or None,
-                "part_of_speech": _extract_main_pos(definitions),  # 从翻译里提取词性前缀
+                "part_of_speech": pos,
                 "definitions": definitions,
                 "examples": [],
                 "source": "ECDICT",
