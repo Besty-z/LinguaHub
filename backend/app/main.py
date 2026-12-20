@@ -6,6 +6,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .config import settings
 from .routers import (
+    auth,
     assessments,
     common,
     exam_results,
@@ -14,6 +15,7 @@ from .routers import (
     practice,
     progress,
     resources,
+    speaking,
     vocabulary,
 )
 
@@ -21,7 +23,7 @@ app = FastAPI(
     title="LinguaHub EL 学习模块 API",
     version="0.1.0",
     description=(
-        "学习练习、资料与测评模块接口。第一版未接入登录，按配置使用演示学习者；"
+        "学习练习、资料与测评模块接口。支持邮箱注册、登录和 Bearer 令牌；"
         "口语与写作不提供自动评分，相关成绩标注为待评分。"
     ),
 )
@@ -39,6 +41,7 @@ media_dir = Path(settings.media_dir)
 app.mount("/media", StaticFiles(directory=str(media_dir)), name="media")
 
 for router in (
+    auth.router,
     common.router,
     plans.router,
     resources.router,
@@ -48,5 +51,6 @@ for router in (
     assessments.router,
     progress.router,
     exam_results.router,
+    speaking.router,
 ):
     app.include_router(router)

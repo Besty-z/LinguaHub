@@ -18,13 +18,21 @@ import ReadingPage from './pages/Reading'
 import ResourceDetailPage from './pages/ResourceDetail'
 import ResourcesPage from './pages/Resources'
 import SpeakingPage from './pages/Speaking'
+import SpeakingAIPage from './pages/SpeakingAI'
+import SpeakingAIHistoryPage from './pages/SpeakingAIHistory'
 import VocabularyReviewPage from './pages/VocabularyReview'
 import VocabularySearchPage from './pages/VocabularySearch'
 import WritingPage from './pages/Writing'
+import LoginPage from './pages/LoginPage'
+import RegisterPage from './pages/RegisterPage'
+import ForgotPasswordPage from './pages/ForgotPasswordPage'
 
 export default function App() {
   return (
     <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/register" element={<RegisterPage />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route element={<Layout />}>
         <Route path="/" element={<HomePage />} />
 
@@ -38,6 +46,9 @@ export default function App() {
         <Route path="/practice/reading" element={<ReadingPage />} />
         <Route path="/practice/writing" element={<WritingPage />} />
         <Route path="/practice/speaking" element={<SpeakingPage />} />
+        <Route path="/practice/speaking/ai" element={<SpeakingAIPage />} />
+        <Route path="/practice/speaking/ai/history" element={<SpeakingAIHistoryPage />} />
+        <Route path="/practice/speaking/ai/history/:sessionNo" element={<SpeakingAIHistoryPage />} />
         <Route path="/vocabulary/search" element={<VocabularySearchPage />} />
         <Route path="/vocabulary/review" element={<VocabularyReviewPage />} />
         <Route path="/review/mistakes" element={<MistakesPage />} />

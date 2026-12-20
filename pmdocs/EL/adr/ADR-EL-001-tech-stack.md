@@ -22,6 +22,9 @@ EL 第一阶段先实现网页端，产品计划后续支持手机应用；网�
 
 - React Router v6（BrowserRouter，Routes + Route，Outlet 布局嵌套）。
 - Tailwind CSS 3.4.15（brand 色：`brand-50/100/500/600/700`）。
+- UI 基础组件采用 shadcn/ui 的源码组件模式：组件维护于 `web/src/components/ui/`，使用 Tailwind CSS v3 与现有 brand 色；Radix UI 负责可访问交互原语，继续使用现有 `lucide-react`。
+- shadcn/ui 接入不自动移除 Bootstrap；新组件不得复用 Bootstrap 专属 class，组件试点必须浏览器回归检查全局 CSS 交互。
+- `tailwind-merge` 使用 v2（兼容 Tailwind CSS 3），React/Vite/TypeScript/Tailwind 主版本保持项目锁定版本；运行 shadcn CLI 前需检查其对现有配置的变更，不接受覆盖式初始化。
 - lucide-react 0.460.0 图标（named import）。
 - Vitest 2.1.8 + jsdom + @testing-library/react 做单元测试。
 - 公共组件 `src/components/Layout.tsx`、`src/components/Card.tsx` 由 TASK-EL-001 维护；TASK-EL-003 可以 import 复用，不得修改。

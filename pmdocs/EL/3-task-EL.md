@@ -1,6 +1,6 @@
 # EL 开发任务（3-task）
 
-> 状态：待用户确认（开发任务阶段）  
+> 状态：自动确认：用户已授权自动执行全过程  
 > 上游依据：已确认的 `1-req-EL.md`、`1.1-onto-EL.md`、`1.2-menupages-EL.md`、`2-prd-EL.md`  
 > 版本：草案 v0.1  
 > 日期：2026-12-19
@@ -159,3 +159,122 @@ TASK-EL-001：总览与计划网页 ───────┘
 - **数据迁移**：新增 `daily_minutes` 字段迁移，既有计划以 60 分钟为兼容默认值；计划考试量尺与状态迁移由服务端校验。
 - **验证**：合并后端测试、计划 API CRUD/量尺/活动周期测试及迁移测试共 55 项通过；Ruff 检查通过。项目使用 `backend/pyproject.toml` 固定检查规则。
 - **仍未实现**：生产登录认证、内容维护者后台/API 与计划自动活动生成；这些属于未确认的产品决策，不包含在本次已推送提交的合并范围。
+
+### 自动执行全过程补充（2026-12-19）
+
+- TASK-EL-004：计划自动活动生成。创建计划后按周期生成五项技能轮转活动，活动日期受计划周期约束；已补充集成测试。
+- TASK-EL-004 增强：修改计划周期、考试方向或每日时长时自动重算活动；新增 `POST /api/plans/{planNo}/generate` 幂等重建接口。
+- TASK-EL-008：开发演示登录界面、学生/教师测试账号填充与角色展示、退出流程；真实后端认证仍为后续任务。
+- TASK-EL-010：邮箱注册/登录、密码找回、密码哈希、签名令牌、个人数据所有权及数据库共享认证限流；重置链接 30 分钟有效且一次性使用，重置密码后旧令牌撤销。邮箱验证和角色权限管理仍待后续实现。
+  - 限流策略：注册 5 次/IP/15 分钟，登录 10 次/IP/15 分钟，找回密码 5 次/IP/15 分钟；超过返回 429「操作太频繁，请 15 分钟后再试」。
+  - 状态：实现完成；前端类型检查、47 项 Vitest、生产构建、Python Ruff、认证安全单测和 Chromium 登录/注册/找回密码用例 7 项通过。Alembic 离线 SQL 生成通过；PostgreSQL 集成测试与迁移回滚因本机 55433 未启动而待验证。
+- 后续缺口已登记为 TASK-EL-005（认证与维护后台）、TASK-EL-006（测评校准与报告）、TASK-EL-007（部署与移动端），按可用内容和权限决策分阶段实现。
+
+### TASK-EL-011：AI 口语文字形成性评分
+
+- **目标/映射**：结束 AI 口语练习后按四项评分并保存历史；REQ-EL-AI-012、PRD AI 口语增补；涉及 Learner、SpeakingSession、SpeakingTurn、SpeakingFeedback 与页面 `/practice/speaking/ai`、`/practice/speaking/ai/history/:sessionNo`。
+- **验收标准**：四项各 0–5、总分 /20 由服务端计算；分项证据/建议以中文展示；评分仅基于文字、不评发音/不映射正式考试分数；结构无效或 AI 未配置不保存；每次重评追加历史。
+- **单元测试**：评分 schema 范围、额外字段拒绝、分数总计和结果解析边界。
+- **集成测试**：真实 PostgreSQL 创建完成会话、调用评分、确认 SpeakingFeedback 追加并能由所有者历史回读；未结束会话返回 409、错误输出不落库。
+- **端到端/手工验证**：Chromium 完成对话→结束→评分→历史回看，检查免责声明和错误/加载状态，留截图。
+- **依赖/优先级**：TASK-EL-008 已有文字会话和 AI 服务；P1。真实模型凭据和 PostgreSQL 服务可用后补真实调用验收。
+- **状态**：实现完成；Vitest、Ruff、后端 schema 单测、真实 PostgreSQL 集成（6 项）和 Playwright 评分 UI 测试通过；真实模型调用仍因未配置服务端密钥待验收。
+
+### TASK-EL-008：AI 口语文字陪练
+
+- **状态**：任务草案，待用户确认。
+- **目标**：在现有口语练习模块内交付可持久化的 AI 文字情景对话、适量语言建议、练习总结与历史回看。
+- **优先级/阶段**：P1 / 学习闭环增强。
+- **映射需求**：REQ-EL-AI-001–011；NFR-EL-AI-001–005；PRD §3、§4.1、§7、§8。
+- **涉及本体类**：Learner、SpeakingSession、SpeakingTurn、SpeakingFeedback、SpeakingScenario。
+- **涉及页面**：`/practice/speaking`、`/practice/speaking/ai`、`/practice/speaking/ai/history`。
+- **依赖**：已确认 AI 口语需求、本体及页面清单；模型供应商、服务端调用协议、限额和数据政策须先在 ADR 记录。开发/测试可在无凭据时验证明确的未配置状态；真实 AI 验收需有用户提供/配置的有效服务端密钥。认证尚未实现，沿用固定演示学习者，不得扩展为多用户部署。
+
+#### TASK-EL-008A：服务端模型适配、持久化与 API
+
+- **目标**：新增 SpeakingSession/Turn/Feedback 数据模型及迁移，提供会话创建、流式对话、结束总结、历史列表/详情接口；模型凭据只由后端读取。
+- **工作内容**：
+  - 实现 SPS/SPT/SPF 业务编号、关系/索引、会话状态与迁移回滚。
+  - 以可配置服务端模型适配器生成英文对话和少量语言建议；逐 token 使用 SSE 返回，结束总结也通过 SSE 返回。
+  - 提示词要求结构化 Markdown 并剥除模型可能返回的 Markdown 围栏；持久化模型标识、提示词版本和生成内容，每次新生成新增记录。
+  - 增加输入长度校验、请求超时/异常处理、并发/频率保护；失败时不得写入伪造助手轮次或反馈，并保留可重试边界。
+  - 固定演示学习者所有权校验，历史 API 仅返回该学习者会话；OpenAPI 同步。
+- **验收标准**：迁移可升级/回滚；会话、消息和反馈落库可回读且不覆盖历史；模型不可用/无密钥返回可理解的中文错误；响应流为 SSE；服务端配置密钥不出现在 OpenAPI、日志或客户端响应。
+- **测试**：
+  - **单元测试**：场景/难度/输入长度校验、业务编号、SSE 事件与 Markdown 解析、失败状态和“失败不伪造内容”行为、提示词版本记录。
+  - **集成测试**：连接真实 PostgreSQL 验证迁移、创建/追加轮次/结束总结/历史读取、所有权过滤、事务回滚；模型 HTTP 边界使用可控本地测试服务验证流式与超时，不 mock 数据库。
+  - **端到端/手工验证**：真实配置模型凭据后调用 API 完成一轮对话及总结；另验证未配置密钥、服务超时和 4xx 输入错误。
+- **文档**：更新 OpenAPI、`run.md` 模型配置/启动/成本限额说明、ADR 及 CHANGELOG。
+
+#### TASK-EL-008B：AI 口语陪练网页
+
+- **目标**：在现有口语模块加入中文场景/考试方向/难度选择、英文对话界面、反馈总结和个人历史页面。
+- **工作内容**：
+  - 在 `/practice/speaking` 增加 AI 陪练入口；实现 `/practice/speaking/ai` 与 `/practice/speaking/ai/history`。
+  - 逐步消费 SSE，按批次更新对话，不逐 token 重绘整页；显示中文生成中、重试、未配置、失败状态；输入在请求失败后保留。
+  - 正确渲染结构化 Markdown/去围栏内容；AI 反馈显著标明“学习建议，不是正式考试评分”。
+  - 完成时显示总结；历史列表可进入详情重看对话和反馈；所有面向用户的类别和状态均中文化。
+- **验收标准**：浏览器完成“进入口语页—选话题/难度—多轮文字交流—结束并看总结—历史回看”；刷新历史详情仍可读；小屏布局可用；无麦克风权限或音频控件。
+- **测试**：
+  - **单元测试**：场景中文映射、SSE 分块解析（含跨块/断流/错误）、Markdown 展示、加载/失败/重试和会话结束状态。
+  - **集成测试**：前端 API 适配器与真实后端联调，验证创建、流式交互、结束、历史列表/详情和错误提示。
+  - **端到端/手工验证**：Playwright/浏览器实测完整核心路径、刷新后历史回看、模型失败重试、窄屏展示并截图留证。
+- **依赖**：TASK-EL-008A 的接口契约及新增路由已在 `1.2-menupages-EL.md` 登记。
+
+#### TASK-EL-008C：场景、检查与交付文档
+
+- **目标**：将 AI 口语练习纳入端到端场景和交付说明。
+- **工作内容**：更新 `5-scenario-EL.md`，逐步注明页面/操作/API/数据/断言；覆盖已配置及未配置模型服务、历史隔离、请求失败和重试。完成后机械核对路由、API、模型、状态机和前端 mutation 覆盖；增补 `4-checklist-EL.md`，同步 `run.md` 与 `pmdocs/CHANGELOG.md`。
+- **验收标准**：测试场景与真实路由/API/状态码/错误文案一致；检查清单有逐项证据；运行文档和变更日志反映实际功能及配置前提。
+- **测试/验证**：单元、真实 PostgreSQL 集成、前后端联调和浏览器端到端均有可复核结果；完成安全/配置审查，不在文档/截图中泄漏密钥。
+
+### TASK-EL-009：shadcn/ui 基础组件接入与计划表单试点
+
+> 依据：`pmdocs/changes/2026-12-19-006-shadcn-ui-adoption.md`（用户已确认方案边界）
+> 状态：已完成；strict typecheck/build、Vitest 与计划表单 Playwright 通过。
+
+- **目标**：在不升级既有 React 18.3.1、TypeScript 5.6.3 strict、Vite 5.4.11、Tailwind CSS 3.4.15 的前提下建立 shadcn/ui 风格基础组件层，并用计划表单作为一个试点；保留 Bootstrap，不做全站重设计。
+- **映射**：REQ-EL-001–003；PRD 公共组件规划（目标计划表单、表单反馈）；涉及类：Learner、LearningPlan；页面：`/plans/new`、`/plans/:planNo/edit`；不新增实体、页面或 API。
+- **工作内容**：
+  - 核对官方 Vite/Tailwind v3 安装指引与依赖 peer 约束；在现有 `@/*` 别名、Tailwind config、CSS 导入顺序上做最小配置，不盲目覆盖配置文件。
+  - 添加 shadcn/ui 兼容的 `cn` helper 和基础组件源码，首批限定 Button、Input、Label、Textarea、Select、Card、Badge、Alert、Skeleton、Dialog；继续使用现有 lucide-react；与业务 `components/Card.tsx` 区分，避免破坏现有导入契约。
+  - 将 `PlanForm` 作为唯一首轮试点迁移，保持字段语义、校验逻辑、中文提示、提交回调、禁用/错误状态不变。
+  - Bootstrap 与 Font Awesome 仍保留；核对 Bootstrap reset 与组件样式交互。若发生冲突，限定修复范围，不在本任务顺手移除 Bootstrap。
+  - 更新 ADR、`run.md`、本任务执行记录、`4-checklist-EL.md`、`5-scenario-EL.md` 和 CHANGELOG。
+- **验收标准**：依赖树无 React 主版本冲突；strict typecheck、build、Vitest 通过；计划表单创建/编辑流程语义不变；桌面和窄屏浏览器实测可用，表单交互与错误提示有截图；Bootstrap 保持安装和导入；新增组件有可访问名称、键盘可操作控件及明确状态。
+- **单元测试**：组件变体、禁用态、Label/输入关联、Alert/Skeleton 渲染语义；PlanForm 考试选择、量尺字段、校验错误、提交中/失败态回归；不允许 `skip`/`only`。
+- **集成测试**：使用 Testing Library 与实际组件 DOM 验证表单输入、校验消息及 `onSubmit` payload；这是前端任务，不涉及数据库，不以 mock DB 代替。
+- **端到端/手工验证**：Playwright 实测登录后进入计划新建页、填写/提交有效表单、检查无效输入提示及窄屏布局；截图留存在 `web/e2e/screenshots/`。更新 `5-scenario-EL.md` 的计划场景及 UI 组件回归断言。
+- **依赖**：本变更提案及用户确认；实施前官方指引/peerDependencies 核验通过。若核验发现需升级上述固定版本或变动 Bootstrap，停止并提交新影响评估。
+
+#### 全功能验收与 DoD
+
+- 单元测试覆盖纯逻辑和异常边界；集成测试使用真实 PostgreSQL；E2E 浏览器实测核心用户路径并留截图。
+- 前端 typecheck/build、后端 Ruff/pytest 及迁移 upgrade/downgrade 通过。
+- 真实 AI 生成需在用户可控的服务端配置下实测；没有有效凭据时将该项标记为受阻，不能以测试替身冒充真实 AI 验收。
+- 本阶段不部署生产、不向真实多用户开放；认证和供应商数据政策未就绪前保持演示环境边界。
+- 所有测试和文档证据完成后再勾选任务。
+
+#### TASK-EL-008 执行记录（2026-12-19）
+
+- **已实现**：后端新增 `SpeakingSession`、`SpeakingTurn`、`SpeakingFeedback` 及 Alembic 迁移；新增创建/列表/详情、SSE 对话和 SSE 总结 API；前端新增 `/practice/speaking/ai` 与 `/practice/speaking/ai/history` 页面、Markdown 展示、流式读取和错误/重试状态。
+- **文档**：已更新 `run.md`、`ADR-EL-003-ai-speaking-coach.md`、`5-scenario-EL.md`、`4-checklist-EL.md`、`pmdocs/CHANGELOG.md`。
+- **已验证**：后端新增文件 Ruff 通过；Python 编译通过；Alembic upgrade SQL 生成通过；前端 `npm test` 42 项通过，`npm run build` 通过；Playwright AI 核心路径 1 项通过并生成 2 张截图。
+- **受限项**：当前机器 Docker PostgreSQL 55432/55433 未启动，真实 PostgreSQL 集成测试无法执行；当前未配置 `LLM_API_KEY`/`LLM_MODEL`，真实模型生成验收待配置后补测。未以测试替身冒充真实 AI 验收。
+
+#### TASK-EL-009 执行记录（2026-12-20）
+
+- **实现**：新增 `components/ui/` 的 Button、Input、Label、Textarea、Select、Card、Badge、Alert、Skeleton、Dialog；新增 `cn()`。Vite 增加现有 `@/*` alias 对应，保留现有 Bootstrap、React 18.3.1、Vite 5.4.11、TypeScript 5.6.3 strict、Tailwind 3.4.15。
+- **试点**：计划创建/编辑表单迁移为 Button/Input/Label，增加 label/id 和错误描述关联；业务校验及提交 payload 保持不变。
+- **验证**：`npm run build` 通过；`npm test` 47 项通过；Playwright 计划创建/错误校验与 390px 窄屏实测 1 项通过，截图 `web/e2e/screenshots/17-plan-form-mobile.png`。
+- **边界**：Bootstrap 未移除，其他页面未迁移；完整全站 E2E 未在本任务重跑。
+
+### TASK-EL-012：认证表单密码显隐与注册登录修复
+
+> 自动确认：用户已授权自动执行全过程。变更依据：`pmdocs/changes/2026-12-20-001-auth-registration-password-visibility.md`。
+
+- **目标/映射**：满足 REQ-EL-AUTH-006–007；PRD 认证体验增补；涉及类：Learner；页面：`/login`、`/register`、`/forgot-password`。不新增实体或 API。
+- **实现**：抽取可访问的 `PasswordField`，登录、注册、新密码与确认密码均默认掩码，可独立显隐且不丢值；修正 Learner 编号解析偏位；区分邮箱唯一冲突与其他数据库冲突；把 Playwright 前后端切到隔离的 `lingualab_el_e2e` 数据库和独立端口。
+- **单元/集成测试**：PasswordField 测试默认掩码、显隐、值保留和 aria 状态；真实 PostgreSQL 测试演示账号后续编号为 `LRN-2026-0002`、`0003`，并覆盖注册后同邮箱密码登录。
+- **端到端/手工验证**：Chromium 实测三类认证表单独立显隐、实际注册新用户、退出并用相同邮箱密码登录；截图 `web/e2e/screenshots/18-password-visibility.png`。确认测试准备只重建 E2E 专用数据库，不触碰开发库。
+- **验收/状态**：后端认证与编号集成测试、前端 Vitest/typecheck/build、Playwright 认证显隐及注册登录用例全部通过；运行说明、场景、检查清单、变更日志同步。状态：已实现并完成本地验收。
