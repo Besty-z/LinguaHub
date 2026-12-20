@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import String, cast, or_, select
+from sqlalchemy import String, case, cast, or_, select
 from sqlalchemy.orm import Session
 
 from ..db import get_db
@@ -53,18 +53,30 @@ def search_vocabulary(
     learner: Learner = Depends(get_learner),
 ) -> list[dict]:
     stmt = select(VocabularyEntry)
-    keyword = (q or "").strip()
+    keyword = (q or "").strip().lower()
     if keyword:
         like = f"%{keyword}%"
+        prefix = f"{keyword}%"
+
         stmt = stmt.where(
             or_(
                 VocabularyEntry.lemma.ilike(like),
                 cast(VocabularyEntry.definitions, String).ilike(like),
             )
         )
-    entries = list(
-        db.execute(stmt.order_by(VocabularyEntry.lemma).limit(50)).scalars()
-    )
+        # 匹配度权重：完全匹配 > 前缀匹配 > lemma 包含 > 释义包含
+        match_score = case(
+            (VocabularyEntry.lemma.ilike(keyword), 100),                     # 完全匹配（大小写不敏感）
+            (VocabularyEntry.lemma.ilike(prefix), 80),                       # 前缀匹配
+            (VocabularyEntry.lemma.ilike(like), 60),                         # lemma 包含
+            (cast(VocabularyEntry.definitions, String).ilike(like), 30),     # 释义包含
+            else_=0,
+        ).label("match_score")
+        stmt = stmt.order_by(match_score.desc(), VocabularyEntry.lemma).limit(50)
+    else:
+        # 空查：按 lemma 字母序（保持队友原有行为）
+        stmt = stmt.order_by(VocabularyEntry.lemma).limit(50)
+    entries = list(db.execute(stmt).scalars())
     if not entries:
         return []
     links = {
