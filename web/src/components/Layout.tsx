@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
+  ArrowLeft,
   BookOpen,
   BookMarked,
   BrainCircuit,
@@ -117,6 +118,15 @@ export default function Layout() {
       ) : (
         <header className="sticky top-0 z-10 bg-white/90 backdrop-blur border-b border-slate-200">
           <div className="max-w-5xl mx-auto w-full px-4 min-h-14 flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/'))}
+              aria-label="返回上一页"
+              title="返回上一页"
+              className="shrink-0 inline-flex items-center justify-center w-8 h-8 rounded-full border border-slate-300 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </button>
             <NavLink to="/" className="shrink-0 flex items-center gap-2 font-bold text-brand-700">
               <BookOpen className="w-5 h-5" />
               <span>{t('app.title')}</span>

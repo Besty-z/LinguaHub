@@ -89,6 +89,8 @@ export default function SpeakingAIPage() {
   const [error, setError] = useState("");
   const [recording, setRecording] = useState(false);
   const [recordingMs, setRecordingMs] = useState(0);
+  const [listening, setListening] = useState(false);
+  const recognitionRef = useRef<{ stop: () => void; abort: () => void } | null>(null);
   const [transcribing, setTranscribing] = useState(false);
   const [readAloud, setReadAloud] = useState(() => localStorage.getItem("speaking-ai:read-aloud") !== "false");
   const [ttsStatus, setTtsStatus] = useState("");
@@ -177,6 +179,63 @@ export default function SpeakingAIPage() {
     if (timerRef.current) window.clearInterval(timerRef.current);
     timerRef.current = null;
     setRecording(false);
+  };
+
+  // 浏览器内置语音识别：点击话筒直接说话，识别结果写入输入框，不依赖后端语音服务
+  const toggleListening = () => {
+    if (listening) {
+      recognitionRef.current?.stop();
+      return;
+    }
+    const ctor = (window as unknown as { SpeechRecognition?: unknown; webkitSpeechRecognition?: unknown }).SpeechRecognition
+      || (window as unknown as { webkitSpeechRecognition?: unknown }).webkitSpeechRecognition;
+    if (!ctor) {
+      setError("当前浏览器不支持语音识别，请改用 Edge 或 Chrome，或直接输入英文");
+      return;
+    }
+    setError("");
+    const recognition = new (ctor as new () => {
+      lang: string;
+      interimResults: boolean;
+      continuous: boolean;
+      start: () => void;
+      stop: () => void;
+      abort: () => void;
+      onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+      onerror: ((event: { error?: string }) => void) | null;
+      onend: (() => void) | null;
+    })();
+    recognition.lang = "en-US";
+    recognition.interimResults = false;
+    recognition.continuous = false;
+    recognition.onresult = (event) => {
+      let text = "";
+      for (let index = 0; index < event.results.length; index += 1) {
+        const alternative = event.results[index]?.[0];
+        if (alternative?.transcript) text += alternative.transcript;
+      }
+      const trimmed = text.trim();
+      if (trimmed) {
+        setDraft((current) => (current.trim() ? `${current.trim()} ${trimmed}` : trimmed));
+        setInputSource("text");
+      } else {
+        setError("没有识别到英文内容，请靠近麦克风再说一次");
+      }
+    };
+    recognition.onerror = (event) => {
+      setListening(false);
+      if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+        setError("麦克风权限被拒绝，请在浏览器地址栏允许麦克风后重试");
+      } else if (event.error === "no-speech") {
+        setError("没有听到声音，请再说一次");
+      } else {
+        setError("语音识别中断，请重试或直接输入英文");
+      }
+    };
+    recognition.onend = () => setListening(false);
+    recognitionRef.current = recognition;
+    recognition.start();
+    setListening(true);
   };
 
   const stopSpeaking = () => {
@@ -361,7 +420,17 @@ export default function SpeakingAIPage() {
           <textarea id="speaking-ai-message" className="block w-full rounded-xl border border-slate-300 p-3" rows={3} maxLength={4000} value={draft} disabled={busy} onChange={(event) => { setDraft(event.target.value); setInputSource("text"); }} placeholder="用英文回答或提出一个话题…" />
           <p className="mb-0 text-xs text-slate-500">开始录音前请知悉：录音会发送给 DeepSeek 进行语音识别；音频仅临时处理，不保存。识别文本会先放入输入框，检查并确认后再点击“发送”。</p>
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" aria-label={recording ? "停止录音" : "开始录音并发送音频用于转写"} className={`rounded-lg px-4 py-2 text-sm font-semibold text-white ${recording ? "bg-red-600" : "bg-violet-700"}`} onClick={recording ? stopRecording : () => void startRecording()} disabled={busy || transcribing}>
+            <button
+              type="button"
+              aria-label={listening ? "停止语音识别" : "打开话筒开始说话"}
+              className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-white ${listening ? "bg-red-600" : "bg-emerald-700"}`}
+              onClick={toggleListening}
+              disabled={busy || transcribing || recording}
+            >
+              <span aria-hidden="true">{listening ? "■" : "🎤"}</span>
+              {listening ? "正在听，点此停止" : "话筒说话"}
+            </button>
+            <button type="button" aria-label={recording ? "停止录音" : "开始录音并发送音频用于转写"} className={`rounded-lg px-4 py-2 text-sm font-semibold text-white ${recording ? "bg-red-600" : "bg-violet-700"}`} onClick={recording ? stopRecording : () => void startRecording()} disabled={busy || transcribing || listening}>
               {recording ? `停止录音（${(recordingMs / 1000).toFixed(1)} 秒）` : "开始录音"}
             </button>
             {transcribing && <span className="text-xs text-slate-500" role="status">正在临时处理音频并识别语音…</span>}
