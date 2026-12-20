@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { api } from "../api/client";
 import type { ExamTrack, PracticeResult, Question } from "../api/types";
 import SentencePlayer from "../components/SentencePlayer";
+import { addHistory } from "../lib/practiceHistory";
 import { EmptyState, ErrorBox, Loading, PageHeader, Tag } from "../components/Status";
 import { lbl } from "../labels";
 
@@ -50,6 +51,10 @@ export default function ListeningPage() {
         { answer },
       );
       setResult(response);
+      addHistory("listening", {
+        title: selected.prompt,
+        detail: response.is_correct === null ? "已提交" : response.is_correct ? "答对" : "答错",
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : "提交失败");
     } finally {

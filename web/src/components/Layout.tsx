@@ -19,6 +19,7 @@ import {
   X,
 } from 'lucide-react'
 import { t } from '../i18n'
+import PracticeSidebar, { type PracticeSkill } from './PracticeSidebar'
 
 // 我们负责（TASK-EL-001）
 const PLAN_NAV = [
@@ -46,6 +47,15 @@ export default function Layout() {
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
   const onHome = location.pathname === '/'
+  const practiceSkill: PracticeSkill | null = (() => {
+    const path = location.pathname
+    if (path.startsWith('/practice/listening')) return 'listening'
+    if (path.startsWith('/practice/reading')) return 'reading'
+    if (path.startsWith('/practice/writing')) return 'writing'
+    if (path === '/practice/speaking') return 'speaking'
+    if (path === '/vocabulary/search') return 'vocabulary'
+    return null
+  })()
   if (!localStorage.getItem('linguahub:session')) return <Navigate to="/login" replace />
 
   const session = JSON.parse(localStorage.getItem('linguahub:session') || '{}') as { role?: string; account?: string }
@@ -185,6 +195,7 @@ export default function Layout() {
       <main className={onHome ? 'flex-1 w-full' : 'flex-1 max-w-5xl w-full mx-auto px-4 py-6'}>
         <Outlet />
       </main>
+      {practiceSkill && <PracticeSidebar skill={practiceSkill} />}
       {!onHome && (
         <footer className="border-t border-slate-200 py-4 text-center text-xs text-slate-400">
           LinguaHub · 资料仅登记来源与链接，不复制未授权原文

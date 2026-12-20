@@ -5,6 +5,7 @@ import { api } from "../api/client";
 import type { ExamTrack, PracticeResult, Question } from "../api/types";
 import { EmptyState, ErrorBox, Loading, PageHeader, Tag } from "../components/Status";
 import { lbl } from "../labels";
+import { addHistory } from "../lib/practiceHistory";
 
 const TRACKS: ExamTrack[] = ["CET6", "CET4", "IELTS"];
 
@@ -46,6 +47,10 @@ export default function ReadingPage() {
         { answer },
       );
       setResults((current) => ({ ...current, [question.question_no]: result }));
+      addHistory("reading", {
+        title: question.prompt,
+        detail: result.is_correct === null ? "已提交" : result.is_correct ? "答对" : "答错",
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : "提交失败");
     }

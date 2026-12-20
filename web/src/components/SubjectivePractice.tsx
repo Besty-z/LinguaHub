@@ -5,6 +5,7 @@ import type { ExamTrack, PracticeResult, Question, WritingAiScore } from "../api
 import { streamPost } from "../api/client";
 import { EmptyState, ErrorBox, Loading, PageHeader, Tag } from "../components/Status";
 import { lbl } from "../labels";
+import { addHistory } from "../lib/practiceHistory";
 
 const TRACKS: ExamTrack[] = ["CET6", "CET4", "IELTS"];
 
@@ -84,6 +85,7 @@ export default function SubjectivePractice({
         { answer: text },
       );
       setResult(response);
+      addHistory(skill, { title: selected.prompt, detail: "已提交待评分" });
       if (skill === "writing") {
         setWritingAttemptNo(response.attempt_no);
         sessionStorage.setItem("linguahub:writing-question", selected.question_no);

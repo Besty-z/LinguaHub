@@ -7,6 +7,7 @@ import { api } from "../api/client";
 import type { VocabularyWord } from "../api/types";
 import { EmptyState, ErrorBox, Loading, PageHeader, Tag } from "../components/Status";
 import { lbl } from "../labels";
+import { addHistory } from "../lib/practiceHistory";
 
 export default function VocabularySearchPage() {
   const [keyword, setKeyword] = useState("");
@@ -23,6 +24,7 @@ export default function VocabularySearchPage() {
         `/api/vocabulary/search?q=${encodeURIComponent(query)}`,
       );
       setWords(data);
+      if (query) addHistory("vocabulary", { title: `查询「${query}」`, detail: `${data.length} 条结果` });
     } catch (err) {
       setError(err instanceof Error ? err.message : "查询失败");
     } finally {
