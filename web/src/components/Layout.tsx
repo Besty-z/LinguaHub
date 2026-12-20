@@ -62,7 +62,8 @@ export default function Layout() {
   })()
   if (!localStorage.getItem('linguahub:session')) return <Navigate to="/login" replace />
 
-  const session = JSON.parse(localStorage.getItem('linguahub:session') || '{}') as { role?: string; account?: string }
+  const session = JSON.parse(localStorage.getItem('linguahub:session') || '{}') as { role?: string; account?: string; displayName?: string }
+  const sessionLabel = session.displayName || session.account || ''
   const linkBase = 'inline-flex items-center gap-1.5 rounded-md px-2 sm:px-3 py-1.5 text-sm transition'
   const linkActive = `${linkBase} bg-brand-50 text-brand-700`
   const linkInactive = `${linkBase} text-slate-600 hover:bg-slate-100 hover:text-slate-900`
@@ -95,7 +96,7 @@ export default function Layout() {
           {menuOpen && (
             <nav className="home-menu-panel mt-2 w-56 rounded-sm border border-[#d8c9a2] bg-[rgba(251,246,233,0.97)] p-2 shadow-lg">
               <div className="mb-2 border-b border-[#e3d7ba] px-2 pb-2 text-xs text-[#8a7a4e]">
-                {session.role} · {session.account}
+                {session.role} · {sessionLabel}
               </div>
               <NavLink
                 to="/me"
@@ -161,7 +162,7 @@ export default function Layout() {
               className="ml-auto min-w-0 flex-1 flex items-center gap-1 text-sm flex-nowrap overflow-x-auto whitespace-nowrap md:flex-wrap md:overflow-visible md:flex-auto"
             >
               <span data-testid="session-role" className="hidden sm:inline text-xs text-slate-500">
-                {session.role} · {session.account}
+                {session.role} · {sessionLabel}
               </span>
               <NavLink to="/me" aria-label="我的" className={({ isActive }) => (isActive ? linkActive : linkInactive)}>
                 <span style={{ fontSize: 16 }}>{localStorage.getItem('linguahub:avatar') || '👤'}</span>
