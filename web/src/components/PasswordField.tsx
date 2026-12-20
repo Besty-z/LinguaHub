@@ -8,6 +8,7 @@ type PasswordFieldProps = {
   onChange: ChangeEventHandler<HTMLInputElement>
   autoComplete: string
   className?: string
+  inputClassName?: string
   required?: boolean
   minLength?: number
   maxLength?: number
@@ -20,6 +21,7 @@ export function PasswordField({
   onChange,
   autoComplete,
   className = '',
+  inputClassName = '',
   required,
   minLength,
   maxLength,
@@ -39,7 +41,7 @@ export function PasswordField({
           required={required}
           minLength={minLength}
           maxLength={maxLength}
-          className="w-full rounded-lg border p-3 pr-12"
+          className={`w-full rounded-lg border p-3 pr-12 ${inputClassName}`}
         />
         <button
           type="button"
