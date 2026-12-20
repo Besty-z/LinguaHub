@@ -100,7 +100,9 @@ export default function VocabularySearchPage() {
                     )}
                   </h2>
                   <div className="mb-2">
-                    <Tag>{word.part_of_speech ?? "未标注词性"}</Tag>
+                    {word.part_of_speech && /\b(?:n\.|v\.|vi\.|vt\.|a\.|adj\.|adv\.|prep\.|conj\.|pron\.|aux\.|num\.|int\.|art\.|abbr\.|abbrev\.|suf\.|pref\.|comb\.|phr\.|phrase\.)\b/.test(word.part_of_speech) && (
+                      <Tag>{word.part_of_speech}</Tag>
+                    )}
                     {word.saved && <Tag tone="primary">{lbl("vocabStatus", word.status)}</Tag>}
                   </div>
                   <ol className="mb-2 ps-3">
