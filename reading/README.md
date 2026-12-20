@@ -20,6 +20,7 @@ reading/
 | `import-report.json` | 全套试卷导入清单：每套试卷的听力、选词填空、匹配、阅读一、阅读二、写作、翻译栏目状态 |
 | `kaoyan-assets/` | 考研阅读素材图 46 张（按内容哈希命名） |
 | `cet6-zhenti-txt/` | 六级 2016–2024 年 62 套真题全文（纯文本，含阅读文章、题目、听力原文、作文与翻译） |
+| `cet4-bank-json/` | 四级 2024–2025 年 12 套题库 JSON：`passages.cloze` 选词填空、`passages.matching` 段落匹配、`passages.passage1/passage2` 阅读正文，另含 55 道题、选项、答案与 `manifest.json` 总索引 |
 | `LICENSE-NOTICE.md` | 源仓库授权声明 |
 
 来源：`o-Sakurajimamai-o/cet-practice` 仓库 `frontend/src/`、`scripts/`、`seed/`、`frontend/public/kaoyan-assets/`。
@@ -27,7 +28,7 @@ reading/
 缺失说明：`o-Sakurajimamai-o/cet-practice` 不包含四六级阅读文章正文与题目，正文在应用运行时由本地数据库提供，因此上述元数据之外另补了真题全文：
 
 - `cet6-zhenti-txt/` 来自 `AndrewYuZhenYu/cet6_exam_questions_txt_collection`（仓库未声明开源许可证，仅用于个人学习），每个文件为一整套六级试卷，`Part I Writing` 至 `Part IV Translation` 完整，可直接检索阅读文章与题目。
-- 四级阅读正文目前没有可用的开源文本来源，仍然只有切分位置与导入清单。
+- `cet4-bank-json/` 来自 `couldyyy9/cet-website`（仓库未声明开源许可证，仅用于个人学习），四级阅读正文在 `passages.passage1.text` 与 `passages.passage2.text`，段落匹配文章在 `passages.matching.paragraphs`；`manifest.json` 是四、六级整体索引（24 套），本目录只放了四级 12 套文件，六级正文见 `cet6-zhenti-txt/`。
 
 ## ielts/：雅思阅读
 
