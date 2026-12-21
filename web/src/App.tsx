@@ -28,6 +28,7 @@ import RegisterPage from './pages/RegisterPage'
 import ForgotPasswordPage from './pages/ForgotPasswordPage'
 import EngagementPage from './pages/EngagementPage'
 import MyPage from './pages/MyPage'
+import JourneyPage from './pages/Journey'
 
 export default function App() {
   return (
@@ -38,6 +39,7 @@ export default function App() {
       <Route element={<Layout />}>
         <Route path="/" element={<HomePage />} />
         <Route path="/me" element={<MyPage />} />
+        <Route path="/journey" element={<JourneyPage />} />
         <Route path="/leaderboard" element={<EngagementPage />} />
 
         {/* 计划流程 */}

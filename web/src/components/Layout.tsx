@@ -32,6 +32,7 @@ const PLAN_NAV = [
 
 // 队友负责（TASK-EL-003）的学习模块入口，图标替换为 lucide-react 映射
 const LEARNING_NAV = [
+  { to: '/journey', label: '情境闯关', icon: Layers },
   { to: '/practice/listening', label: '听力精听', icon: Headphones },
   { to: '/practice/reading', label: '阅读练习', icon: BookMarked },
   { to: '/practice/writing', label: '写作练习', icon: PenTool },

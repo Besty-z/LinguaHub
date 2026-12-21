@@ -41,9 +41,9 @@ def test_unconfigured_ai_returns_clear_error(client, monkeypatch):
 
 
 def test_streamed_turn_and_summary_are_saved(client, monkeypatch):
-    async def fake_stream(_messages: list[dict[str, str]]) -> AsyncIterator[str]:
-        yield "### 对话回应\n"
-        yield "That sounds interesting.\n### 表达建议\n- Try **I went**."
+    async def fake_stream(_messages: list[dict[str, str]], max_tokens=None) -> AsyncIterator[str]:
+        yield "去年我"
+        yield "去了巴黎。"
 
     monkeypatch.setattr(speaking, "configured", lambda: True)
     monkeypatch.setattr(speaking, "stream_chat", fake_stream)
@@ -114,8 +114,8 @@ def test_formative_score_requires_completed_session_and_is_persisted(client, mon
     assert unfinished.status_code == 409
     assert unfinished.json()["detail"] == "请先结束本次练习，再生成评分"
 
-    async def fake_dialogue(_messages: list[dict[str, str]]) -> AsyncIterator[str]:
-        yield "### 对话回应\nPlease tell me more.\n### 表达建议\n表达清晰。"
+    async def fake_dialogue(_messages: list[dict[str, str]], max_tokens=None) -> AsyncIterator[str]:
+        yield "昨天我和朋友去图书馆学习。"
 
     monkeypatch.setattr(speaking, "stream_chat", fake_dialogue)
     client.post(
@@ -221,7 +221,7 @@ def test_failed_stream_retry_does_not_duplicate_learner_turn(client, monkeypatch
         "/api/speaking/sessions", json={"scenario_code": "daily", "difficulty": "beginner"}
     ).json()
 
-    async def broken_stream(_messages: list[dict[str, str]]) -> AsyncIterator[str]:
+    async def broken_stream(_messages: list[dict[str, str]], max_tokens=None) -> AsyncIterator[str]:
         raise speaking.SpeakingAIError("AI 对话连接中断，请重试；已输入内容会保留")
         yield ""  # pragma: no cover
 
@@ -232,8 +232,8 @@ def test_failed_stream_retry_does_not_duplicate_learner_turn(client, monkeypatch
     )
     assert '"type": "error"' in first.text
 
-    async def recovered_stream(_messages: list[dict[str, str]]) -> AsyncIterator[str]:
-        yield "### 对话回应\nHello!\n### 表达建议\n表达自然。"
+    async def recovered_stream(_messages: list[dict[str, str]], max_tokens=None) -> AsyncIterator[str]:
+        yield "你好。"
 
     monkeypatch.setattr(speaking, "stream_chat", recovered_stream)
     retry = client.post(

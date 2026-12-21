@@ -83,6 +83,9 @@ class SpeakingSessionCreateIn(BaseModel):
 class SpeakingMessageIn(BaseModel):
     content: str = Field(min_length=1, max_length=4000)
     input_source: Literal["text", "confirmed_asr_transcript"] = "text"
+    response_mode: Literal["concise", "learning"] = "concise"
+    chinese_help: bool = True
+    regenerate: bool = False
 
     @model_validator(mode="after")
     def validate_content(self) -> "SpeakingMessageIn":

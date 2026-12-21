@@ -3,11 +3,12 @@ import { Link } from "react-router-dom";
 
 import { API_BASE, api, streamPost } from "../api/client";
 import MarkdownContent from "../components/MarkdownContent";
+import { loadModePreferences, preferenceKey, withoutChineseHelp, type ResponseMode } from "../lib/aiModes";
 import SpeakingScoreCard, { parseSpeakingScore, type SpeakingScore } from "../components/SpeakingScoreCard";
 
 type Scenario = "daily" | "campus" | "travel" | "interview" | "cet_topic" | "ielts_topic" | "free";
 type ExamTrack = "CET4" | "CET6" | "IELTS";
-type Turn = { speaker: "learner" | "assistant"; content: string; input_source?: "text" | "confirmed_asr_transcript" };
+type Turn = { speaker: "learner" | "assistant"; content: string; input_source?: "text" | "confirmed_asr_transcript"; cacheHit?: boolean };
 type Session = { session_no: string; status: string };
 
 function encodePcmWav(samples: Float32Array, sampleRate: number): Blob {
@@ -57,7 +58,7 @@ async function toPcmWav(blob: Blob): Promise<Blob> {
 
 function englishResponse(markdown: string): string {
   const clean = markdown.replace(/^```(?:markdown|md)?\s*|\s*```$/gi, "").trim();
-  return clean.match(/###\s*对话回应\s*([\s\S]*?)(?=\n###\s*表达建议|$)/i)?.[1]?.trim() ?? "";
+  return clean.match(/###\s*对话回应\s*([\s\S]*?)(?=\n###\s|$)/i)?.[1]?.trim() ?? "";
 }
 
 function cleanMarkdown(markdown: string): string {
@@ -75,6 +76,12 @@ const SCENARIOS: { value: Scenario; label: string }[] = [
 ];
 
 export default function SpeakingAIPage() {
+  const [mode, setMode] = useState<ResponseMode>(() => loadModePreferences().mode);
+  const [chineseHelp, setChineseHelp] = useState(() => loadModePreferences().chineseHelp);
+  const [showChinese, setShowChinese] = useState(true);
+  useEffect(() => {
+    localStorage.setItem(preferenceKey(), JSON.stringify({ mode, chineseHelp }));
+  }, [mode, chineseHelp]);
   const [scenario, setScenario] = useState<Scenario>("daily");
   const [track, setTrack] = useState<ExamTrack>("CET6");
   const [difficulty, setDifficulty] = useState("beginner");
@@ -279,7 +286,7 @@ export default function SpeakingAIPage() {
     }
   };
 
-  const send = async (override?: string) => {
+  const send = async (override?: string, requestedMode: ResponseMode = mode, regenerate = false) => {
     const message = (override ?? draft).trim();
     if (!message || busy || summary) return;
     setBusy(true);
@@ -302,13 +309,19 @@ export default function SpeakingAIPage() {
         setSession(created);
       }
       let responseText = "";
-      await streamPost(`/api/speaking/sessions/${sessionNo}/turns`, { content: message, input_source: submittedSource }, (chunk) => {
+      let lastPaint = 0;
+      const paint = () => {
+        const snapshot = responseText;
+        setTurns((items) => items.map((turn, index) => index === items.length - 1 ? { ...turn, content: snapshot } : turn));
+      };
+      await streamPost(`/api/speaking/sessions/${sessionNo}/turns`, { content: message, input_source: submittedSource, response_mode: requestedMode, chinese_help: chineseHelp, regenerate }, (chunk) => {
         responseText += chunk;
-        setTurns((items) => items.map((turn, index) => index === items.length - 1
-          ? { ...turn, content: turn.content + chunk }
-          : turn));
+        if (Date.now() - lastPaint >= 50) { paint(); lastPaint = Date.now(); }
+      }, (event) => {
+        const cacheHit = (event.result as { cache_hit?: boolean } | undefined)?.cache_hit === true;
+        setTurns((items) => items.map((turn, index) => index === items.length - 1 ? { ...turn, cacheHit } : turn));
       });
-      setTurns((items) => items.map((turn, index) => index === items.length - 1 ? { ...turn, content: cleanMarkdown(turn.content) } : turn));
+      setTurns((items) => items.map((turn, index) => index === items.length - 1 ? { ...turn, content: cleanMarkdown(responseText) } : turn));
       void speak(responseText);
     } catch (reason) {
       setTurns((items) => items[items.length - 1]?.speaker === "assistant" ? items.slice(0, -1) : items);
@@ -359,10 +372,19 @@ export default function SpeakingAIPage() {
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">AI 口语陪练</h1>
-          <p className="mt-1 text-sm text-slate-600">用英语聊一聊，AI 会给出简短表达建议。</p>
+          <p className="mt-1 text-sm text-slate-600">默认只给译文，需要时再查看学习讲解。</p>
         </div>
         <Link className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700" to="/practice/speaking/ai/history">练习历史</Link>
       </header>
+
+      <section className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-4">
+        <label htmlFor="ai-response-mode">回答模式</label>
+        <select id="ai-response-mode" className="rounded-lg border border-slate-300 p-2" value={mode} disabled={busy} onChange={(event) => setMode(event.target.value as ResponseMode)}>
+          <option value="concise">简洁翻译</option><option value="learning">学习讲解</option>
+        </select>
+        {mode === "learning" && <label className="flex items-center gap-2"><input type="checkbox" checked={chineseHelp} disabled={busy} onChange={(event) => setChineseHelp(event.target.checked)} />中文辅助（关闭后正文为纯英文）</label>}
+        <p className="mb-0 w-full text-xs text-slate-500">简洁翻译独立处理每次输入；重复短语可复用本人已有译文。学习讲解会结合上下文。</p>
+      </section>
 
       {!session && (
         <section className="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-2">
@@ -388,14 +410,21 @@ export default function SpeakingAIPage() {
       )}
 
       <section className="min-h-64 space-y-3 rounded-xl border border-slate-200 bg-white p-4" aria-live="polite">
-        {turns.length === 0 && <p className="py-12 text-center text-sm text-slate-500">选好场景后，用英文写下第一句话开始练习。</p>}
+        {turns.length === 0 && <p className="py-12 text-center text-sm text-slate-500">输入中文或英文开始翻译，例如：改革开放。</p>}
         {turns.map((turn, index) => (
           <article key={`${turn.speaker}-${index}`} className={`max-w-[92%] rounded-xl p-3 ${turn.speaker === "learner" ? "ml-auto bg-blue-50" : "bg-slate-50"}`}>
             <p className="mb-1 text-xs font-semibold text-slate-500">{turn.speaker === "learner" ? "我" : "AI 陪练"}</p>
-            {turn.content ? <MarkdownContent content={turn.content} /> : <p className="mb-0 text-sm text-slate-500">正在生成回应与表达建议…</p>}
+            {turn.content ? <MarkdownContent content={showChinese || turn.speaker === "learner" ? turn.content : withoutChineseHelp(turn.content)} /> : <p className="mb-0 text-sm text-slate-500">正在生成… ▍</p>}
+            {turn.speaker === "assistant" && turn.content.includes("### 中文释义") && <button type="button" className="text-sm text-blue-700" onClick={() => setShowChinese((value) => !value)}>{showChinese ? "收起中文释义" : "展开中文释义"}</button>}
+            {turn.speaker === "assistant" && turn.content && <p className="mb-0 text-xs text-slate-500">{turn.cacheHit ? "已复用本人已有译文，未调用生成 API" : "AI 生成内容"}</p>}
           </article>
         ))}
       </section>
+
+      {!busy && !summary && turns[turns.length - 1]?.speaker === "assistant" && <div className="flex flex-wrap gap-2">
+        <button type="button" className="rounded-lg border border-slate-300 px-3 py-2 text-sm" onClick={() => { const question = [...turns].reverse().find((turn) => turn.speaker === "learner")?.content; if (question) { setMode("learning"); void send(question, "learning"); } }}>生成学习讲解</button>
+        <button type="button" className="rounded-lg border border-slate-300 px-3 py-2 text-sm" onClick={() => { const question = [...turns].reverse().find((turn) => turn.speaker === "learner")?.content; if (question) void send(question, mode, true); }}>重新生成</button>
+      </div>}
 
       {error && <div className="rounded-lg bg-red-50 p-3 text-sm text-red-700" role="alert">{error}</div>}
       {summary && (
@@ -416,8 +445,8 @@ export default function SpeakingAIPage() {
           </label>
           {ttsStatus && <div className="flex items-center gap-2"><p className="mb-0 text-sm text-slate-600" aria-live="polite">{ttsStatus}</p>{ttsStatus.startsWith("正在朗读") && <button type="button" className="rounded-lg border border-slate-300 px-3 py-1 text-sm" onClick={stopSpeaking}>停止朗读</button>}</div>}
           {audioUrl && <div className="flex flex-wrap items-center gap-2"><audio ref={audioRef} controls src={audioUrl} aria-label="AI 英文回应朗读" onEnded={() => setTtsStatus("朗读完成")} /><button type="button" className="rounded-lg border border-slate-300 px-3 py-2 text-sm" onClick={stopSpeaking}>停止朗读</button></div>}
-          <label className="sr-only" htmlFor="speaking-ai-message">输入英文表达</label>
-          <textarea id="speaking-ai-message" className="block w-full rounded-xl border border-slate-300 p-3" rows={3} maxLength={4000} value={draft} disabled={busy} onChange={(event) => { setDraft(event.target.value); setInputSource("text"); }} placeholder="用英文回答或提出一个话题…" />
+          <label className="sr-only" htmlFor="speaking-ai-message">输入中文或英文（输入英文表达亦可）</label>
+          <textarea id="speaking-ai-message" className="block w-full rounded-xl border border-slate-300 p-3" rows={3} maxLength={4000} value={draft} disabled={busy} onChange={(event) => { setDraft(event.target.value); setInputSource("text"); }} placeholder={mode === "concise" ? "输入要翻译的中文或英文…" : "用英语交流，也可以询问中文表达…"} />
           <p className="mb-0 text-xs text-slate-500">开始录音前请知悉：录音会发送给 DeepSeek 进行语音识别；音频仅临时处理，不保存。识别文本会先放入输入框，检查并确认后再点击“发送”。</p>
           <div className="flex flex-wrap items-center gap-2">
             <button

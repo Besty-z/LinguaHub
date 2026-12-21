@@ -30,6 +30,8 @@ class Settings(BaseSettings):
     llm_model: str = "deepseek-flash"
     llm_api_key: str = ""
     llm_timeout_seconds: float = 60.0
+    wechat_app_id: str = ""
+    wechat_app_secret: str = ""
 
     model_config = SettingsConfigDict(
         env_file=PROJECT_ROOT / ".env",

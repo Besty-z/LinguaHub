@@ -1,0 +1,4 @@
+<view wx:if="{{loading}}" class="notice" role="status">正在加载学习内容…</view>
+<view wx:if="{{busy}}" class="notice" role="status">正在处理，请稍候…</view>
+<view wx:if="{{notice}}" class="notice" role="status">{{notice}}</view>
+<view wx:if="{{error}}" class="error" role="alert">{{error}}<button bindtap="retry" size="mini">重试加载</button></view>

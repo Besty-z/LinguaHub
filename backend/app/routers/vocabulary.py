@@ -144,6 +144,7 @@ def review_list(
 @router.patch(
     "/review/{vocabulary_no}", response_model=VocabularyOut, summary="更新生词复习状态"
 )
+@router.post("/review/{vocabulary_no}", response_model=VocabularyOut, summary="小程序更新生词复习状态")
 def update_review_status(
     vocabulary_no: str,
     payload: VocabularyStatusIn,

@@ -337,3 +337,13 @@ TASK-EL-001：总览与计划网页 ───────┘
 - [x] 验收：Vitest 53 项、typecheck、build 和指定 Chromium E2E 1 项通过；运行说明、场景、检查清单与 CHANGELOG 同步。
 - **状态**：已实现并本地验证完成。
 - [ ] 依赖/优先级：现有 React/Tailwind/Bootstrap；P1，无新增依赖。
+# 变更追加：CHG-20261221-001
+
+本轮开发任务见 `3-task-ai-modes-EL.md`；自动确认：用户已授权自动执行全过程。
+
+## 变更追加：CHG-20261221-003
+
+自动确认：用户已授权自动执行全过程。TASK-EL-MINI-001–006、分层测试、运行和ADR任务见 `3-task-mini-EL.md`；五轮结果见 `4-checklist-mini-EL.md`；端到端脚本见 `5-scenario-mini-EL.md`。当前不能关闭原生UI/真机/发布门禁。
+## CHG-20261221-002 追加：情境任务
+
+自动确认：用户已授权自动执行全过程。TASK-EL-JRN-001～006及分层测试见 [专项任务](3-task-journey-EL.md)。后端与网页已验收；小程序代码/编译完成，真实AppID运行时及生产验收未完成，不关闭总交付门禁。

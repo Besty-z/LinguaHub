@@ -133,6 +133,7 @@ def create_plan(
 
 
 @router.patch("/plans/{plan_no}", response_model=PlanOut, summary="修改学习计划")
+@router.post("/plans/{plan_no}", response_model=PlanOut, summary="小程序修改学习计划")
 def update_plan(
     plan_no: str,
     payload: PlanUpdateIn,
@@ -235,6 +236,7 @@ def create_activity(
 @router.patch(
     "/plans/{plan_no}/activities/{activity_no}", response_model=PlanActivityOut
 )
+@router.post("/plans/{plan_no}/activities/{activity_no}", response_model=PlanActivityOut)
 def update_activity(
     plan_no: str,
     activity_no: str,

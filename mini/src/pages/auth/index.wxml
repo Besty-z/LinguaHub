@@ -1,0 +1,16 @@
+<view class="screen {{theme==='dark'?'night':''}}">
+  <view class="eyebrow">每天一点，离目标更近</view><view class="title"><view>把英语学习</view><view>变成日常。</view></view><view class="subtitle">四六级 · 雅思 · 你的专属学习节奏</view>
+  <view class="card">
+    <view class="card-title">{{mode==='register'?'创建学习账号':mode==='reset'?'找回密码':'欢迎回来'}}</view>
+    <view class="muted">与网页端共用账号，学习记录随时继续。</view>
+    <label class="label" for="email">邮箱</label><input id="email" type="text" value="{{email}}" bindinput="email" placeholder="请输入注册邮箱" maxlength="254"/>
+    <block wx:if="{{mode==='register'}}"><label class="label" for="nickname">昵称</label><input id="nickname" value="{{displayName}}" bindinput="displayName" maxlength="64" placeholder="怎么称呼你？"/></block>
+    <block wx:if="{{mode==='reset'}}"><label class="label" for="reset-token">重置凭证（收到邮件后填写）</label><input id="reset-token" value="{{resetToken}}" bindinput="resetToken" maxlength="256" placeholder="留空则发送找回邮件"/></block>
+    <block wx:if="{{mode!=='reset'||resetToken}}"><label class="label" for="password">{{mode==='reset'?'新密码':'密码'}}</label><input id="password" password="{{!showPassword}}" value="{{password}}" bindinput="password" maxlength="128" placeholder="{{mode==='login'?'请输入密码':'至少 8 位密码'}}"/><button class="small" bindtap="togglePassword">{{showPassword?'隐藏密码':'显示密码'}}</button></block>
+    <app-status loading="{{loading}}" busy="{{busy}}" error="{{error}}" notice="{{notice}}" bind:retry="retry"/>
+    <button class="primary" bindtap="submit" disabled="{{busy}}">{{mode==='register'?'注册并开始学习':mode==='reset'?(resetToken?'确认重置':'发送找回邮件'):'登录'}}</button>
+    <button wx:if="{{mode==='login'}}" bindtap="wechat" disabled="{{busy}}">微信快捷登录</button>
+    <view class="row between"><button class="small" data-mode="{{mode==='login'?'register':'login'}}" bindtap="mode">{{mode==='login'?'注册账号':'返回登录'}}</button><button wx:if="{{mode==='login'}}" class="small" data-mode="reset" bindtap="mode">忘记密码</button></view>
+    <view wx:if="{{development}}" class="notice">测试账号<button class="small" bindtap="fill">学习者 · 一键填充</button></view>
+  </view><view class="footnote">学习记录仅对本人开放 · 模型密钥不保存在手机</view>
+</view>

@@ -1,0 +1,4 @@
+export interface Scene {scene_no:string;title:string;icon:string;description:string;audience:string;audience_label:string;level:string;level_label:string;word_count:number}
+export interface Metric {eligible:number;answered:number;correct:number;accuracy:number|null;participation:number|null;overall:number|null}
+export interface Dashboard {recall:Metric;transfer:Metric;denominator_label:string;recent:{run_no:string;title:string;icon:string;state:string;state_label:string;opens_at:string|null;closes_at:string|null;review_run_no:string|null}[]}
+export interface Run {run_no:string;title:string;icon:string;mode:string;answered:number;total:number;completed:boolean;correct:number;preview:{key:string;english:string;chinese:string;example:string;example_zh:string}[];question:{index:number;phase:string;phase_label:string;prompt:string;tokens?:string[];options?:string[]}|null;corrections:{phase_label:string;answer:string}[];review_opens_at?:string;review_closes_at?:string}

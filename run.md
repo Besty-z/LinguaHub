@@ -149,6 +149,15 @@ Set-Location backend
 
 ## 4. 测试与构建
 
+### AI 回答模式（CHG-20261221-001）
+
+`/practice/speaking/ai` 默认使用“简洁翻译”。切换“学习讲解”后可开启/关闭中文辅助；偏好按当前账号保存在浏览器。简洁模式对本人短词/短语做 30 天精确复用（同模式、中文设置、提示词、模型和端点才命中），页面显示“已复用本人已有译文”，重新生成会绕过缓存。缓存只保存成功的、本人所有的结果，不做跨用户或相似语义复用。数据库迁移使用：
+
+```powershell
+Set-Location backend
+.\.venv\Scripts\alembic.exe upgrade head
+```
+
 后端（需要测试数据库）：
 
 ```powershell
@@ -187,3 +196,49 @@ web/src/           前端页面、组件和 API 适配器
 web/e2e/           Playwright 端到端测试
 pmdocs/EL/         项目需求、任务和验收文档
 ```
+
+## 微信小程序（CHG-20261221-003）
+
+原生源码 `mini/src`，生成目录 `mini/dist`，保留现有网页与同一FastAPI/PostgreSQL。不使用web-view。自动确认：用户已授权自动执行全过程；完整验收状态见 `pmdocs/EL/4-checklist-mini-EL.md`。
+
+```powershell
+Set-Location mini
+npm ci --registry=https://registry.npmmirror.com
+$env:MINI_API_BASE = 'http://127.0.0.1:8000'
+# MINI_APP_ID 可临时覆盖本机配置；AppSecret不要放到客户端。
+npm run typecheck
+npm test
+npm run build
+```
+
+微信开发者工具导入 **mini/dist**（不是mini根目录），其中project.config.json由构建生成。开发构建优先读取 `MINI_APP_ID` 环境变量，其次读取被Git忽略的 `mini/project.local.config.json`，最后才使用touristappid。本机已配置用户提供的测试AppID `wx3706de0b1ddb9972` 并成功导入、运行模拟器。首次运行需确认“信任并运行”。工具登录、测试号创建、CLI安全端口设置由用户决定，不会自动修改这些设置。无需为运行脚本开启CLI端口。
+
+后端按原运行章节启动并先执行alembic upgrade head；当前默认开发库55432未运行，必须先准备可用开发库或显式设置DATABASE_URL，不能连接测试用例正在销毁重建的数据库。本轮未重置用户开发库。微信登录在服务端安全配置 `WECHAT_APP_ID` / `WECHAT_APP_SECRET`，缺失时邮箱仍可用、微信接口503；AppSecret不得发聊天或进入小程序包。必须先邮箱登录，再在“我的”显式绑定；未绑定微信返回409，不创建重复Learner。
+
+开发/测试全新种子提供学生一键填充 `mini@demo.local` / `mini-demo-1234`，对应林小满（LRN-2026-0001）。既有库不会因此自动改密码，优先用注册创建验收账号；只有明确可丢弃的新库才按首次准备节初始化种子，**不得对既有库直接执行--reset**。生产种子不启用此演示凭据，生产客户端移除demo数据。
+
+```powershell
+# 在mini目录；替换为自己的备案HTTPS API源和有效AppID
+$env:MINI_API_BASE = 'https://api.example.com'
+$env:MINI_APP_ID = 'wx0123456789abcdef'
+npm run build:production
+# 安装了微信工具时可做原生语法检查（不是UI验收）
+.\scripts\native-check.ps1
+```
+
+示例域名/AppID仅占位，不可直接上线。正式构建必须HTTPS且非localhost；真机不能访问电脑127.0.0.1。服务端启用生产认证和强AUTH_SECRET，HTTPS反代必须支持SSE及时flush及足够超时；配置微信request/downloadFile合法域名、TLS、隐私保护指引及录音用途声明。开发者工具报告`app.json`不接受`permission.scope.record`，该字段已移除；用户确认录音处理说明后，小程序再调用微信`wx.authorize(scope.record)`，拒绝时不启动录音。确认的转写文本后才发送；ASR/TTS依赖现有模型服务可用性与微信真机格式兼容。
+
+验证命令：mini的typecheck/test/build；backend的 `.\.venv\Scripts\ruff.exe check app tests` 与 `.\.venv\Scripts\python.exe -m pytest`；web原typecheck/test/build/e2e。原生语法脚本输出到系统临时目录，不混入上传包。当前小程序21项测试通过、微信15模板/3样式编译通过；独立临时PostgreSQL库的邮件登录及首页概览API通过；开发工具里的登录被本地API域名校验拦截。后端全量通过；网页单测58通过，全站E2E 21通过/7失败，详情见专项检查文档。其余原生交互、真机和生产健康检查仍未验收。
+
+迁移/回滚：新增c53f9a20纯微信身份关联表；迁移往返已在独立测试库验证。生产执行前先备份并验证恢复。后续d64a8b31依赖该迁移，**不得直接降级到b42e7d19**，应协调后续迁移和数据影响；优先回退客户端/关闭微信入口，保留共享学习数据。删除身份表会丢绑定，不得未经授权操作。未执行生产迁移、上传、审核或发布。
+
+有效测试AppID已由用户提供并配置在本机忽略文件中；开发工具和临时隔离API已启动验证。域名校验保持开启时，模拟器不能访问本地API；登录API与首页概览在隔离PostgreSQL环境直接请求均返回成功。后续为该AppID配置合法HTTPS API域名后，依 `5-scenario-mini-EL.md`逐页点击留截图、真机验证麦克风/流式/音频，完成覆盖审计和生产配置检查后才能关闭交付门禁。
+## CHG-20261221-002：词境小岛运行与回滚
+
+自动确认：用户已授权自动执行全过程。按本文既有方式准备 PostgreSQL、后端与网页，先在 backend 执行 `.\.venv\Scripts\alembic.exe upgrade head`；登录后从首页进入“情境闯关”或访问 `/journey`。小程序按前节构建，首页进入情境闯关；共享同一账号与API。无新增外部服务或密钥。默认开发库不可用时先准备数据库，不重置既有数据。
+
+专项验证：backend 执行 `.\.venv\Scripts\python.exe -m pytest tests/unit/test_journey.py tests/integration/test_journey_api.py tests/integration/test_migration.py`；web 执行 `npx vitest run src/pages/Journey.test.tsx`、`npx playwright test e2e/journey.spec.ts`；mini 执行 `npm run typecheck`、`npm test`、`.\scripts\native-check.ps1`。正式次日复习需要服务端完成时间满24h且不超过48h；仅E2E专库可运行 diagnostics/journey_e2e.py 夹具，不能据此声称真实用户记忆实验完成。
+
+迁移 d64a8b31 新增 journey_runs，依赖 c53f9a20。测试库已验证降级至 c53f9a20 再升级和完整迁移往返。生产优先回退入口/客户端，保留学习数据；如需删表回滚，先备份并验证恢复，获取明确授权后才执行降级（会丢失本模块学习记录）。未执行生产部署、生产日志检查或生产恢复演练。
+
+最终验证：后端163项、网页58项、小程序21项通过；新增浏览器3项通过，全站21通过/7失败（既有登录定位/提示、主题定位、首页窄屏浮层）。小程序已由用户提供AppID并在本机运行；微信模拟器API域名白名单和真机仍待验，详见 pmdocs/EL/4-checklist-journey-EL.md 及 4-checklist-mini-EL.md。

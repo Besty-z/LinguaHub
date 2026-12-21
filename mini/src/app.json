@@ -1,0 +1,24 @@
+{
+  "pages": [
+    "pages/home/index", "pages/auth/index", "pages/plans/index", "pages/practice/index", "pages/journey/index",
+    "pages/vocabulary/index", "pages/resources/index", "pages/mistakes/index",
+    "pages/assessment/index", "pages/progress/index", "pages/results/index",
+    "pages/engagement/index", "pages/speaking/index", "pages/profile/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "英语学习助手", "navigationBarBackgroundColor": "#f6f8f5",
+    "navigationBarTextStyle": "black", "backgroundTextStyle": "dark", "enablePullDownRefresh": true
+  },
+  "tabBar": {
+    "color": "#6c7871", "selectedColor": "#18734d", "backgroundColor": "#ffffff",
+    "list": [
+      { "pagePath": "pages/home/index", "text": "今日学习" },
+      { "pagePath": "pages/plans/index", "text": "学习计划" },
+      { "pagePath": "pages/vocabulary/index", "text": "词汇复习" },
+      { "pagePath": "pages/profile/index", "text": "我的" }
+    ]
+  },
+  "requiredPrivateInfos": [],
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

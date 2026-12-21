@@ -1167,6 +1167,11 @@ def seed(db: Session, media_dir: Path | None = None, reset: bool = False) -> dic
     if reset:
         _reset(db)
     learner = Learner(learner_no=DEMO_LEARNER_NO, display_name="林小满")
+    if settings.app_environment.lower() in {"development", "dev", "test"}:
+        from .services.auth import hash_password
+
+        learner.email = "mini@demo.local"
+        learner.password_salt, learner.password_hash = hash_password("mini-demo-1234")
     db.add(learner)
     db.flush()
     resources = {}

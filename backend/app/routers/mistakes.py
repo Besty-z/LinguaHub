@@ -112,6 +112,7 @@ def retry_mistake(
 
 
 @router.patch("/{mistake_no}", response_model=MistakeOut, summary="更新错题状态")
+@router.post("/{mistake_no}", response_model=MistakeOut, summary="小程序更新错题状态")
 def update_mistake_status(
     mistake_no: str,
     payload: MistakeStatusIn,

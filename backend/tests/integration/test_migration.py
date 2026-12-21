@@ -28,7 +28,8 @@ def test_migration_upgrade_and_downgrade_roundtrip():
         upgrade = _alembic("upgrade head", dbname)
         assert upgrade.returncode == 0, upgrade.stderr
         tables = table_names(dbname)
-        assert {"learners", "resources", "exercise_questions", "test_attempts"} <= tables
+        assert "journey_runs" in tables
+        assert {"learners", "resources", "exercise_questions", "test_attempts", "wechat_identities"} <= tables
         with connect(dbname) as connection, connection.cursor() as cursor:
             cursor.execute(
                 "SELECT column_name FROM information_schema.columns "
@@ -37,10 +38,20 @@ def test_migration_upgrade_and_downgrade_roundtrip():
             columns = {row[0] for row in cursor.fetchall()}
         assert "daily_minutes" in columns
 
+        rollback_journey = _alembic("downgrade c53f9a20", dbname)
+        assert rollback_journey.returncode == 0, rollback_journey.stderr
+        assert "journey_runs" not in table_names(dbname)
+        assert "learners" in table_names(dbname)
+        upgrade_journey = _alembic("upgrade head", dbname)
+        assert upgrade_journey.returncode == 0, upgrade_journey.stderr
+        assert "journey_runs" in table_names(dbname)
+
         downgrade = _alembic("downgrade base", dbname)
         assert downgrade.returncode == 0, downgrade.stderr
         remaining = table_names(dbname)
         assert "learners" not in remaining
         assert "test_attempts" not in remaining
+        assert "wechat_identities" not in remaining
+        assert "journey_runs" not in remaining
     finally:
         drop_database(dbname)

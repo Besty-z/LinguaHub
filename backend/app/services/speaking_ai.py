@@ -57,7 +57,7 @@ def safe_provider_error(status_code: int | None = None, timeout: bool = False) -
 
 def english_reply(content: str) -> str:
     clean = strip_markdown_fence(content)
-    match = re.search(r"###\s*对话回应\s*(.*?)(?=\n###\s*表达建议|$)", clean, flags=re.S)
+    match = re.search(r"###\s*对话回应\s*(.*?)(?=\n###\s|$)", clean, flags=re.S)
     return match.group(1).strip() if match else ""
 
 
@@ -165,7 +165,7 @@ async def stream_chat(messages: list[dict[str, str]], max_tokens: int | None = N
     # capability setting is introduced.
     payload = {"model": settings.llm_model, "messages": messages, "stream": True}
     if max_tokens is not None:
-        payload["max_tokens"] = max(1, min(max_tokens, 128))
+        payload["max_tokens"] = max(1, min(max_tokens, 2048))
     started = time.monotonic()
     outcome = "failure"
     try:

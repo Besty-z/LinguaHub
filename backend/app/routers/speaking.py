@@ -16,6 +16,7 @@ from ..models import Learner, SpeakingFeedback, SpeakingSession, SpeakingTurn
 from ..schemas import SpeakingMessageIn, SpeakingScoreOut, SpeakingSessionCreateIn
 from ..services.numbering import next_business_no
 from ..services.rate_limit import enforce_auth_rate_limit
+from ..services.response_modes import MODE_PROMPT_VERSION, mode_prompt, translation_key, valid_mode_response
 from ..services.speaking_ai import (
     PROMPT_VERSION,
     SCORE_PROMPT_VERSION,
@@ -25,11 +26,9 @@ from ..services.speaking_ai import (
     request_tts,
     scoring_prompt,
     stream_chat,
-    system_prompt,
     transcribe_audio,
     SpeakingAIError,
     strip_markdown_fence,
-    valid_chat_response,
     valid_summary,
 )
 from .common import get_learner
@@ -66,6 +65,9 @@ def _session_out(session: SpeakingSession, detail: bool = False) -> dict[str, An
                 "speaker": turn.speaker,
                 "content": turn.content,
                 "input_source": turn.input_source,
+                "response_mode": turn.response_mode,
+                "chinese_help": turn.chinese_help,
+                "cache_hit": turn.cache_hit,
                 "created_at": turn.created_at,
             }
             for turn in session.turns
@@ -246,8 +248,6 @@ def create_turn(
     db: Session = Depends(get_db),
     learner: Learner = Depends(get_learner),
 ) -> StreamingResponse:
-    if not configured():
-        raise HTTPException(status_code=503, detail="AI 口语服务尚未配置，请联系管理员")
     session = _owned_session(db, learner, session_no)
     enforce_auth_rate_limit(db, action="speaking_chat", identity=learner.learner_no, maximum=60)
     if session.status != "in_progress":
@@ -265,6 +265,21 @@ def create_turn(
         raise HTTPException(status_code=429, detail="发送太快了，请稍等片刻再试")
     if len(session.turns) >= 40:
         raise HTTPException(status_code=429, detail="本次练习轮数已达上限，请结束练习后重新开始")
+    cache_key = translation_key(payload.content, payload.response_mode, payload.chinese_help)
+    cached = None
+    if cache_key and not payload.regenerate:
+        cached = db.execute(
+            select(SpeakingTurn).join(SpeakingSession)
+            .where(
+                SpeakingSession.learner_id == learner.id,
+                SpeakingTurn.speaker == "assistant",
+                SpeakingTurn.cache_key == cache_key,
+                SpeakingTurn.cache_hit.is_(False),
+                SpeakingTurn.created_at >= datetime.now(timezone.utc) - timedelta(days=30),
+            ).order_by(SpeakingTurn.id.desc()).limit(1)
+        ).scalar_one_or_none()
+    if not cached and not configured():
+        raise HTTPException(status_code=503, detail="AI 口语服务尚未配置，请联系管理员")
     retry_existing = bool(
         recent_turn
         and recent_turn == session.turns[-1]
@@ -281,17 +296,24 @@ def create_turn(
             speaker="learner",
             content=payload.content.strip(),
             input_source=payload.input_source,
+            response_mode=payload.response_mode,
+            chinese_help=payload.chinese_help,
         )
         db.add(user_turn)
         db.commit()
         db.refresh(user_turn)
 
     messages = [
-        {"role": "system", "content": system_prompt(session.scenario_code, session.topic, session.difficulty, session.exam_track)}
+        {"role": "system", "content": mode_prompt(payload.response_mode, payload.chinese_help, session.scenario_code, session.topic, session.difficulty, session.exam_track)}
     ]
     recent: list[SpeakingTurn] = []
     context_chars = 0
-    for turn in reversed([*session.turns, user_turn]):
+    # A retried learner turn may already be present in the loaded relationship.
+    context = [turn for turn in session.turns if turn.id != user_turn.id]
+    context.append(user_turn)
+    if payload.response_mode == "concise":
+        context = [user_turn]
+    for turn in reversed(context):
         if len(recent) >= 20 or context_chars + len(turn.content) > 24000:
             break
         recent.append(turn)
@@ -304,11 +326,15 @@ def create_turn(
     async def generate():
         chunks: list[str] = []
         try:
-            async for chunk in stream_chat(messages):
-                chunks.append(chunk)
-                yield _event("delta", {"content": chunk})
+            if cached:
+                chunks.append(cached.content)
+                yield _event("delta", {"content": cached.content})
+            else:
+                async for chunk in stream_chat(messages, max_tokens=128 if payload.response_mode == "concise" else 768):
+                    chunks.append(chunk)
+                    yield _event("delta", {"content": chunk})
             content = strip_markdown_fence("".join(chunks))
-            if not valid_chat_response(content):
+            if not valid_mode_response(content, payload.response_mode, payload.chinese_help):
                 yield _event("error", {"message": "AI 回应格式异常，未保存，请重试"})
                 return
             assistant = SpeakingTurn(
@@ -318,6 +344,10 @@ def create_turn(
                 speaker="assistant",
                 content=content,
                 model_id=settings_model_id(),
+                response_mode=payload.response_mode,
+                chinese_help=payload.chinese_help,
+                cache_key=cache_key,
+                cache_hit=cached is not None,
             )
             db.add(assistant)
             db.flush()
@@ -329,11 +359,11 @@ def create_turn(
                     feedback_type="turn_suggestion",
                     content=content,
                     model_id=settings_model_id(),
-                    prompt_version=PROMPT_VERSION,
+                    prompt_version=MODE_PROMPT_VERSION,
                 )
             )
             db.commit()
-            yield _event("complete", {"turn_no": assistant.turn_no})
+            yield _event("complete", {"turn_no": assistant.turn_no, "result": {"cache_hit": cached is not None}})
         except Exception as exc:  # errors are sent as data so the SSE connection stays readable
             db.rollback()
             message = str(exc) if isinstance(exc, SpeakingAIError) else "AI 服务暂时不可用，请检查网络后重试"

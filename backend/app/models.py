@@ -33,6 +33,24 @@ class TimestampMixin:
     )
 
 
+class JourneyRun(TimestampMixin, Base):
+    __tablename__ = "journey_runs"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    run_no: Mapped[str] = mapped_column(String(32), unique=True, nullable=False)
+    learner_id: Mapped[int] = mapped_column(
+        ForeignKey("learners.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    scene_no: Mapped[str] = mapped_column(String(24), nullable=False)
+    mode: Mapped[str] = mapped_column(String(12), nullable=False)
+    parent_id: Mapped[int | None] = mapped_column(
+        ForeignKey("journey_runs.id", ondelete="CASCADE"), unique=True
+    )
+    snapshot: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
+    answers: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list, nullable=False)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
 class NumberSequence(Base):
     """业务编号序列：按前缀 + 年份递增，保证 {前缀}-{年}-{4位序号} 唯一。"""
 
@@ -54,6 +72,23 @@ class Learner(TimestampMixin, Base):
     password_salt: Mapped[str | None] = mapped_column(String(64), nullable=True)
     password_hash: Mapped[str | None] = mapped_column(String(128), nullable=True)
     auth_version: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+
+
+class WechatIdentity(TimestampMixin, Base):
+    """Pure identity association; never persist WeChat session keys."""
+
+    __tablename__ = "wechat_identities"
+    __table_args__ = (
+        UniqueConstraint("appid", "openid", name="ux_wechat_app_openid"),
+        UniqueConstraint("appid", "learner_id", name="ux_wechat_app_learner"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    appid: Mapped[str] = mapped_column(String(64), nullable=False)
+    openid: Mapped[str] = mapped_column(String(128), nullable=False)
+    learner_id: Mapped[int] = mapped_column(
+        ForeignKey("learners.id", ondelete="CASCADE"), nullable=False, index=True
+    )
 
 
 class PasswordResetToken(TimestampMixin, Base):
@@ -260,6 +295,10 @@ class SpeakingTurn(TimestampMixin, Base):
     content: Mapped[str] = mapped_column(Text, nullable=False)
     input_source: Mapped[str] = mapped_column(String(32), nullable=False, default="text")
     model_id: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    response_mode: Mapped[str] = mapped_column(String(16), nullable=False, default="learning")
+    chinese_help: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    cache_key: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
+    cache_hit: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
 
     session: Mapped[SpeakingSession] = relationship(back_populates="turns")
 

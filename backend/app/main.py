@@ -9,6 +9,7 @@ from .routers import (
     auth,
     assessments,
     common,
+    journey,
     engagement,
     exam_results,
     mistakes,
@@ -18,6 +19,7 @@ from .routers import (
     resources,
     speaking,
     vocabulary,
+    wechat,
 )
 
 app = FastAPI(
@@ -43,7 +45,9 @@ app.mount("/media", StaticFiles(directory=str(media_dir)), name="media")
 
 for router in (
     auth.router,
+    wechat.router,
     common.router,
+    journey.router,
     engagement.router,
     plans.router,
     resources.router,

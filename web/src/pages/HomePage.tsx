@@ -26,6 +26,7 @@ const ARC_CHIPS: Chip[] = [
 
 // 树干右侧竖排：资料、进展、成绩
 const SIDE_CHIPS: Chip[] = [
+  { text: '情境闯关', to: '/journey', x: 94, y: 9, align: 'left' },
   { text: '学习资料', to: '/resources', x: 100, y: 18, align: 'left' },
   { text: '学习进展', to: '/progress', x: 106, y: 27, align: 'left' },
   { text: '外部成绩', to: '/exam-results', x: 100, y: 36, align: 'left' },

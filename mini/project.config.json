@@ -1,0 +1,10 @@
+{
+  "appid": "touristappid",
+  "projectname": "英语学习助手",
+  "description": "EnglishLearn 微信小程序",
+  "miniprogramRoot": "dist/",
+  "compileType": "miniprogram",
+  "libVersion": "3.7.8",
+  "setting": { "es6": true, "minified": true, "urlCheck": true },
+  "packOptions": { "ignore": [] }
+}
