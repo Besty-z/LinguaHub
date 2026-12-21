@@ -1,4 +1,4 @@
-import type { ActivityPatch, Overview, Plan, PlanInput, SkillProgress, TodayTask } from './types'
+import type { ActivityPatch, Overview, Plan, PlanInput, SkillProgress, TodayTask, TrimSummary } from './types'
 import { planStorageKey, nextPlanNo } from './planNo'
 import { SKILL_TYPES } from './mapper'
 import { buildWeekSchedule } from './schedule'
@@ -178,8 +178,15 @@ export function createFixtureApi(): PlanApi {
         ...(task ?? { id: activityNo, title: '计划任务', skill: 'READING' as const, done: false }),
         done: patch.status === 'completed' ? true : task?.done ?? false,
         status: patch.status ?? task?.status ?? 'pending',
+        completionSource: patch.status === 'completed' ? 'manual' : task?.completionSource ?? null,
+        achieved: patch.status === 'completed' ? false : task?.achieved ?? false,
         scheduledDate: patch.scheduledDate ?? task?.scheduledDate ?? null,
       }
+    },
+
+    async trimToday(_planNo: string, minutes: number): Promise<TrimSummary> {
+      // 离线演示：保留第一项，其余记为顺延，不真正持久化
+      return { minutes, kept: 1, postponed: 2, skipped: 0, keptIds: [] }
     },
   }
 }

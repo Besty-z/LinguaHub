@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { getPlanApi } from './api'
-import type { Overview, Plan, PlanInput, TodayTask } from './types'
+import type { Overview, Plan, PlanInput, TodayTask, TrimSummary } from './types'
 
 interface PlanContextValue {
   overview: Overview | null
@@ -13,6 +13,8 @@ interface PlanContextValue {
   skipTask: (task: TodayTask, reason: string) => Promise<void>
   /** 把逾期任务顺延到今天 */
   postponeTask: (task: TodayTask) => Promise<void>
+  /** 今天只有几分钟：保留最重要项，其余顺延 */
+  trimToday: (minutes: number) => Promise<TrimSummary>
 }
 
 function todayIso(): string {
@@ -91,6 +93,19 @@ export function PlanProvider({ children }: { children: ReactNode }) {
     [api, overview, refresh],
   )
 
+  const trimToday = useCallback(
+    async (minutes: number): Promise<TrimSummary> => {
+      const planNo = overview?.currentPlan?.planNo
+      if (!planNo) {
+        return { minutes, kept: 0, postponed: 0, skipped: 0, keptIds: [] }
+      }
+      const summary = await api.trimToday(planNo, minutes)
+      await refresh()
+      return summary
+    },
+    [api, overview, refresh],
+  )
+
   useEffect(() => {
     refresh()
   }, [refresh])
@@ -105,6 +120,7 @@ export function PlanProvider({ children }: { children: ReactNode }) {
       completeTask,
       skipTask,
       postponeTask,
+      trimToday,
     }),
     [
       overview,
@@ -115,6 +131,7 @@ export function PlanProvider({ children }: { children: ReactNode }) {
       completeTask,
       skipTask,
       postponeTask,
+      trimToday,
     ],
   )
 

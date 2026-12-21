@@ -8,7 +8,7 @@
 3. 预算能排下两项以上时按天轮转起点，避免高预算时天天都是同一批技能。
 """
 
-from datetime import timedelta
+from datetime import date, timedelta
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -140,3 +140,94 @@ def generate_activities(
                 db.add(activity)
                 activities.append(activity)
     return activities
+
+
+def trim_today(db: Session, plan: LearningPlan, minutes: int) -> dict:
+    """“今天只有 N 分钟”：保留最重要的一两项，其余顺延到后面有容量的日期。
+
+    - 重要度：进行中 > 薄弱技能 > 固定轮换；
+    - 至少保留 1 项，避免用户以为计划被清空；
+    - 剩余任务按未来每天的剩余时长与上限分散，排不进则跳过并记录原因。
+    """
+    today = date.today()
+    pending = [
+        activity
+        for activity in plan.activities
+        if activity.scheduled_date == today
+        and activity.status in ("pending", "in_progress")
+    ]
+    if not pending:
+        return {"minutes": minutes, "kept": 0, "postponed": 0, "skipped": 0, "keptIds": []}
+
+    order = _priority_order(db, plan)
+    rank = {skill: index for index, skill in enumerate(order)}
+    ranked = sorted(
+        pending,
+        key=lambda activity: (
+            0 if activity.status == "in_progress" else 1,
+            rank.get(activity.skill_type, len(rank)),
+            activity.sort_order,
+        ),
+    )
+
+    kept: list[PlanActivity] = []
+    used = 0
+    for activity in ranked:
+        cost = effective_minutes(plan.daily_minutes, activity.skill_type)
+        if not kept or used + cost <= minutes:
+            kept.append(activity)
+            used += cost
+    keep_ids = {activity.id for activity in kept}
+    rest = [activity for activity in ranked if activity.id not in keep_ids]
+
+    load_minutes: dict[date, int] = {}
+    load_count: dict[date, int] = {}
+    for activity in plan.activities:
+        if (
+            activity.scheduled_date is not None
+            and activity.scheduled_date > today
+            and activity.status in ("pending", "in_progress")
+        ):
+            cost = effective_minutes(plan.daily_minutes, activity.skill_type)
+            load_minutes[activity.scheduled_date] = (
+                load_minutes.get(activity.scheduled_date, 0) + cost
+            )
+            load_count[activity.scheduled_date] = (
+                load_count.get(activity.scheduled_date, 0) + 1
+            )
+
+    days = [
+        today + timedelta(days=offset)
+        for offset in range(1, (plan.end_date - today).days + 1)
+    ]
+    postponed = 0
+    skipped = 0
+    for activity in rest:
+        cost = effective_minutes(plan.daily_minutes, activity.skill_type)
+        target = next(
+            (
+                day
+                for day in days
+                if load_count.get(day, 0) < MAX_TASKS_PER_DAY
+                and load_minutes.get(day, 0) + cost <= plan.daily_minutes
+            ),
+            None,
+        )
+        if target is None:
+            activity.status = "skipped"
+            activity.skip_reason = "计划周期已结束，未能顺延"
+            skipped += 1
+        else:
+            activity.scheduled_date = target
+            load_count[target] = load_count.get(target, 0) + 1
+            load_minutes[target] = load_minutes.get(target, 0) + cost
+            postponed += 1
+
+    db.flush()
+    return {
+        "minutes": minutes,
+        "kept": len(kept),
+        "postponed": postponed,
+        "skipped": skipped,
+        "keptIds": [activity.activity_no for activity in kept],
+    }

@@ -34,6 +34,10 @@ export interface TodayTask {
   status?: ActivityStatus
   /** 跳过原因 */
   skipReason?: string | null
+  /** 完成来源：manual 手动标记 / practice 真实练习自动完成 */
+  completionSource?: 'manual' | 'practice' | null
+  /** 是否达标：做完不等于掌握 */
+  achieved?: boolean
   /** 页面标题，如「阅读专项」 */
   focus?: string
   /** 具体做什么 */
@@ -65,8 +69,18 @@ export interface Overview {
   /** 昨天及更早、还没做完的待补做任务 */
   overdueTasks: TodayTask[]
   nextTask: TodayTask | null
+  /** 已完成但未达标时的复习提示 */
+  reviewHint?: string | null
   skillProgress: SkillProgress[]
   reviewCount: number
+}
+
+export interface TrimSummary {
+  minutes: number
+  kept: number
+  postponed: number
+  skipped: number
+  keptIds: string[]
 }
 
 export interface WeekScheduleItem {

@@ -29,6 +29,7 @@ from ..serializers import question_payload
 from ..services.listening import validate_segments
 from ..services.numbering import next_business_no
 from ..services.scoring import grade_answer, is_objective
+from ..services.plan_progress import auto_complete_from_practice
 from ..services import speaking_ai, writing_ai
 from .common import get_learner, get_question
 
@@ -123,6 +124,11 @@ def score_writing_attempt(
                 status="valid",
             )
             db.add(record)
+            maximum = float(result["max_score"]) or 1.0
+            ratio = float(result["total_score"]) / maximum
+            auto_complete_from_practice(
+                db, learner, question.skill_type, achieved=ratio >= 0.6
+            )
             db.commit()
             db.refresh(record)
             result.update({
@@ -192,6 +198,10 @@ def submit_attempt(
     if not is_objective(question):
         attempt.status = "pending_review"
         db.add(attempt)
+        # 主观题提交即视为“做完”，但暂不算达标（待评分 / 待 AI 反馈）
+        auto_complete_from_practice(
+            db, learner, question.skill_type, achieved=False
+        )
         db.commit()
         return {
             "attempt_no": attempt.attempt_no,
@@ -239,6 +249,10 @@ def submit_attempt(
         db.flush()
         mistake_no = mistake.mistake_no
 
+    # 做完即完成任务；答对记为达标，答错保留完成记录并进入错题复习
+    auto_complete_from_practice(
+        db, learner, question.skill_type, achieved=bool(is_correct)
+    )
     db.commit()
     return {
         "attempt_no": attempt.attempt_no,

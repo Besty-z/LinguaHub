@@ -20,10 +20,11 @@ from ..schemas import (
     PlanActivityStatusIn,
     PlanCreateIn,
     PlanOut,
+    PlanTrimTodayIn,
     PlanUpdateIn,
 )
 from ..services.numbering import next_business_no
-from ..services.plan_generator import generate_activities
+from ..services.plan_generator import generate_activities, trim_today
 from ..services.plan_tasks import TaskContext, activity_payload as build_activity_payload
 from ..services.engagement import record_study_day
 from .common import get_learner
@@ -279,6 +280,14 @@ def update_activity(
             activity.skip_reason = (payload.reason or "").strip() or "未填写原因"
         else:
             activity.skip_reason = None
+        if payload.status == "completed":
+            # 手动完成与真实练习区分：保留已有的 practice 来源，否则记为 manual
+            if activity.completion_source is None:
+                activity.completion_source = "manual"
+        else:
+            # 重新打开 / 跳过时清除完成与达标状态
+            activity.completion_source = None
+            activity.achieved = False
     if payload.scheduledDate is not None:
         # 顺延只要求不早于计划起始日，允许把逾期任务挪回今天
         if payload.scheduledDate < plan.start_date:
@@ -298,6 +307,22 @@ def update_activity(
     db.commit()
     db.refresh(activity)
     return _activity_payload(activity, db, learner, plan)
+
+
+@router.post(
+    "/plans/{plan_no}/trim-today",
+    summary="今天只有几分钟：保留最重要项，其余顺延",
+)
+def trim_today_activities(
+    plan_no: str,
+    payload: PlanTrimTodayIn,
+    db: Session = Depends(get_db),
+    learner: Learner = Depends(get_learner),
+) -> dict[str, Any]:
+    plan = _owned_plan(db, learner, plan_no, with_activities=True)
+    summary = trim_today(db, plan, payload.minutes)
+    db.commit()
+    return summary
 
 
 @router.get("/overview", summary="学习总览")
@@ -321,6 +346,7 @@ def overview(
     today_tasks: list[dict[str, Any]] = []
     overdue_tasks: list[dict[str, Any]] = []
     next_task: dict[str, Any] | None = None
+    review_hint: str | None = None
     if plan is not None:
         context = TaskContext(db, learner, plan)
         today_tasks = [
@@ -358,6 +384,18 @@ def overview(
             )
             if pending:
                 next_task = context.payload(pending[0])
+        # 做完不等于掌握：已完成但未达标的，明确提示去复习
+        review_pending = [
+            item
+            for item in plan.activities
+            if item.scheduled_date == today
+            and item.status == "completed"
+            and not item.achieved
+        ]
+        if review_pending:
+            review_hint = (
+                f"有 {len(review_pending)} 项已完成但未达标，建议先复习错题与生词"
+            )
     mistake_count = db.execute(
         select(func.count(MistakeRecord.id)).where(
             MistakeRecord.learner_id == learner.id,
@@ -376,6 +414,7 @@ def overview(
         "todayTasks": today_tasks,
         "overdueTasks": overdue_tasks,
         "nextTask": next_task,
+        "reviewHint": review_hint,
         "skillProgress": [{"skill": skill, "percent": 0} for skill in skills] if plan else [],
         "reviewCount": mistake_count + vocabulary_count,
     }

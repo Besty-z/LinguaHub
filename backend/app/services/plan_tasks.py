@@ -208,6 +208,8 @@ class TaskContext:
             "done": activity.status == "completed",
             "status": activity.status,
             "skipReason": activity.skip_reason,
+            "completionSource": activity.completion_source,
+            "achieved": bool(activity.achieved),
             "focus": SKILL_FOCUS[skill],
             "detail": SKILL_DETAIL[skill],
             "minutes": effective_minutes(self.plan.daily_minutes, skill),

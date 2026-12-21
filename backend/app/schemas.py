@@ -204,6 +204,10 @@ class PlanActivityStatusIn(BaseModel):
     scheduledDate: date | None = None
 
 
+class PlanTrimTodayIn(BaseModel):
+    minutes: int = Field(ge=5, le=600)
+
+
 class PlanActivityOut(BaseModel):
     id: str
     title: str
@@ -211,6 +215,8 @@ class PlanActivityOut(BaseModel):
     done: bool
     status: Literal["pending", "in_progress", "completed", "skipped"]
     skipReason: str | None = None
+    completionSource: Literal["manual", "practice"] | None = None
+    achieved: bool = False
     focus: str
     detail: str
     minutes: int

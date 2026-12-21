@@ -198,8 +198,27 @@ function TaskCard({
           )}
         </div>
         {task.done ? (
-          <span className="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-xs text-emerald-700">
-            已完成
+          <span
+            className={`shrink-0 rounded-full px-2 py-0.5 text-xs ${
+              task.achieved
+                ? 'bg-emerald-50 text-emerald-700'
+                : task.completionSource === 'practice'
+                  ? 'bg-amber-50 text-amber-700'
+                  : 'bg-slate-100 text-slate-500'
+            }`}
+            title={
+              task.achieved
+                ? '已完成且达到标准'
+                : task.completionSource === 'practice'
+                  ? '已完成练习但未达标，建议复习'
+                  : '手动标记完成'
+            }
+          >
+            {task.achieved
+              ? '已达标'
+              : task.completionSource === 'practice'
+                ? '已完成 · 待复习'
+                : '已完成（手动）'}
           </span>
         ) : null}
       </div>

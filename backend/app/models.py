@@ -125,6 +125,10 @@ class PlanActivity(TimestampMixin, Base):
     scheduled_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     status: Mapped[str] = mapped_column(String(16), nullable=False, default="pending")
     skip_reason: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    # 完成来源：manual（手动标记）/ practice（真实练习自动完成）
+    completion_source: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    # 是否达标：做完不等于掌握，分数低也保留完成记录
+    achieved: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     sort_order: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
 
     plan: Mapped[LearningPlan] = relationship(back_populates="activities")

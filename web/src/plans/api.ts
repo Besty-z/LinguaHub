@@ -1,6 +1,6 @@
 import { createFixtureApi } from './apiFixture'
 import { createHttpApi } from './apiHttp'
-import type { ActivityPatch, Overview, Plan, PlanInput, TodayTask } from './types'
+import type { ActivityPatch, Overview, Plan, PlanInput, TodayTask, TrimSummary } from './types'
 
 export interface PlanApi {
   list(): Promise<Plan[]>
@@ -12,6 +12,8 @@ export interface PlanApi {
   completeActivity(planNo: string, activityNo: string): Promise<void>
   /** 标记完成、跳过（带原因）或顺延（改日期） */
   updateActivity(planNo: string, activityNo: string, patch: ActivityPatch): Promise<TodayTask>
+  /** 今天只有几分钟：保留最重要项，其余顺延 */
+  trimToday(planNo: string, minutes: number): Promise<TrimSummary>
 }
 
 export function getPlanApi(): PlanApi {

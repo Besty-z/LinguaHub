@@ -1,4 +1,4 @@
-import type { ActivityPatch, Overview, Plan, PlanInput, TodayTask } from './types'
+import type { ActivityPatch, Overview, Plan, PlanInput, TodayTask, TrimSummary } from './types'
 import type { PlanApi } from './api'
 
 export function createHttpApi(baseUrl: string): PlanApi {
@@ -84,6 +84,18 @@ export function createHttpApi(baseUrl: string): PlanApi {
       patch: ActivityPatch,
     ): Promise<TodayTask> {
       return patchActivity(planNo, activityNo, patch)
+    },
+
+    async trimToday(planNo: string, minutes: number): Promise<TrimSummary> {
+      const res = await fetch(
+        url(`/api/plans/${encodeURIComponent(planNo)}/trim-today`),
+        {
+          method: 'POST',
+          headers: headers(),
+          body: JSON.stringify({ minutes }),
+        },
+      )
+      return parseBody<TrimSummary>(res)
     },
   }
 }

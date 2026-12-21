@@ -283,3 +283,98 @@ def test_plan_activity_points_to_concrete_question_then_continue(client):
             json={"answer": "A"},
         )
     assert reading["actionLabel"] == "继续学习"
+
+
+def test_practice_submission_auto_completes_task(client, db_session):
+    from app.models import ExerciseQuestion
+
+    created = client.post(
+        "/api/plans",
+        json={
+            "exam": "CET6",
+            "startLevel": "四级 450 分左右",
+            "targetScore": 500,
+            "weeks": 1,
+            "dailyMinutes": 45,
+        },
+    )
+    assert created.status_code == 201
+    plan_no = created.json()["planNo"]
+    today = date.today().isoformat()
+    activities = client.get(f"/api/plans/{plan_no}/activities").json()
+    listening = next(
+        item
+        for item in activities
+        if item["skill"] == "LISTENING" and item["scheduledDate"] == today
+    )
+    answer = (
+        db_session.query(ExerciseQuestion)
+        .filter(ExerciseQuestion.question_no == listening["questionNo"])
+        .one()
+        .answer_key
+    )
+    submitted = client.post(
+        f"/api/practice/questions/{listening['questionNo']}/attempts",
+        json={"answer": answer},
+    )
+    assert submitted.json()["is_correct"] is True
+
+    after = client.get(f"/api/plans/{plan_no}/activities").json()
+    task = next(item for item in after if item["id"] == listening["id"])
+    assert task["done"] is True
+    assert task["completionSource"] == "practice"
+    assert task["achieved"] is True
+
+    # 主观题/答错：保留完成记录但不算达标，并给出复习提示
+    speaking = next(
+        item
+        for item in after
+        if item["skill"] == "SPEAKING" and item["scheduledDate"] == today
+    )
+    client.post(
+        f"/api/practice/questions/{speaking['questionNo']}/attempts",
+        json={"answer": "This is my spoken answer."},
+    )
+    overview = client.get("/api/overview").json()
+    task = next(item for item in overview["todayTasks"] if item["id"] == speaking["id"])
+    assert task["done"] is True
+    assert task["completionSource"] == "practice"
+    assert task["achieved"] is False
+    assert overview["reviewHint"]
+
+
+def test_trim_today_keeps_most_important_and_postpones(client):
+    created = client.post(
+        "/api/plans",
+        json={
+            "exam": "CET6",
+            "startLevel": "四级基础",
+            "targetScore": 500,
+            "weeks": 2,
+            "dailyMinutes": 45,
+        },
+    )
+    assert created.status_code == 201
+    plan_no = created.json()["planNo"]
+    today = date.today().isoformat()
+    before = [
+        item
+        for item in client.get(f"/api/plans/{plan_no}/activities").json()
+        if item["scheduledDate"] == today
+    ]
+    assert len(before) >= 2
+
+    response = client.post(
+        f"/api/plans/{plan_no}/trim-today", json={"minutes": 10}
+    )
+    assert response.status_code == 200
+    summary = response.json()
+    assert summary["kept"] == 1
+    assert summary["postponed"] == len(before) - 1
+
+    after = [
+        item
+        for item in client.get(f"/api/plans/{plan_no}/activities").json()
+        if item["scheduledDate"] == today
+    ]
+    assert len(after) == 1

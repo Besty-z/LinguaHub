@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { examLabel } from '../plans/mapper'
 import { usePlanContext } from '../plans/context'
@@ -32,17 +32,44 @@ const SIDE_CHIPS: Chip[] = [
 ]
 
 export default function HomePage() {
-  const { overview, loading, completeTask, skipTask, postponeTask } = usePlanContext()
+  const { overview, loading, completeTask, skipTask, postponeTask, refresh, trimToday } = usePlanContext()
+  const [trimMsg, setTrimMsg] = useState('')
   const plan = overview?.currentPlan ?? null
   const tasks = overview?.todayTasks ?? []
   const overdue = overview?.overdueTasks ?? []
   const nextTask = overview?.nextTask ?? null
+  const reviewHint = overview?.reviewHint ?? null
   const done = tasks.filter((task) => task.done).length
   const todayKey = new Intl.DateTimeFormat('en-CA', {
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
   }).format(new Date())
+
+  // 练习页提交后会回到首页，这里重新拉取以反映“自动完成任务”
+  useEffect(() => {
+    void refresh()
+  }, [refresh])
+
+  async function handleTrim() {
+    const summary = await trimToday(10)
+    setTrimMsg(
+      summary.kept === 0
+        ? '今天没有待做任务'
+        : `已保留 ${summary.kept} 项${summary.postponed ? `，顺延 ${summary.postponed} 项` : ''}${summary.skipped ? `，跳过 ${summary.skipped} 项` : ''}`,
+    )
+  }
+
+  const doneLabel = (task: (typeof tasks)[number]) => {
+    if (!task.done) return ''
+    if (task.achieved) return '已达标'
+    return task.completionSource === 'practice' ? '已完成 · 待复习' : '已完成（手动）'
+  }
+  const doneColor = (task: (typeof tasks)[number]) => {
+    if (!task.done) return '#a39a86'
+    if (task.achieved) return '#5f7d3f'
+    return task.completionSource === 'practice' ? '#a4603a' : '#9a8f77'
+  }
 
   const chipStyle = (chip: Chip): CSSProperties => ({
     position: 'absolute',
@@ -243,6 +270,18 @@ export default function HomePage() {
                     <div style={{ marginTop: 4, fontWeight: 600, color: '#3f3a2b' }}>
                       {nextTask.focus ?? nextTask.title}
                       {nextTask.minutes ? ` · 约 ${nextTask.minutes} 分钟` : ''}
+                      {nextTask.done && (
+                        <span
+                          style={{
+                            marginLeft: 6,
+                            fontWeight: 400,
+                            color: doneColor(nextTask),
+                            fontSize: 'clamp(9px, 0.72vw, 11px)',
+                          }}
+                        >
+                          {doneLabel(nextTask)}
+                        </span>
+                      )}
                     </div>
                     {nextTask.detail && (
                       <div style={{ marginTop: 2, color: '#4a3b22', lineHeight: 1.45 }}>
@@ -421,6 +460,42 @@ export default function HomePage() {
                       {done}/{tasks.length} 已完成
                     </span>
                   </div>
+                  {reviewHint && (
+                    <p
+                      style={{
+                        marginTop: 5,
+                        color: '#a4603a',
+                        fontSize: 'clamp(9px, 0.72vw, 11px)',
+                        lineHeight: 1.4,
+                      }}
+                    >
+                      {reviewHint}
+                    </p>
+                  )}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 5 }}>
+                    <button
+                      type="button"
+                      onClick={() => void handleTrim()}
+                      title="今天时间不够：保留最重要的一项，其余顺延"
+                      style={{
+                        padding: '1px 7px',
+                        border: '1px solid #c9b98d',
+                        borderRadius: 2,
+                        background: 'transparent',
+                        color: '#7a6234',
+                        cursor: 'pointer',
+                        fontSize: 'clamp(9px, 0.72vw, 11px)',
+                        pointerEvents: 'auto',
+                      }}
+                    >
+                      今天只有 10 分钟
+                    </button>
+                    {trimMsg && (
+                      <span style={{ color: '#8a7a4e', fontSize: 'clamp(9px, 0.72vw, 11px)' }}>
+                        {trimMsg}
+                      </span>
+                    )}
+                  </div>
                   {tasks.length === 0 ? (
                     <p style={{ marginTop: 6, color: '#8a7f66', fontSize: 'clamp(10px, 0.78vw, 12px)' }}>
                       今天没有排期，先完成上面的推荐任务，也会计入进度。
@@ -474,8 +549,8 @@ export default function HomePage() {
                             {task.minutes ? ` · ${task.minutes} 分钟` : ''}
                           </span>
                           {task.done ? (
-                            <span style={{ color: '#7d8a5c', fontSize: 'clamp(9px, 0.72vw, 11px)' }}>
-                              已完成
+                            <span style={{ color: doneColor(task), fontSize: 'clamp(9px, 0.72vw, 11px)' }}>
+                              {doneLabel(task)}
                             </span>
                           ) : (
                             <Link

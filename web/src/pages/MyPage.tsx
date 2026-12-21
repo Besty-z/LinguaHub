@@ -64,7 +64,10 @@ export default function MyPage() {
   }, [])
 
   const visible = useMemo(() => filter === '全部' ? items : items.filter((item) => item.type === filter), [filter, items])
-  const { overview: planOverview } = usePlanContext()
+  const { overview: planOverview, refresh: refreshPlan } = usePlanContext()
+  useEffect(() => {
+    void refreshPlan()
+  }, [refreshPlan])
   const activePlan = planOverview?.currentPlan ?? null
   const todayTasks = planOverview?.todayTasks ?? []
   const todayDone = todayTasks.filter((task) => task.done).length
