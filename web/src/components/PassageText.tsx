@@ -74,12 +74,6 @@ export default function ClickablePassage({ text }: { text: string }) {
   }, [active]);
 
   useEffect(() => {
-    if (!active) return;
-    document.body.classList.add("lh-dock-open");
-    return () => document.body.classList.remove("lh-dock-open");
-  }, [active]);
-
-  useEffect(() => {
     const onOpen = (event: Event) => {
       if ((event as CustomEvent<string>).detail !== instanceId) {
         setActive(null);

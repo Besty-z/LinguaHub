@@ -488,13 +488,6 @@ body {
   padding: 0.85rem 0.95rem;
 }
 
-/* 词义面板打开时让出右侧空间，避免遮挡正文（Bootstrap 的 px-4 带 !important） */
-@media (min-width: 1025px) {
-  body.lh-dock-open main {
-    padding-right: 356px !important;
-  }
-}
-
 .lh-word-dock-title {
   font-size: 0.72rem;
   letter-spacing: 0.08em;
