@@ -9,6 +9,7 @@ export interface PlanApi {
   update(planNo: string, patch: Partial<PlanInput>): Promise<Plan | null>
   overview(): Promise<Overview>
   activities(planNo: string): Promise<TodayTask[]>
+  completeActivity(planNo: string, activityNo: string): Promise<void>
 }
 
 export function getPlanApi(): PlanApi {

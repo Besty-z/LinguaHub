@@ -55,5 +55,19 @@ export function createHttpApi(baseUrl: string): PlanApi {
       })
       return parseBody<TodayTask[]>(res)
     },
+
+    async completeActivity(planNo: string, activityNo: string): Promise<void> {
+      const res = await fetch(
+        url(
+          `/api/plans/${encodeURIComponent(planNo)}/activities/${encodeURIComponent(activityNo)}`,
+        ),
+        {
+          method: 'PATCH',
+          headers: headers(),
+          body: JSON.stringify({ status: 'completed' }),
+        },
+      )
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    },
   }
 }

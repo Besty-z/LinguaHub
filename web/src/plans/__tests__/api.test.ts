@@ -112,8 +112,7 @@ describe('Fixture PlanApi', () => {
     expect(overview.nextTask?.actionLabel).toBe('开始学习')
   })
 
-  test('activities：按周返回可执行任务，字段齐全', async () => {
-    const plan = await api.create({
+  test('activities：按周返回可执行任务，字段齐全', async () => {    const plan = await api.create({
       exam: 'CET6',
       startLevel: '500',
       targetScore: 580,
@@ -128,6 +127,24 @@ describe('Fixture PlanApi', () => {
     expect(items[0].reason).toBeTruthy()
     expect(items[0].href).toContain('track=CET6')
     expect(await api.activities('PLN-2099-0001')).toEqual([])
+  })
+
+  test('completeActivity：标记完成后任务变已完成，第二天刷新仍保留', async () => {
+    const plan = await api.create({
+      exam: 'CET6',
+      startLevel: '500',
+      targetScore: 580,
+      weeks: 1,
+      dailyMinutes: 60,
+    })
+    const before = await api.activities(plan.planNo)
+    expect(before[0].done).toBe(false)
+
+    await api.completeActivity(plan.planNo, before[0].id)
+
+    const after = await api.activities(plan.planNo)
+    expect(after.find((item) => item.id === before[0].id)?.done).toBe(true)
+    expect(after.filter((item) => item.done)).toHaveLength(1)
   })
 
   test('同一浏览器不同登录账号的计划互相隔离', async () => {

@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { getPlanApi } from './api'
-import type { Overview, Plan, PlanInput } from './types'
+import type { Overview, Plan, PlanInput, TodayTask } from './types'
 
 interface PlanContextValue {
   overview: Overview | null
@@ -8,6 +8,7 @@ interface PlanContextValue {
   refresh: () => Promise<void>
   createPlan: (input: PlanInput) => Promise<Plan>
   updatePlan: (planNo: string, patch: Partial<PlanInput>) => Promise<Plan | null>
+  completeTask: (task: TodayTask) => Promise<void>
 }
 
 const PlanContext = createContext<PlanContextValue | null>(null)
@@ -45,13 +46,23 @@ export function PlanProvider({ children }: { children: ReactNode }) {
     [api, refresh],
   )
 
+  const completeTask = useCallback(
+    async (task: TodayTask): Promise<void> => {
+      const planNo = overview?.currentPlan?.planNo
+      if (!planNo) return
+      await api.completeActivity(planNo, task.id)
+      await refresh()
+    },
+    [api, overview, refresh],
+  )
+
   useEffect(() => {
     refresh()
   }, [refresh])
 
   const value: PlanContextValue = useMemo(
-    () => ({ overview, loading, refresh, createPlan, updatePlan }),
-    [overview, loading, refresh, createPlan, updatePlan],
+    () => ({ overview, loading, refresh, createPlan, updatePlan, completeTask }),
+    [overview, loading, refresh, createPlan, updatePlan, completeTask],
   )
 
   return <PlanContext.Provider value={value}>{children}</PlanContext.Provider>

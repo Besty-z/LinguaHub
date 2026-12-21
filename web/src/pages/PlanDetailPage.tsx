@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Pencil } from 'lucide-react'
 import Card from '../components/Card'
@@ -44,6 +44,19 @@ export default function PlanDetailPage() {
       active = false
     }
   }, [planNo])
+
+  const markDone = useCallback(
+    async (activityNo: string) => {
+      if (!planNo) return
+      try {
+        await getPlanApi().completeActivity(planNo, activityNo)
+        setActivities(await getPlanApi().activities(planNo))
+      } catch {
+        // 失败时保持原样，用户可再点一次
+      }
+    },
+    [planNo],
+  )
 
   const weeks = useMemo(() => {
     const grouped = new Map<number, TodayTask[]>()
@@ -122,7 +135,7 @@ export default function PlanDetailPage() {
                 <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {items.map((item) => (
                     <li key={item.id}>
-                      <TaskCard task={item} />
+                      <TaskCard task={item} onComplete={markDone} />
                     </li>
                   ))}
                 </ul>
@@ -164,7 +177,13 @@ export default function PlanDetailPage() {
   )
 }
 
-function TaskCard({ task }: { task: TodayTask }) {
+function TaskCard({
+  task,
+  onComplete,
+}: {
+  task: TodayTask
+  onComplete: (activityNo: string) => Promise<void>
+}) {
   return (
     <div className="flex h-full flex-col rounded-lg border border-gray-100 p-3">
       <div className="flex items-start justify-between gap-2">
@@ -191,7 +210,7 @@ function TaskCard({ task }: { task: TodayTask }) {
       {task.completion && <p className="mt-1 text-xs text-gray-400">完成条件：{task.completion}</p>}
       {task.questionNo && <p className="mt-1 text-xs text-gray-400">题目编号：{task.questionNo}</p>}
 
-      <div className="mt-auto pt-3">
+      <div className="mt-auto flex flex-wrap items-center gap-2 pt-3">
         <Link
           to={task.href ?? '/practice/reading'}
           className="btn-primary inline-flex text-xs"
@@ -199,6 +218,16 @@ function TaskCard({ task }: { task: TodayTask }) {
         >
           {task.done ? '再做一次' : task.actionLabel ?? '开始学习'}
         </Link>
+        {!task.done && (
+          <button
+            type="button"
+            className="btn-ghost text-xs"
+            onClick={() => void onComplete(task.id)}
+            aria-label={`标记完成：${task.focus ?? task.title}`}
+          >
+            标记完成
+          </button>
+        )}
       </div>
     </div>
   )

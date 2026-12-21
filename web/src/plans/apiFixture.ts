@@ -34,18 +34,39 @@ function todayKey(): string {
   }).format(new Date())
 }
 
+// 离线模式下把“已完成”记在本机，刷新后仍保留
+function doneKey(planNo: string): string {
+  return `${planStorageKey()}:done:${planNo}`
+}
+
+function readDone(planNo: string): string[] {
+  try {
+    const raw = localStorage.getItem(doneKey(planNo))
+    const parsed = raw ? JSON.parse(raw) : []
+    return Array.isArray(parsed) ? parsed : []
+  } catch {
+    return []
+  }
+}
+
+function writeDone(planNo: string, ids: string[]): void {
+  localStorage.setItem(doneKey(planNo), JSON.stringify(ids))
+}
+
 function fixtureActivities(plan: Plan): TodayTask[] {
+  const finished = readDone(plan.planNo)
   return buildWeekSchedule(plan).flatMap((week) =>
-    week.tasks.map((title, index) =>
-      guideTask(
-        { id: `W${week.week}-${index + 1}`, title, skill: week.focus, done: false },
+    week.tasks.map((title, index) => {
+      const id = `W${week.week}-${index + 1}`
+      return guideTask(
+        { id, title, skill: week.focus, done: finished.includes(id) },
         plan.exam,
         {
           week: week.week,
           scheduledDate: addDays(plan.createdAt, (week.week - 1) * 7 + index),
         },
-      ),
-    ),
+      )
+    }),
   )
 }
 
@@ -63,14 +84,15 @@ export function overviewFrom(plans: Plan[]): Overview {
       percent: Math.min(100, 15 + i * 12),
     }))
     reviewCount = 24
+    const finished = readDone(currentPlan.planNo)
     todayTasks = [
       guideTask(
-        { id: 't1', title: '精听 2 篇真题听力', skill: 'LISTENING', done: false },
+        { id: 't1', title: '精听 2 篇真题听力', skill: 'LISTENING', done: finished.includes('t1') },
         currentPlan.exam,
         { scheduledDate: todayKey() },
       ),
       guideTask(
-        { id: 't2', title: '精读 1 篇长文章', skill: 'READING', done: false },
+        { id: 't2', title: '精读 1 篇长文章', skill: 'READING', done: finished.includes('t2') },
         currentPlan.exam,
         { scheduledDate: todayKey() },
       ),
@@ -132,6 +154,11 @@ export function createFixtureApi(): PlanApi {
     async activities(planNo: string): Promise<TodayTask[]> {
       const plan = readPlans().find((p) => p.planNo === planNo)
       return plan ? fixtureActivities(plan) : []
+    },
+
+    async completeActivity(planNo: string, activityNo: string): Promise<void> {
+      const finished = readDone(planNo)
+      if (!finished.includes(activityNo)) writeDone(planNo, [...finished, activityNo])
     },
   }
 }

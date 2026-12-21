@@ -32,7 +32,7 @@ const SIDE_CHIPS: Chip[] = [
 ]
 
 export default function HomePage() {
-  const { overview, loading } = usePlanContext()
+  const { overview, loading, completeTask } = usePlanContext()
   const plan = overview?.currentPlan ?? null
   const tasks = overview?.todayTasks ?? []
   const nextTask = overview?.nextTask ?? null
@@ -264,24 +264,44 @@ export default function HomePage() {
                         完成条件：{nextTask.completion}
                       </div>
                     )}
-                    <Link
-                      to={nextTask.href ?? '/practice/reading'}
-                      className="home-task-action"
-                      style={{
-                        display: 'inline-block',
-                        marginTop: 8,
-                        padding: '3px 10px',
-                        border: '1px solid #b39a5f',
-                        borderRadius: 2,
-                        background: '#f3e9cf',
-                        color: '#4a3b22',
-                        textDecoration: 'none',
-                        fontSize: 'clamp(10px, 0.78vw, 12px)',
-                        pointerEvents: 'auto',
-                      }}
-                    >
-                      {nextTask.actionLabel ?? '开始学习'} →
-                    </Link>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 8 }}>
+                      <Link
+                        to={nextTask.href ?? '/practice/reading'}
+                        className="home-task-action"
+                        style={{
+                          display: 'inline-block',
+                          padding: '3px 10px',
+                          border: '1px solid #b39a5f',
+                          borderRadius: 2,
+                          background: '#f3e9cf',
+                          color: '#4a3b22',
+                          textDecoration: 'none',
+                          fontSize: 'clamp(10px, 0.78vw, 12px)',
+                          pointerEvents: 'auto',
+                        }}
+                      >
+                        {nextTask.actionLabel ?? '开始学习'} →
+                      </Link>
+                      {!nextTask.done && (
+                        <button
+                          type="button"
+                          onClick={() => void completeTask(nextTask)}
+                          title="做完后标记完成，计入进度"
+                          style={{
+                            padding: '3px 8px',
+                            border: '1px solid #c9b98d',
+                            borderRadius: 2,
+                            background: 'transparent',
+                            color: '#7a6234',
+                            cursor: 'pointer',
+                            fontSize: 'clamp(9px, 0.72vw, 11px)',
+                            pointerEvents: 'auto',
+                          }}
+                        >
+                          标记完成
+                        </button>
+                      )}
+                    </div>
                   </div>
                 )}
 
@@ -317,14 +337,28 @@ export default function HomePage() {
                             fontSize: 'clamp(9.5px, 0.76vw, 12px)',
                           }}
                         >
-                          <span
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (!task.done) void completeTask(task)
+                            }}
+                            disabled={task.done}
+                            aria-label={
+                              task.done
+                                ? `${task.focus ?? task.title} 已完成`
+                                : `标记完成：${task.focus ?? task.title}`
+                            }
+                            title={task.done ? '已完成' : '标记完成'}
                             style={{
-                              width: 9,
-                              height: 9,
+                              width: 11,
+                              height: 11,
                               borderRadius: 9999,
                               border: `1px solid ${task.done ? '#7d8a5c' : '#c9b98d'}`,
                               background: task.done ? '#7d8a5c' : 'transparent',
                               flex: '0 0 auto',
+                              padding: 0,
+                              cursor: task.done ? 'default' : 'pointer',
+                              pointerEvents: 'auto',
                             }}
                           />
                           <span
