@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 
 import { api } from "../api/client";
 import type { ExamTrack, PracticeResult, Question } from "../api/types";
@@ -10,8 +10,17 @@ import { lbl } from "../labels";
 
 const TRACKS: ExamTrack[] = ["CET6", "CET4", "IELTS"];
 
+const isTrack = (value: string | null): value is ExamTrack =>
+  TRACKS.includes(value as ExamTrack);
+
 export default function ListeningPage() {
-  const [track, setTrack] = useState<ExamTrack>("CET6");
+  const [searchParams] = useSearchParams();
+  // 计划任务带 ?question=...&track=... 直达具体题目
+  const targetQuestion = searchParams.get("question");
+  const targetTrack = searchParams.get("track");
+  const [track, setTrack] = useState<ExamTrack>(
+    isTrack(targetTrack) ? targetTrack : "CET6",
+  );
   const [questions, setQuestions] = useState<Question[]>([]);
   const [selected, setSelected] = useState<Question | null>(null);
   const [loading, setLoading] = useState(true);
@@ -30,17 +39,27 @@ export default function ListeningPage() {
         `/api/practice/questions?skill=listening&exam_track=${track}`,
       );
       setQuestions(data);
-      setSelected(data[0] ?? null);
+      setSelected(
+        data.find((item) => item.question_no === targetQuestion) ?? data[0] ?? null,
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : "加载听力题目失败");
     } finally {
       setLoading(false);
     }
-  }, [track]);
+  }, [track, targetQuestion]);
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  // 从计划任务进来时定位到指定题目
+  useEffect(() => {
+    if (!targetQuestion || questions.length === 0) return;
+    document
+      .getElementById(`question-${targetQuestion}`)
+      ?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [questions, targetQuestion]);
 
   const submit = async () => {
     if (!selected || !answer) return;
@@ -106,6 +125,7 @@ export default function ListeningPage() {
                   <button
                     key={question.question_no}
                     type="button"
+                    id={`question-${question.question_no}`}
                     className={`lh-option ${selected.question_no === question.question_no ? "lh-option-selected" : ""}`}
                     onClick={() => chooseQuestion(question)}
                   >

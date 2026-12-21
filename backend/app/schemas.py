@@ -205,6 +205,16 @@ class PlanActivityOut(BaseModel):
     title: str
     skill: Literal["LISTENING", "SPEAKING", "READING", "WRITING", "VOCABULARY"]
     done: bool
+    focus: str
+    detail: str
+    minutes: int
+    completion: str
+    reason: str
+    actionLabel: str
+    href: str
+    questionNo: str | None = None
+    week: int | None = None
+    scheduledDate: date | None = None
 
 
 class SegmentOut(BaseModel):

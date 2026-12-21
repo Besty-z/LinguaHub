@@ -24,6 +24,7 @@ from ..schemas import (
 )
 from ..services.numbering import next_business_no
 from ..services.plan_generator import generate_activities
+from ..services.plan_tasks import activity_payload as build_activity_payload
 from ..services.engagement import record_study_day
 from .common import get_learner
 
@@ -73,13 +74,13 @@ def _owned_plan(
     return plan
 
 
-def _activity_payload(activity: PlanActivity) -> dict[str, Any]:
-    return {
-        "id": activity.activity_no,
-        "title": activity.title,
-        "skill": SKILL_TO_API[activity.skill_type],
-        "done": activity.status == "completed",
-    }
+def _activity_payload(
+    activity: PlanActivity,
+    db: Session,
+    learner: Learner,
+    plan: LearningPlan,
+) -> dict[str, Any]:
+    return build_activity_payload(db, learner, plan, activity)
 
 
 @router.get("/plans", response_model=list[PlanOut], summary="学习计划列表")
@@ -191,7 +192,9 @@ def regenerate_plan_activities(
     db.flush()
     activities = generate_activities(db, plan)
     db.commit()
-    return [_activity_payload(activity) for activity in activities]
+    return [
+        _activity_payload(activity, db, learner, plan) for activity in activities
+    ]
 
 
 @router.get("/plans/{plan_no}/activities", response_model=list[PlanActivityOut])
@@ -201,7 +204,9 @@ def list_activities(
     learner: Learner = Depends(get_learner),
 ) -> list[dict[str, Any]]:
     plan = _owned_plan(db, learner, plan_no, with_activities=True)
-    return [_activity_payload(activity) for activity in plan.activities]
+    return [
+        _activity_payload(activity, db, learner, plan) for activity in plan.activities
+    ]
 
 
 @router.post(
@@ -229,7 +234,7 @@ def create_activity(
     db.add(activity)
     db.commit()
     db.refresh(activity)
-    return _activity_payload(activity)
+    return _activity_payload(activity, db, learner, plan)
 
 
 @router.patch(
@@ -261,7 +266,7 @@ def update_activity(
         )
     db.commit()
     db.refresh(activity)
-    return _activity_payload(activity)
+    return _activity_payload(activity, db, learner, plan)
 
 
 @router.get("/overview", summary="学习总览")
@@ -282,13 +287,26 @@ def overview(
         ).scalars().first()
 
     today = date.today()
-    today_tasks = []
+    today_tasks: list[dict[str, Any]] = []
+    next_task: dict[str, Any] | None = None
     if plan is not None:
         today_tasks = [
-            _activity_payload(activity)
+            _activity_payload(activity, db, learner, plan)
             for activity in plan.activities
             if activity.scheduled_date == today
         ]
+        if today_tasks:
+            next_task = next(
+                (item for item in today_tasks if not item["done"]), today_tasks[0]
+            )
+        else:
+            # 今天没有排期（计划已结束或刚建立）：给出最近的待完成任务，首页仍能回答“现在该做什么”
+            pending = sorted(
+                (item for item in plan.activities if item.status != "completed"),
+                key=lambda item: (item.scheduled_date or date.max, item.sort_order),
+            )
+            if pending:
+                next_task = _activity_payload(pending[0], db, learner, plan)
     mistake_count = db.execute(
         select(func.count(MistakeRecord.id)).where(
             MistakeRecord.learner_id == learner.id,
@@ -305,6 +323,7 @@ def overview(
     return {
         "currentPlan": _plan_payload(plan) if plan else None,
         "todayTasks": today_tasks,
+        "nextTask": next_task,
         "skillProgress": [{"skill": skill, "percent": 0} for skill in skills] if plan else [],
         "reviewCount": mistake_count + vocabulary_count,
     }

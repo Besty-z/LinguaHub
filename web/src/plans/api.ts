@@ -1,6 +1,6 @@
 import { createFixtureApi } from './apiFixture'
 import { createHttpApi } from './apiHttp'
-import type { Overview, Plan, PlanInput } from './types'
+import type { Overview, Plan, PlanInput, TodayTask } from './types'
 
 export interface PlanApi {
   list(): Promise<Plan[]>
@@ -8,6 +8,7 @@ export interface PlanApi {
   create(input: PlanInput): Promise<Plan>
   update(planNo: string, patch: Partial<PlanInput>): Promise<Plan | null>
   overview(): Promise<Overview>
+  activities(planNo: string): Promise<TodayTask[]>
 }
 
 export function getPlanApi(): PlanApi {

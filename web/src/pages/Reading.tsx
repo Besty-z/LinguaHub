@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 
 import { api } from "../api/client";
 import type { ExamTrack, PracticeResult, Question } from "../api/types";
@@ -9,8 +9,17 @@ import { addHistory } from "../lib/practiceHistory";
 
 const TRACKS: ExamTrack[] = ["CET6", "CET4", "IELTS"];
 
+const isTrack = (value: string | null): value is ExamTrack =>
+  TRACKS.includes(value as ExamTrack);
+
 export default function ReadingPage() {
-  const [track, setTrack] = useState<ExamTrack>("CET6");
+  const [searchParams] = useSearchParams();
+  // 计划任务带 ?question=...&track=... 直达具体题目
+  const targetQuestion = searchParams.get("question");
+  const targetTrack = searchParams.get("track");
+  const [track, setTrack] = useState<ExamTrack>(
+    isTrack(targetTrack) ? targetTrack : "CET6",
+  );
   const [questions, setQuestions] = useState<Question[]>([]);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [results, setResults] = useState<Record<string, PracticeResult>>({});
@@ -37,6 +46,14 @@ export default function ReadingPage() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  // 题目加载完成后定位到计划指定的那道题
+  useEffect(() => {
+    if (!targetQuestion || questions.length === 0) return;
+    document
+      .getElementById(`question-${targetQuestion}`)
+      ?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [questions, targetQuestion]);
 
   const submit = async (question: Question) => {
     const answer = answers[question.question_no];
@@ -89,7 +106,16 @@ export default function ReadingPage() {
           {questions.map((question, index) => {
             const result = results[question.question_no];
             return (
-              <article className="lh-card p-3" key={question.question_no}>
+              <article
+                className="lh-card p-3"
+                id={`question-${question.question_no}`}
+                key={question.question_no}
+                style={
+                  targetQuestion === question.question_no
+                    ? { boxShadow: "0 0 0 2px #7d8a5c" }
+                    : undefined
+                }
+              >
                 <div className="d-flex flex-wrap gap-2 mb-2">
                   <Tag>第 {index + 1} 题</Tag>
                   <Tag>{lbl("difficulty", question.difficulty)}</Tag>

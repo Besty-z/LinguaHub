@@ -22,7 +22,15 @@ def test_plan_crud_and_activity_flow(client):
     generated = client.get(f"/api/plans/{plan['planNo']}/activities")
     assert generated.status_code == 200
     assert len(generated.json()) == 40
-    assert generated.json()[0]["title"].startswith("第1周：")
+    first = generated.json()[0]
+    assert first["title"].startswith("第1周：")
+    # 每项都要能直接开始：内容、耗时、完成条件、推荐原因、落地链接齐全
+    assert first["focus"] and first["detail"] and first["completion"] and first["reason"]
+    assert first["minutes"] >= 10
+    assert first["actionLabel"] in ("开始学习", "继续学习")
+    assert first["href"].startswith("/practice/")
+    assert first["week"] == 1
+    assert first["scheduledDate"]
 
     listed = client.get("/api/plans")
     assert listed.status_code == 200
@@ -65,6 +73,9 @@ def test_plan_crud_and_activity_flow(client):
     assert overview.status_code == 200
     assert overview.json()["currentPlan"]["planNo"] == plan["planNo"]
     assert activity.json()["id"] in {item["id"] for item in overview.json()["todayTasks"]}
+    assert overview.json()["nextTask"]["id"] in {
+        item["id"] for item in overview.json()["todayTasks"]
+    }
 
     paused = client.patch(f"/api/plans/{plan['planNo']}", json={"status": "Paused"})
     assert paused.status_code == 200
@@ -127,3 +138,32 @@ def test_plan_activity_must_belong_to_plan_period(client):
     )
     assert response.status_code == 422
     assert response.json()["detail"] == "活动日期必须位于学习计划周期内"
+
+
+def test_plan_activity_points_to_concrete_question_then_continue(client):
+    created = client.post(
+        "/api/plans",
+        json={
+            "exam": "CET6",
+            "startLevel": "四级 450 分左右",
+            "targetScore": 500,
+            "weeks": 1,
+            "dailyMinutes": 60,
+        },
+    )
+    assert created.status_code == 201
+    plan_no = created.json()["planNo"]
+    activities = client.get(f"/api/plans/{plan_no}/activities").json()
+    reading = next(item for item in activities if item["skill"] == "READING")
+    assert reading["href"].startswith("/practice/reading?question=QST-")
+    assert "track=CET6" in reading["href"]
+    assert reading["questionNo"]
+    assert reading["actionLabel"] in ("开始学习", "继续学习")
+
+    # 做完这道题后，同一任务应可“继续学习”
+    client.post(
+        f"/api/practice/questions/{reading['questionNo']}/attempts", json={"answer": "A"}
+    )
+    activities = client.get(f"/api/plans/{plan_no}/activities").json()
+    reading = next(item for item in activities if item["skill"] == "READING")
+    assert reading["actionLabel"] == "继续学习"

@@ -1,4 +1,4 @@
-import type { Overview, Plan, PlanInput } from './types'
+import type { Overview, Plan, PlanInput, TodayTask } from './types'
 import type { PlanApi } from './api'
 
 export function createHttpApi(baseUrl: string): PlanApi {
@@ -47,6 +47,13 @@ export function createHttpApi(baseUrl: string): PlanApi {
     async overview(): Promise<Overview> {
       const res = await fetch(url('/api/overview'), { headers: headers() })
       return parseBody<Overview>(res)
+    },
+
+    async activities(planNo: string): Promise<TodayTask[]> {
+      const res = await fetch(url(`/api/plans/${encodeURIComponent(planNo)}/activities`), {
+        headers: headers(),
+      })
+      return parseBody<TodayTask[]>(res)
     },
   }
 }

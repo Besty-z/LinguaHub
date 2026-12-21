@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 
 import { api } from "../api/client";
 import type { ExamTrack, PracticeResult, Question, WritingAiScore } from "../api/types";
@@ -8,6 +9,9 @@ import { lbl } from "../labels";
 import { addHistory } from "../lib/practiceHistory";
 
 const TRACKS: ExamTrack[] = ["CET6", "CET4", "IELTS"];
+
+const isTrack = (value: string | null): value is ExamTrack =>
+  TRACKS.includes(value as ExamTrack);
 
 interface Props {
   skill: "writing" | "speaking";
@@ -25,7 +29,13 @@ export default function SubjectivePractice({
   subtitle,
   placeholder,
 }: Props) {
-  const [track, setTrack] = useState<ExamTrack>("CET6");
+  const [searchParams] = useSearchParams();
+  // 计划任务带 ?question=...&track=... 直达指定作文/口语题
+  const targetQuestion = searchParams.get("question");
+  const targetTrack = searchParams.get("track");
+  const [track, setTrack] = useState<ExamTrack>(
+    isTrack(targetTrack) ? targetTrack : "CET6",
+  );
   const [questions, setQuestions] = useState<Question[]>([]);
   const [selected, setSelected] = useState<Question | null>(null);
   const [text, setText] = useState("");
@@ -54,7 +64,8 @@ export default function SubjectivePractice({
       const savedQuestionNo = skill === "writing" ? sessionStorage.getItem("linguahub:writing-question") : null;
       const savedAttemptNo = skill === "writing" ? sessionStorage.getItem("linguahub:writing-attempt") : null;
       const savedQuestion = data.find((item) => item.question_no === savedQuestionNo);
-      setSelected(savedQuestion ?? data[0] ?? null);
+      const target = data.find((item) => item.question_no === targetQuestion);
+      setSelected(target ?? savedQuestion ?? data[0] ?? null);
       if (savedQuestion && savedAttemptNo) {
         setWritingAttemptNo(savedAttemptNo);
         try {
@@ -70,7 +81,7 @@ export default function SubjectivePractice({
     } finally {
       setLoading(false);
     }
-  }, [skill, track]);
+  }, [skill, track, targetQuestion]);
 
   useEffect(() => {
     void load();

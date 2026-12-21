@@ -35,12 +35,13 @@ export default function HomePage() {
   const { overview, loading } = usePlanContext()
   const plan = overview?.currentPlan ?? null
   const tasks = overview?.todayTasks ?? []
+  const nextTask = overview?.nextTask ?? null
   const done = tasks.filter((task) => task.done).length
-  const dateFmt = plan
-    ? new Intl.DateTimeFormat('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(
-        new Date(plan.createdAt),
-      )
-    : ''
+  const todayKey = new Intl.DateTimeFormat('en-CA', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date())
 
   const chipStyle = (chip: Chip): CSSProperties => ({
     position: 'absolute',
@@ -176,6 +177,10 @@ export default function HomePage() {
               top: '12vh',
               width: 'clamp(230px, 17vw, 270px)',
               minHeight: 'clamp(220px, 30vh, 300px)',
+              // 右列下方还有自律浮层，这里限高滚动，避免互相压住
+              maxHeight: 'calc(55.9vh - 12vh - 12px)',
+              overflowY: 'auto',
+              zIndex: 4,
               background: 'rgba(252,247,235,0.96)',
               border: '1px solid #d8c9a2',
               borderRadius: 2,
@@ -202,32 +207,83 @@ export default function HomePage() {
 
             {plan ? (
               <div style={{ marginTop: 8, fontSize: 'clamp(10px, 0.85vw, 14px)' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: '#8a7f66' }}>考试方向</span>
-                  <span>{examLabel(plan.exam)}</span>
+                <div style={{ color: '#8a7f66' }}>
+                  {examLabel(plan.exam)} · 目标 {plan.targetScore} 分 · {plan.weeks} 周
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: '#8a7f66' }}>目标分数</span>
-                  <span>{plan.targetScore} 分</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: '#8a7f66' }}>备考周期</span>
-                  <span>{plan.weeks} 周</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: '#8a7f66' }}>计划编号</span>
-                  <span>{plan.planNo}</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: '#8a7f66' }}>今日任务</span>
-                  <span>
-                    {done}/{tasks.length}
-                  </span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: '#8a7f66' }}>建档日期</span>
-                  <span>{dateFmt}</span>
-                </div>
+
+                {nextTask && (
+                  <div
+                    style={{
+                      marginTop: 8,
+                      padding: '7px 9px',
+                      border: '1px solid #d8c9a2',
+                      background: 'rgba(255,253,246,0.92)',
+                      borderRadius: 2,
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        color: '#8a7a4e',
+                        fontSize: 'clamp(9px, 0.72vw, 11px)',
+                        letterSpacing: '0.08em',
+                      }}
+                    >
+                      <span>现在该做什么</span>
+                      <span>{nextTask.scheduledDate === todayKey ? '今日安排' : '下一步推荐'}</span>
+                    </div>
+                    <div style={{ marginTop: 4, fontWeight: 600, color: '#3f3a2b' }}>
+                      {nextTask.focus ?? nextTask.title}
+                      {nextTask.minutes ? ` · 约 ${nextTask.minutes} 分钟` : ''}
+                    </div>
+                    {nextTask.detail && (
+                      <div style={{ marginTop: 2, color: '#4a3b22', lineHeight: 1.45 }}>
+                        {nextTask.detail}
+                      </div>
+                    )}
+                    {nextTask.reason && (
+                      <div
+                        style={{
+                          marginTop: 4,
+                          color: '#8a7a4e',
+                          fontSize: 'clamp(9px, 0.75vw, 12px)',
+                        }}
+                      >
+                        推荐原因：{nextTask.reason}
+                      </div>
+                    )}
+                    {nextTask.completion && (
+                      <div
+                        style={{
+                          marginTop: 2,
+                          color: '#9a8f77',
+                          fontSize: 'clamp(9px, 0.72vw, 11px)',
+                        }}
+                      >
+                        完成条件：{nextTask.completion}
+                      </div>
+                    )}
+                    <Link
+                      to={nextTask.href ?? '/practice/reading'}
+                      className="home-task-action"
+                      style={{
+                        display: 'inline-block',
+                        marginTop: 8,
+                        padding: '3px 10px',
+                        border: '1px solid #b39a5f',
+                        borderRadius: 2,
+                        background: '#f3e9cf',
+                        color: '#4a3b22',
+                        textDecoration: 'none',
+                        fontSize: 'clamp(10px, 0.78vw, 12px)',
+                        pointerEvents: 'auto',
+                      }}
+                    >
+                      {nextTask.actionLabel ?? '开始学习'} →
+                    </Link>
+                  </div>
+                )}
 
                 <div style={{ marginTop: 10, borderTop: '1px solid #e6dabd', paddingTop: 8 }}>
                   <div
@@ -239,18 +295,18 @@ export default function HomePage() {
                       letterSpacing: '0.08em',
                     }}
                   >
-                    <span>今日计划</span>
+                    <span>今日任务</span>
                     <span>
                       {done}/{tasks.length} 已完成
                     </span>
                   </div>
                   {tasks.length === 0 ? (
                     <p style={{ marginTop: 6, color: '#8a7f66', fontSize: 'clamp(10px, 0.78vw, 12px)' }}>
-                      今天还没有安排，去练习页做一组题即可计入进度。
+                      今天没有排期，先完成上面的推荐任务，也会计入进度。
                     </p>
                   ) : (
                     <ul style={{ marginTop: 6, listStyle: 'none', padding: 0 }}>
-                      {tasks.slice(0, 5).map((task) => (
+                      {tasks.slice(0, 3).map((task) => (
                         <li
                           key={task.id}
                           style={{
@@ -258,7 +314,7 @@ export default function HomePage() {
                             alignItems: 'center',
                             gap: 6,
                             padding: '2px 0',
-                            fontSize: 'clamp(10px, 0.8vw, 13px)',
+                            fontSize: 'clamp(9.5px, 0.76vw, 12px)',
                           }}
                         >
                           <span
@@ -273,17 +329,43 @@ export default function HomePage() {
                           />
                           <span
                             style={{
+                              flex: '1 1 auto',
+                              minWidth: 0,
                               color: task.done ? '#a39a86' : '#4a3b22',
                               textDecoration: task.done ? 'line-through' : 'none',
                             }}
                           >
-                            {task.title}
+                            {task.focus ?? task.title}
+                            {task.minutes ? ` · ${task.minutes} 分钟` : ''}
                           </span>
+                          {task.done ? (
+                            <span style={{ color: '#7d8a5c', fontSize: 'clamp(9px, 0.72vw, 11px)' }}>
+                              已完成
+                            </span>
+                          ) : (
+                            <Link
+                              to={task.href ?? '/practice/reading'}
+                              className="home-task-action"
+                              style={{
+                                flex: '0 0 auto',
+                                padding: '1px 6px',
+                                border: '1px solid #d8c9a2',
+                                borderRadius: 2,
+                                color: '#7a6234',
+                                textDecoration: 'none',
+                                whiteSpace: 'nowrap',
+                                fontSize: 'clamp(9px, 0.72vw, 11px)',
+                                pointerEvents: 'auto',
+                              }}
+                            >
+                              {task.actionLabel ?? '开始学习'}
+                            </Link>
+                          )}
                         </li>
                       ))}
-                      {tasks.length > 5 && (
+                      {tasks.length > 3 && (
                         <li style={{ marginTop: 2, color: '#a08f6c', fontSize: 'clamp(9px, 0.72vw, 11px)' }}>
-                          还有 {tasks.length - 5} 项…
+                          还有 {tasks.length - 3} 项…
                         </li>
                       )}
                     </ul>
@@ -297,6 +379,7 @@ export default function HomePage() {
                     fontSize: 'clamp(10px, 0.8vw, 12px)',
                     color: '#7a6234',
                     textDecoration: 'underline',
+                    pointerEvents: 'auto',
                   }}
                 >
                   查看计划详情 →
