@@ -448,6 +448,42 @@ body {
   background: var(--lh-primary-soft);
 }
 
+/* 原文点词查义 */
+.lh-word {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  line-height: inherit;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.lh-word:hover,
+.lh-word:focus-visible {
+  background: #e9eddc;
+  color: var(--lh-ink);
+}
+
+.lh-word-active {
+  background: #dfe6c8;
+}
+
+.lh-word-popup {
+  position: fixed;
+  z-index: 1080;
+  background: var(--lh-surface);
+  color: var(--lh-ink);
+  border: 1px solid var(--lh-border);
+  border-radius: 0.75rem;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+  padding: 0.75rem 0.85rem;
+  max-height: 60vh;
+  overflow: auto;
+}
+
 /* 播放进度条使用细线 */
 .lh-progress {
   height: 4px;

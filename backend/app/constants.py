@@ -10,6 +10,13 @@ SKILL_COMBINED = "combined"
 BLUEPRINT_SKILLS = (*SKILLS, SKILL_COMBINED)
 
 DIFFICULTIES = ("easy", "medium", "hard")
+# 各技能可选的题型/题材，阅读页的“选词填空”复用词汇题
+QUESTION_TYPES_BY_SKILL = {
+    "reading": ("long_reading", "paragraph_matching"),
+    "vocabulary": ("banked_cloze",),
+    "listening": ("short_dialogue", "long_lecture"),
+    "writing": ("argumentative", "expository", "applied_writing"),
+}
 PLAN_STATUSES = ("draft", "active", "paused", "completed", "cancelled")
 ACTIVITY_STATUSES = ("pending", "in_progress", "completed", "skipped")
 RESOURCE_ACCESS_METHODS = ("link", "hosted")

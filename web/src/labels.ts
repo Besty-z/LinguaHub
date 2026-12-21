@@ -21,6 +21,16 @@ export const LBL: Record<string, Record<string, string>> = {
     medium: "中等",
     hard: "困难",
   },
+  questionType: {
+    long_reading: "长篇阅读",
+    paragraph_matching: "段落匹配",
+    banked_cloze: "选词填空",
+    short_dialogue: "短篇对话",
+    long_lecture: "长篇讲座",
+    argumentative: "议论文",
+    expository: "说明文",
+    applied_writing: "应用文",
+  },
   accessMethod: {
     link: "外部链接",
     hosted: "站内托管",

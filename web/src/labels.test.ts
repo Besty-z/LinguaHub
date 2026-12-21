@@ -8,6 +8,9 @@ describe("中文标签映射", () => {
     expect(lbl("skill", "listening")).toBe("听力");
     expect(lbl("mistakeStatus", "cleared")).toBe("已掌握");
     expect(lbl("phase", "post")).toBe("后测");
+    expect(lbl("questionType", "paragraph_matching")).toBe("段落匹配");
+    expect(lbl("questionType", "long_lecture")).toBe("长篇讲座");
+    expect(lbl("questionType", "applied_writing")).toBe("应用文");
   });
 
   it("未知 code 不直接回显英文", () => {

@@ -5,7 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from starlette.responses import StreamingResponse
 
-from ..constants import EXAM_TRACKS, SKILLS
+from ..constants import DIFFICULTIES, EXAM_TRACKS, QUESTION_TYPES_BY_SKILL, SKILLS
 from ..config import settings
 from ..db import get_db
 from ..models import (
@@ -155,15 +155,25 @@ def score_writing_attempt(
 def list_questions(
     skill: str = Query(...),
     exam_track: str | None = Query(default=None),
+    difficulty: str | None = Query(default=None),
+    question_type: str | None = Query(default=None),
     db: Session = Depends(get_db),
 ) -> list[dict]:
     if skill not in SKILLS:
         raise HTTPException(status_code=400, detail="技能类别无效")
     if exam_track and exam_track not in EXAM_TRACKS:
         raise HTTPException(status_code=400, detail="考试方向无效")
+    if difficulty and difficulty not in DIFFICULTIES:
+        raise HTTPException(status_code=400, detail="难度无效")
+    if question_type and question_type not in QUESTION_TYPES_BY_SKILL.get(skill, ()):
+        raise HTTPException(status_code=400, detail="题型无效")
     stmt = select(ExerciseQuestion).where(ExerciseQuestion.skill_type == skill)
     if exam_track:
         stmt = stmt.where(ExerciseQuestion.exam_track == exam_track)
+    if difficulty:
+        stmt = stmt.where(ExerciseQuestion.difficulty == difficulty)
+    if question_type:
+        stmt = stmt.where(ExerciseQuestion.question_type == question_type)
     questions = list(db.execute(stmt.order_by(ExerciseQuestion.question_no)).scalars())
     for question in questions:
         if question.segments:

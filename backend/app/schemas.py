@@ -246,6 +246,8 @@ class QuestionOut(BaseModel):
     exam_track: ExamTrack
     skill_type: SkillType
     difficulty: str
+    question_type: str | None = None
+    translation: str | None = None
     content_type: str
     prompt: str
     passage: str | None = None

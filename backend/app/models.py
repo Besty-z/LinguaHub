@@ -165,6 +165,8 @@ class ExerciseQuestion(TimestampMixin, Base):
     exam_track: Mapped[str] = mapped_column(String(8), nullable=False)
     skill_type: Mapped[str] = mapped_column(String(16), nullable=False)
     difficulty: Mapped[str] = mapped_column(String(8), nullable=False, default="medium")
+    question_type: Mapped[str | None] = mapped_column(String(24), nullable=True)
+    translation: Mapped[str | None] = mapped_column(Text, nullable=True)
     knowledge_tags: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
     content_type: Mapped[str] = mapped_column(String(16), nullable=False, default="objective")
     prompt: Mapped[str] = mapped_column(Text, nullable=False)

@@ -25,6 +25,8 @@ export interface Question {
   exam_track: ExamTrack;
   skill_type: SkillType;
   difficulty: string;
+  question_type: string | null;
+  translation: string | null;
   content_type: "objective" | "subjective" | "listening";
   prompt: string;
   passage: string | null;

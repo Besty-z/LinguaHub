@@ -9,6 +9,9 @@ import { lbl } from "../labels";
 import { addHistory } from "../lib/practiceHistory";
 
 const TRACKS: ExamTrack[] = ["CET6", "CET4", "IELTS"];
+const WRITING_TOPICS = ["argumentative", "expository", "applied_writing"] as const;
+
+type WritingTopic = (typeof WRITING_TOPICS)[number];
 
 const isTrack = (value: string | null): value is ExamTrack =>
   TRACKS.includes(value as ExamTrack);
@@ -37,6 +40,7 @@ export default function SubjectivePractice({
     isTrack(targetTrack) ? targetTrack : "CET6",
   );
   const [questions, setQuestions] = useState<Question[]>([]);
+  const [topic, setTopic] = useState<WritingTopic | "">("");
   const [selected, setSelected] = useState<Question | null>(null);
   const [text, setText] = useState("");
   const [result, setResult] = useState<PracticeResult | null>(null);
@@ -57,9 +61,9 @@ export default function SubjectivePractice({
     setWritingAttemptNo("");
     setText("");
     try {
-      const data = await api.get<Question[]>(
-        `/api/practice/questions?skill=${skill}&exam_track=${track}`,
-      );
+      const params = new URLSearchParams({ skill, exam_track: track });
+      if (skill === "writing" && topic) params.set("question_type", topic);
+      const data = await api.get<Question[]>(`/api/practice/questions?${params.toString()}`);
       setQuestions(data);
       const savedQuestionNo = skill === "writing" ? sessionStorage.getItem("linguahub:writing-question") : null;
       const savedAttemptNo = skill === "writing" ? sessionStorage.getItem("linguahub:writing-attempt") : null;
@@ -81,7 +85,7 @@ export default function SubjectivePractice({
     } finally {
       setLoading(false);
     }
-  }, [skill, track, targetQuestion]);
+  }, [skill, track, topic, targetQuestion]);
 
   useEffect(() => {
     void load();
@@ -168,21 +172,38 @@ export default function SubjectivePractice({
 
       {loading && <Loading text="正在加载题目…" />}
       {error && <ErrorBox message={error} onRetry={() => void load()} />}
-      {!loading && !error && questions.length === 0 && (
-        <EmptyState title="该考试方向暂无题目" hint="切换到其他考试方向试试。" />
-      )}
 
-      {!loading && !error && selected && (
+      {!loading && !error && (
         <div className="row g-3">
           <div className="col-12 col-lg-5">
             <div className="lh-card p-2 h-100">
+              {skill === "writing" && (
+                <div className="px-2 pt-2">
+                  <label className="form-label small mb-1" htmlFor="writing-topic">
+                    作文题材
+                  </label>
+                  <select
+                    id="writing-topic"
+                    className="form-select form-select-sm"
+                    value={topic}
+                    onChange={(event) => setTopic(event.target.value as WritingTopic | "")}
+                  >
+                    <option value="">全部题材</option>
+                    {WRITING_TOPICS.map((item) => (
+                      <option key={item} value={item}>
+                        {lbl("questionType", item)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
               <p className="lh-muted small px-2 pt-2 mb-2">题目列表（{questions.length}）</p>
               <div className="d-flex flex-column gap-1">
                 {questions.map((question) => (
                   <button
                     key={question.question_no}
                     type="button"
-                    className={`lh-option ${selected.question_no === question.question_no ? "lh-option-selected" : ""}`}
+                    className={`lh-option ${selected?.question_no === question.question_no ? "lh-option-selected" : ""}`}
                     onClick={() => {
                       setSelected(question);
                       setText("");
@@ -202,6 +223,7 @@ export default function SubjectivePractice({
           </div>
 
           <div className="col-12 col-lg-7">
+            {selected ? (
             <div className="lh-card p-3">
               <div className="d-flex flex-wrap gap-2 mb-2">
                 <Tag>{lbl("skill", selected.skill_type)}</Tag>
@@ -273,6 +295,12 @@ export default function SubjectivePractice({
                 </section>
               )}
             </div>
+            ) : (
+              <EmptyState
+                title="当前筛选条件下暂无题目"
+                hint="放宽题材或切换考试方向试试。"
+              />
+            )}
           </div>
         </div>
       )}
