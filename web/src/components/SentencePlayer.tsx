@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { api, mediaUrl } from "../api/client";
 import type { ListeningDetail, Question } from "../api/types";
+import PassageText from "./PassageText";
 import {
   activeSegmentIndex,
   formatClock,
@@ -239,7 +240,9 @@ export default function SentencePlayer({ question }: Props) {
                   onClick={() => playSegment(segment.position)}
                 >
                   <span className="lh-muted small pt-1">{segment.position + 1}</span>
-                  <span className="flex-grow-1">{segment.text}</span>
+                  <div className="flex-grow-1">
+                    <PassageText text={segment.text} />
+                  </div>
                   <button
                     type="button"
                     className={`btn btn-sm ${isMarked ? "btn-warning" : "btn-outline-warning"}`}

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { MouseEvent as ReactMouseEvent } from "react";
 
 import { api } from "../api/client";
 import type { VocabularyWord } from "../api/types";
@@ -98,7 +99,10 @@ export default function ClickablePassage({ text }: { text: string }) {
     };
   }, [active, close]);
 
-  const openWord = (word: string, element: HTMLButtonElement) => {
+  const openWord = (word: string, event: ReactMouseEvent<HTMLButtonElement>) => {
+    // 原文在听力页嵌在“点击播放本句”的行内，查词时不要触发播放
+    event.stopPropagation();
+    const element = event.currentTarget;
     const rect = element.getBoundingClientRect();
     const width = Math.min(320, window.innerWidth - 24);
     const left = Math.max(12, Math.min(rect.left, window.innerWidth - width - 12));
@@ -149,7 +153,7 @@ export default function ClickablePassage({ text }: { text: string }) {
               type="button"
               className={`lh-word ${active?.word.toLowerCase() === token.text.toLowerCase() ? "lh-word-active" : ""}`}
               aria-label={`查看 ${token.text} 的词义`}
-              onClick={(event) => openWord(token.text, event.currentTarget)}
+              onClick={(event) => openWord(token.text, event)}
             >
               {token.text}
             </button>
@@ -166,6 +170,7 @@ export default function ClickablePassage({ text }: { text: string }) {
           role="dialog"
           aria-label={`${active.word} 的词义`}
           style={{ top: active.top, left: active.left, width: active.width }}
+          onClick={(event) => event.stopPropagation()}
         >
           <div className="d-flex align-items-start justify-content-between gap-2">
             <div>

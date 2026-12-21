@@ -4,17 +4,17 @@ import { useSearchParams } from "react-router-dom";
 import { api } from "../api/client";
 import type { ExamTrack, PracticeResult, Question, WritingAiScore } from "../api/types";
 import { streamPost } from "../api/client";
+import PassageText from "./PassageText";
 import { EmptyState, ErrorBox, Loading, PageHeader, Tag } from "../components/Status";
 import { lbl } from "../labels";
+import { EXAM_TRACKS, useExamTrack } from "../lib/examTrack";
 import { addHistory } from "../lib/practiceHistory";
 
-const TRACKS: ExamTrack[] = ["CET6", "CET4", "IELTS"];
+const DIFFICULTIES = ["easy", "medium", "hard"] as const;
 const WRITING_TOPICS = ["argumentative", "expository", "applied_writing"] as const;
 
+type Difficulty = (typeof DIFFICULTIES)[number];
 type WritingTopic = (typeof WRITING_TOPICS)[number];
-
-const isTrack = (value: string | null): value is ExamTrack =>
-  TRACKS.includes(value as ExamTrack);
 
 interface Props {
   skill: "writing" | "speaking";
@@ -36,10 +36,9 @@ export default function SubjectivePractice({
   // 计划任务带 ?question=...&track=... 直达指定作文/口语题
   const targetQuestion = searchParams.get("question");
   const targetTrack = searchParams.get("track");
-  const [track, setTrack] = useState<ExamTrack>(
-    isTrack(targetTrack) ? targetTrack : "CET6",
-  );
+  const [track, setTrack] = useExamTrack(targetTrack);
   const [questions, setQuestions] = useState<Question[]>([]);
+  const [difficulty, setDifficulty] = useState<Difficulty | "">("");
   const [topic, setTopic] = useState<WritingTopic | "">("");
   const [selected, setSelected] = useState<Question | null>(null);
   const [text, setText] = useState("");
@@ -62,6 +61,7 @@ export default function SubjectivePractice({
     setText("");
     try {
       const params = new URLSearchParams({ skill, exam_track: track });
+      if (difficulty) params.set("difficulty", difficulty);
       if (skill === "writing" && topic) params.set("question_type", topic);
       const data = await api.get<Question[]>(`/api/practice/questions?${params.toString()}`);
       setQuestions(data);
@@ -85,7 +85,7 @@ export default function SubjectivePractice({
     } finally {
       setLoading(false);
     }
-  }, [skill, track, topic, targetQuestion]);
+  }, [skill, track, difficulty, topic, targetQuestion]);
 
   useEffect(() => {
     void load();
@@ -156,7 +156,7 @@ export default function SubjectivePractice({
             aria-label="选择考试方向"
             onChange={(event) => setTrack(event.target.value as ExamTrack)}
           >
-            {TRACKS.map((item) => (
+            {EXAM_TRACKS.map((item) => (
               <option key={item} value={item}>
                 {lbl("examTrack", item)}
               </option>
@@ -177,6 +177,24 @@ export default function SubjectivePractice({
         <div className="row g-3">
           <div className="col-12 col-lg-5">
             <div className="lh-card p-2 h-100">
+              <div className="px-2 pt-2">
+                <label className="form-label small mb-1" htmlFor={`${skill}-difficulty`}>
+                  难度
+                </label>
+                <select
+                  id={`${skill}-difficulty`}
+                  className="form-select form-select-sm"
+                  value={difficulty}
+                  onChange={(event) => setDifficulty(event.target.value as Difficulty | "")}
+                >
+                  <option value="">全部难度</option>
+                  {DIFFICULTIES.map((item) => (
+                    <option key={item} value={item}>
+                      {lbl("difficulty", item)}
+                    </option>
+                  ))}
+                </select>
+              </div>
               {skill === "writing" && (
                 <div className="px-2 pt-2">
                   <label className="form-label small mb-1" htmlFor="writing-topic">
@@ -229,7 +247,9 @@ export default function SubjectivePractice({
                 <Tag>{lbl("skill", selected.skill_type)}</Tag>
                 <Tag>{lbl("difficulty", selected.difficulty)}</Tag>
               </div>
-              <p className="fw-semibold">{selected.prompt}</p>
+              <div className="fw-semibold mb-2">
+                <PassageText text={selected.prompt} />
+              </div>
               {selected.guiding_points.length > 0 && (
                 <div className="bg-light rounded p-3 mb-3">
                   <p className="small fw-semibold mb-2">作答要点</p>

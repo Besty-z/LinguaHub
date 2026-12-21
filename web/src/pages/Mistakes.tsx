@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { api } from "../api/client";
 import type { Mistake, MistakeRetryResult } from "../api/types";
+import PassageText from "../components/PassageText";
 import { EmptyState, ErrorBox, Loading, PageHeader, Tag } from "../components/Status";
 import { lbl } from "../labels";
 
@@ -116,11 +117,13 @@ export default function MistakesPage() {
                 <Tag>{lbl("skill", mistake.question.skill_type)}</Tag>
               </div>
               {mistake.question.passage && (
-                <div className="bg-light rounded p-3 mb-2 small" style={{ whiteSpace: "pre-wrap" }}>
-                  {mistake.question.passage}
+                <div className="bg-light rounded p-3 mb-2">
+                  <PassageText text={mistake.question.passage} />
                 </div>
               )}
-              <p className="fw-semibold">{mistake.question.prompt}</p>
+              <div className="fw-semibold mb-2">
+                <PassageText text={mistake.question.prompt} />
+              </div>
               <div className="d-flex flex-column gap-2 mb-2">
                 {mistake.question.options.map((option) => (
                   <button

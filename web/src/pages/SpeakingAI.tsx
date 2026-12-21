@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { API_BASE, api, streamPost } from "../api/client";
 import MarkdownContent from "../components/MarkdownContent";
 import SpeakingScoreCard, { parseSpeakingScore, type SpeakingScore } from "../components/SpeakingScoreCard";
+import { useExamTrack } from "../lib/examTrack";
 
 type Scenario = "daily" | "campus" | "travel" | "interview" | "cet_topic" | "ielts_topic" | "free";
 type ExamTrack = "CET4" | "CET6" | "IELTS";
@@ -76,7 +77,7 @@ const SCENARIOS: { value: Scenario; label: string }[] = [
 
 export default function SpeakingAIPage() {
   const [scenario, setScenario] = useState<Scenario>("daily");
-  const [track, setTrack] = useState<ExamTrack>("CET6");
+  const [track, setTrack] = useExamTrack();
   const [difficulty, setDifficulty] = useState("beginner");
   const [topic, setTopic] = useState("");
   const [session, setSession] = useState<Session | null>(null);

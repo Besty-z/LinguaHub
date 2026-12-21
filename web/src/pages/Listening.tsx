@@ -4,28 +4,24 @@ import { Link, useSearchParams } from "react-router-dom";
 import { api } from "../api/client";
 import type { ExamTrack, PracticeResult, Question } from "../api/types";
 import SentencePlayer from "../components/SentencePlayer";
+import PassageText from "../components/PassageText";
 import { addHistory } from "../lib/practiceHistory";
 import { EmptyState, ErrorBox, Loading, PageHeader, Tag } from "../components/Status";
 import { lbl } from "../labels";
+import { EXAM_TRACKS, useExamTrack } from "../lib/examTrack";
 
-const TRACKS: ExamTrack[] = ["CET6", "CET4", "IELTS"];
 const DIFFICULTIES = ["easy", "medium", "hard"] as const;
 const LISTENING_TYPES = ["short_dialogue", "long_lecture"] as const;
 
 type Difficulty = (typeof DIFFICULTIES)[number];
 type ListeningType = (typeof LISTENING_TYPES)[number];
 
-const isTrack = (value: string | null): value is ExamTrack =>
-  TRACKS.includes(value as ExamTrack);
-
 export default function ListeningPage() {
   const [searchParams] = useSearchParams();
   // 计划任务带 ?question=...&track=... 直达具体题目
   const targetQuestion = searchParams.get("question");
   const targetTrack = searchParams.get("track");
-  const [track, setTrack] = useState<ExamTrack>(
-    isTrack(targetTrack) ? targetTrack : "CET6",
-  );
+  const [track, setTrack] = useExamTrack(targetTrack);
   const [difficulty, setDifficulty] = useState<Difficulty | "">("");
   const [listeningType, setListeningType] = useState<ListeningType | "">("");
   const [questions, setQuestions] = useState<Question[]>([]);
@@ -108,7 +104,7 @@ export default function ListeningPage() {
             aria-label="选择考试方向"
             onChange={(event) => setTrack(event.target.value as ExamTrack)}
           >
-            {TRACKS.map((item) => (
+            {EXAM_TRACKS.map((item) => (
               <option key={item} value={item}>
                 {lbl("examTrack", item)}
               </option>
@@ -207,7 +203,9 @@ export default function ListeningPage() {
                       </Tag>
                     )}
                   </div>
-                  <p className="fw-semibold">{selected.prompt}</p>
+                  <div className="fw-semibold mb-2">
+                    <PassageText text={selected.prompt} />
+                  </div>
                   <div className="d-flex flex-column gap-2 mb-3">
                     {selected.options.map((option) => (
                       <button
