@@ -8,21 +8,16 @@ import { EmptyState, ErrorBox, Loading, PageHeader, Tag } from "../components/St
 import { lbl } from "../labels";
 import { addHistory } from "../lib/practiceHistory";
 import { EXAM_TRACKS, useExamTrack } from "../lib/examTrack";
-
-const DIFFICULTIES = ["easy", "medium", "hard"] as const;
-const READING_TYPES = ["long_reading", "paragraph_matching", "banked_cloze"] as const;
-
-type Difficulty = (typeof DIFFICULTIES)[number];
-type ReadingType = (typeof READING_TYPES)[number];
+import { DIFFICULTY_VALUES, pickOption, READING_TYPE_VALUES } from "../lib/practiceFilters";
 
 export default function ReadingPage() {
   const [searchParams] = useSearchParams();
-  // 计划任务带 ?question=...&track=... 直达具体题目
+  // 计划任务带 ?question=...&track=... 直达具体题目；左侧“设置题型”通过 URL 传筛选条件
   const targetQuestion = searchParams.get("question");
   const targetTrack = searchParams.get("track");
   const [track, setTrack] = useExamTrack(targetTrack);
-  const [difficulty, setDifficulty] = useState<Difficulty | "">("");
-  const [readingType, setReadingType] = useState<ReadingType | "">("");
+  const difficulty = pickOption(searchParams.get("difficulty"), DIFFICULTY_VALUES);
+  const readingType = pickOption(searchParams.get("type"), READING_TYPE_VALUES);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [results, setResults] = useState<Record<string, PracticeResult>>({});
@@ -92,7 +87,7 @@ export default function ReadingPage() {
       <PageHeader
         icon="fa-book-open"
         title="阅读练习"
-        subtitle="左侧选择难度与阅读类型；点击原文中的单词可查词义、读音并收藏"
+        subtitle="左侧「设置题型」可切换难度与阅读类型；点击原文中的单词可查词义、读音并收藏"
         actions={
           <select
             className="form-select form-select-sm"
@@ -112,166 +107,120 @@ export default function ReadingPage() {
       {loading && <Loading text="正在加载阅读练习…" />}
       {error && <ErrorBox message={error} onRetry={() => void load()} />}
 
-      {!loading && !error && (
-        <div className="row g-3">
-          <div className="col-12 col-lg-3">
-            <div className="lh-card p-3">
-              <p className="fw-semibold mb-2">
-                <i className="fa-solid fa-sliders me-2" aria-hidden="true" />
-                练习设置
-              </p>
-              <label className="form-label small" htmlFor="reading-difficulty">
-                难度
-              </label>
-              <select
-                id="reading-difficulty"
-                className="form-select form-select-sm mb-3"
-                value={difficulty}
-                onChange={(event) => setDifficulty(event.target.value as Difficulty | "")}
-              >
-                <option value="">全部难度</option>
-                {DIFFICULTIES.map((item) => (
-                  <option key={item} value={item}>
-                    {lbl("difficulty", item)}
-                  </option>
-                ))}
-              </select>
-              <label className="form-label small" htmlFor="reading-type">
-                阅读类型
-              </label>
-              <select
-                id="reading-type"
-                className="form-select form-select-sm"
-                value={readingType}
-                onChange={(event) => setReadingType(event.target.value as ReadingType | "")}
-              >
-                <option value="">全部类型</option>
-                {READING_TYPES.map((item) => (
-                  <option key={item} value={item}>
-                    {lbl("questionType", item)}
-                  </option>
-                ))}
-              </select>
-              <p className="lh-muted small mt-3 mb-0">当前共 {questions.length} 题</p>
-            </div>
-          </div>
+      {!loading && !error && questions.length === 0 && (
+        <EmptyState
+          title="当前筛选条件下暂无阅读练习"
+          hint="打开左侧「设置题型」放宽难度或更换阅读类型试试。"
+        />
+      )}
 
-          <div className="col-12 col-lg-9">
-            {questions.length === 0 ? (
-              <EmptyState
-                title="当前筛选条件下暂无阅读练习"
-                hint="放宽难度或切换阅读类型试试。"
-              />
-            ) : (
-              <div className="d-flex flex-column gap-3">
-                {questions.map((question, index) => {
-                  const result = results[question.question_no];
-                  const translationHidden = Boolean(hiddenTranslations[question.question_no]);
-                  return (
-                    <article
-                      className="lh-card p-3"
-                      id={`question-${question.question_no}`}
-                      key={question.question_no}
-                      style={
-                        targetQuestion === question.question_no
-                          ? { boxShadow: "0 0 0 2px #7d8a5c" }
-                          : undefined
+      {!loading && !error && questions.length > 0 && (
+        <div className="d-flex flex-column gap-3">
+          {questions.map((question, index) => {
+            const result = results[question.question_no];
+            const translationHidden = Boolean(hiddenTranslations[question.question_no]);
+            return (
+              <article
+                className="lh-card p-3"
+                id={`question-${question.question_no}`}
+                key={question.question_no}
+                style={
+                  targetQuestion === question.question_no
+                    ? { boxShadow: "0 0 0 2px #7d8a5c" }
+                    : undefined
+                }
+              >
+                <div className="d-flex flex-wrap gap-2 mb-2">
+                  <Tag>第 {index + 1} 题</Tag>
+                  <Tag>{lbl("difficulty", question.difficulty)}</Tag>
+                  {question.question_type && (
+                    <Tag tone="secondary">{lbl("questionType", question.question_type)}</Tag>
+                  )}
+                  {question.knowledge_tags.map((tag) => (
+                    <Tag key={tag}>{tag}</Tag>
+                  ))}
+                </div>
+                {question.passage && (
+                  <div className="bg-light rounded p-3 mb-3">
+                    <PassageText text={question.passage} />
+                  </div>
+                )}
+                <div className="fw-semibold mb-2">
+                  <PassageText text={question.prompt} />
+                </div>
+                <div className="d-flex flex-column gap-2 mb-3">
+                  {question.options.map((option) => (
+                    <button
+                      key={option.key}
+                      type="button"
+                      className={`lh-option ${
+                        answers[question.question_no] === option.key ? "lh-option-selected" : ""
+                      }`}
+                      disabled={Boolean(result)}
+                      onClick={() =>
+                        setAnswers((current) => ({ ...current, [question.question_no]: option.key }))
                       }
                     >
-                      <div className="d-flex flex-wrap gap-2 mb-2">
-                        <Tag>第 {index + 1} 题</Tag>
-                        <Tag>{lbl("difficulty", question.difficulty)}</Tag>
-                        {question.question_type && (
-                          <Tag tone="secondary">{lbl("questionType", question.question_type)}</Tag>
-                        )}
-                        {question.knowledge_tags.map((tag) => (
-                          <Tag key={tag}>{tag}</Tag>
-                        ))}
-                      </div>
-                      {question.passage && (
-                        <div className="bg-light rounded p-3 mb-3">
-                          <PassageText text={question.passage} />
-                        </div>
-                      )}
-                      <div className="fw-semibold mb-2">
-                        <PassageText text={question.prompt} />
-                      </div>
-                      <div className="d-flex flex-column gap-2 mb-3">
-                        {question.options.map((option) => (
+                      <strong className="me-2">{option.key}.</strong>
+                      {option.text}
+                    </button>
+                  ))}
+                </div>
+                <div className="d-flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    disabled={!answers[question.question_no] || Boolean(result)}
+                    onClick={() => void submit(question)}
+                  >
+                    提交答案
+                  </button>
+                  <Link className="btn btn-outline-secondary btn-sm" to="/review/mistakes">
+                    错题复习
+                  </Link>
+                </div>
+                {result && (
+                  <div
+                    className={`alert mt-3 mb-0 ${result.is_correct ? "alert-success" : "alert-danger"}`}
+                  >
+                    <p className="fw-semibold mb-1">{result.message}</p>
+                    <p className="mb-1">
+                      正确答案：<strong>{result.answer_key ?? "无"}</strong>
+                    </p>
+                    {result.explanation && <p className="mb-0 small">解析：{result.explanation}</p>}
+                    {question.translation && (
+                      <div className="mt-2 pt-2 border-top">
+                        <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                          <span className="small fw-semibold">参考译文</span>
                           <button
-                            key={option.key}
                             type="button"
-                            className={`lh-option ${
-                              answers[question.question_no] === option.key ? "lh-option-selected" : ""
-                            }`}
-                            disabled={Boolean(result)}
-                            onClick={() =>
-                              setAnswers((current) => ({ ...current, [question.question_no]: option.key }))
-                            }
+                            className="btn btn-sm btn-outline-secondary"
+                            data-testid={`toggle-translation-${question.question_no}`}
+                            onClick={() => toggleTranslation(question.question_no)}
                           >
-                            <strong className="me-2">{option.key}.</strong>
-                            {option.text}
+                            <i
+                              className={`fa-solid ${translationHidden ? "fa-eye" : "fa-eye-slash"} me-1`}
+                              aria-hidden="true"
+                            />
+                            {translationHidden ? "显示译文" : "隐藏译文"}
                           </button>
-                        ))}
-                      </div>
-                      <div className="d-flex flex-wrap gap-2">
-                        <button
-                          type="button"
-                          className="btn btn-primary btn-sm"
-                          disabled={!answers[question.question_no] || Boolean(result)}
-                          onClick={() => void submit(question)}
-                        >
-                          提交答案
-                        </button>
-                        <Link className="btn btn-outline-secondary btn-sm" to="/review/mistakes">
-                          错题复习
-                        </Link>
-                      </div>
-                      {result && (
-                        <div
-                          className={`alert mt-3 mb-0 ${result.is_correct ? "alert-success" : "alert-danger"}`}
-                        >
-                          <p className="fw-semibold mb-1">{result.message}</p>
-                          <p className="mb-1">
-                            正确答案：<strong>{result.answer_key ?? "无"}</strong>
-                          </p>
-                          {result.explanation && <p className="mb-0 small">解析：{result.explanation}</p>}
-                          {question.translation && (
-                            <div className="mt-2 pt-2 border-top">
-                              <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-                                <span className="small fw-semibold">参考译文</span>
-                                <button
-                                  type="button"
-                                  className="btn btn-sm btn-outline-secondary"
-                                  data-testid={`toggle-translation-${question.question_no}`}
-                                  onClick={() => toggleTranslation(question.question_no)}
-                                >
-                                  <i
-                                    className={`fa-solid ${translationHidden ? "fa-eye" : "fa-eye-slash"} me-1`}
-                                    aria-hidden="true"
-                                  />
-                                  {translationHidden ? "显示译文" : "隐藏译文"}
-                                </button>
-                              </div>
-                              {!translationHidden && (
-                                <p
-                                  className="small mb-0"
-                                  data-testid={`translation-${question.question_no}`}
-                                  style={{ whiteSpace: "pre-wrap" }}
-                                >
-                                  {question.translation}
-                                </p>
-                              )}
-                            </div>
-                          )}
                         </div>
-                      )}
-                    </article>
-                  );
-                })}
-              </div>
-            )}
-          </div>
+                        {!translationHidden && (
+                          <p
+                            className="small mb-0"
+                            data-testid={`translation-${question.question_no}`}
+                            style={{ whiteSpace: "pre-wrap" }}
+                          >
+                            {question.translation}
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </article>
+            );
+          })}
         </div>
       )}
     </div>

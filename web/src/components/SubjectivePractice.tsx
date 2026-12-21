@@ -9,12 +9,9 @@ import { EmptyState, ErrorBox, Loading, PageHeader, Tag } from "../components/St
 import { lbl } from "../labels";
 import { EXAM_TRACKS, useExamTrack } from "../lib/examTrack";
 import { addHistory } from "../lib/practiceHistory";
+import { DIFFICULTY_VALUES, pickOption, WRITING_TOPIC_VALUES } from "../lib/practiceFilters";
 
-const DIFFICULTIES = ["easy", "medium", "hard"] as const;
-const WRITING_TOPICS = ["argumentative", "expository", "applied_writing"] as const;
 
-type Difficulty = (typeof DIFFICULTIES)[number];
-type WritingTopic = (typeof WRITING_TOPICS)[number];
 
 interface Props {
   skill: "writing" | "speaking";
@@ -38,8 +35,8 @@ export default function SubjectivePractice({
   const targetTrack = searchParams.get("track");
   const [track, setTrack] = useExamTrack(targetTrack);
   const [questions, setQuestions] = useState<Question[]>([]);
-  const [difficulty, setDifficulty] = useState<Difficulty | "">("");
-  const [topic, setTopic] = useState<WritingTopic | "">("");
+  const difficulty = pickOption(searchParams.get("difficulty"), DIFFICULTY_VALUES);
+  const topic = skill === "writing" ? pickOption(searchParams.get("type"), WRITING_TOPIC_VALUES) : "";
   const [selected, setSelected] = useState<Question | null>(null);
   const [text, setText] = useState("");
   const [result, setResult] = useState<PracticeResult | null>(null);
@@ -177,44 +174,6 @@ export default function SubjectivePractice({
         <div className="row g-3">
           <div className="col-12 col-lg-5">
             <div className="lh-card p-2 h-100">
-              <div className="px-2 pt-2">
-                <label className="form-label small mb-1" htmlFor={`${skill}-difficulty`}>
-                  难度
-                </label>
-                <select
-                  id={`${skill}-difficulty`}
-                  className="form-select form-select-sm"
-                  value={difficulty}
-                  onChange={(event) => setDifficulty(event.target.value as Difficulty | "")}
-                >
-                  <option value="">全部难度</option>
-                  {DIFFICULTIES.map((item) => (
-                    <option key={item} value={item}>
-                      {lbl("difficulty", item)}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              {skill === "writing" && (
-                <div className="px-2 pt-2">
-                  <label className="form-label small mb-1" htmlFor="writing-topic">
-                    作文题材
-                  </label>
-                  <select
-                    id="writing-topic"
-                    className="form-select form-select-sm"
-                    value={topic}
-                    onChange={(event) => setTopic(event.target.value as WritingTopic | "")}
-                  >
-                    <option value="">全部题材</option>
-                    {WRITING_TOPICS.map((item) => (
-                      <option key={item} value={item}>
-                        {lbl("questionType", item)}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              )}
               <p className="lh-muted small px-2 pt-2 mb-2">题目列表（{questions.length}）</p>
               <div className="d-flex flex-column gap-1">
                 {questions.map((question) => (

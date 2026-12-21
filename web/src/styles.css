@@ -471,17 +471,46 @@ body {
   background: #dfe6c8;
 }
 
-.lh-word-popup {
+.lh-word-dock {
   position: fixed;
+  top: 132px;
+  right: 20px;
   z-index: 1080;
+  width: 320px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 164px);
+  overflow: auto;
   background: var(--lh-surface);
   color: var(--lh-ink);
   border: 1px solid var(--lh-border);
   border-radius: 0.75rem;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
-  padding: 0.75rem 0.85rem;
-  max-height: 60vh;
-  overflow: auto;
+  padding: 0.85rem 0.95rem;
+}
+
+/* 词义面板打开时让出右侧空间，避免遮挡正文（Bootstrap 的 px-4 带 !important） */
+@media (min-width: 1025px) {
+  body.lh-dock-open main {
+    padding-right: 356px !important;
+  }
+}
+
+.lh-word-dock-title {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: var(--lh-muted);
+}
+
+@media (max-width: 1024px) {
+  .lh-word-dock {
+    top: auto;
+    bottom: 72px;
+    right: 12px;
+    left: 12px;
+    width: auto;
+    max-width: none;
+    max-height: 42vh;
+  }
 }
 
 /* 播放进度条使用细线 */

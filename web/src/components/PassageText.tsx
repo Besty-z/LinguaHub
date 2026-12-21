@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import type { MouseEvent as ReactMouseEvent } from "react";
 
 import { api } from "../api/client";
@@ -25,14 +26,14 @@ export function splitPassage(text: string): PassageToken[] {
   return tokens;
 }
 
-/** 点击原句中的单词可查词义、听读音、收藏到生词本。 */
+/** 点击原句中的单词可查词义、听读音、收藏到生词本；词义固定在页面右侧显示。 */
 export default function ClickablePassage({ text }: { text: string }) {
-  const [active, setActive] = useState<{ word: string; top: number; left: number; width: number } | null>(null);
+  const [active, setActive] = useState<{ word: string } | null>(null);
   const [entry, setEntry] = useState<VocabularyWord | null>(null);
   const [loading, setLoading] = useState(false);
   const [notice, setNotice] = useState("");
   const [favoriteBusy, setFavoriteBusy] = useState(false);
-  const boxRef = useRef<HTMLDivElement | null>(null);
+  const instanceId = useId();
   const cache = useRef(new Map<string, VocabularyWord | null>());
   const tokens = useMemo(() => splitPassage(text), [text]);
 
@@ -74,44 +75,37 @@ export default function ClickablePassage({ text }: { text: string }) {
 
   useEffect(() => {
     if (!active) return;
+    document.body.classList.add("lh-dock-open");
+    return () => document.body.classList.remove("lh-dock-open");
+  }, [active]);
+
+  useEffect(() => {
+    const onOpen = (event: Event) => {
+      if ((event as CustomEvent<string>).detail !== instanceId) {
+        setActive(null);
+        setEntry(null);
+        setNotice("");
+      }
+    };
+    window.addEventListener("lh-word-open", onOpen);
+    return () => window.removeEventListener("lh-word-open", onOpen);
+  }, [instanceId]);
+
+  useEffect(() => {
+    if (!active) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") close();
     };
-    const onPointerDown = (event: MouseEvent) => {
-      const target = event.target;
-      if (target instanceof Node && boxRef.current?.contains(target)) return;
-      close();
-    };
-    const onScroll = (event: Event) => {
-      const target = event.target;
-      if (target instanceof Node && boxRef.current?.contains(target)) return;
-      close();
-    };
     document.addEventListener("keydown", onKeyDown);
-    document.addEventListener("mousedown", onPointerDown);
-    document.addEventListener("scroll", onScroll, true);
-    window.addEventListener("resize", close);
-    return () => {
-      document.removeEventListener("keydown", onKeyDown);
-      document.removeEventListener("mousedown", onPointerDown);
-      document.removeEventListener("scroll", onScroll, true);
-      window.removeEventListener("resize", close);
-    };
+    return () => document.removeEventListener("keydown", onKeyDown);
   }, [active, close]);
 
   const openWord = (word: string, event: ReactMouseEvent<HTMLButtonElement>) => {
     // 原文在听力页嵌在“点击播放本句”的行内，查词时不要触发播放
     event.stopPropagation();
-    const element = event.currentTarget;
-    const rect = element.getBoundingClientRect();
-    const width = Math.min(320, window.innerWidth - 24);
-    const left = Math.max(12, Math.min(rect.left, window.innerWidth - width - 12));
-    const estimatedHeight = 220;
-    const below = rect.bottom + estimatedHeight + 16 <= window.innerHeight;
-    const top = below
-      ? rect.bottom + 8
-      : Math.max(12, rect.top - estimatedHeight - 8);
-    setActive({ word, top, left, width });
+    // 同一页面可能有多个原文区域，通知其他区域收起自己的词义面板
+    window.dispatchEvent(new CustomEvent("lh-word-open", { detail: instanceId }));
+    setActive({ word });
   };
 
   const speak = (word: string) => {
@@ -163,17 +157,16 @@ export default function ClickablePassage({ text }: { text: string }) {
         )}
       </div>
 
-      {active && (
-        <div
-          ref={boxRef}
-          className="lh-word-popup"
-          role="dialog"
+      {active && createPortal(
+        <aside
+          className="lh-word-dock"
+          role="complementary"
           aria-label={`${active.word} 的词义`}
-          style={{ top: active.top, left: active.left, width: active.width }}
           onClick={(event) => event.stopPropagation()}
         >
           <div className="d-flex align-items-start justify-content-between gap-2">
             <div>
+              <p className="lh-word-dock-title mb-0">查词</p>
               <p className="fw-semibold mb-0">{entry?.lemma ?? active.word}</p>
               {entry?.phonetic && <p className="lh-muted small mb-0">{entry.phonetic}</p>}
             </div>
@@ -214,7 +207,8 @@ export default function ClickablePassage({ text }: { text: string }) {
               </button>
             )}
           </div>
-        </div>
+        </aside>,
+        document.body,
       )}
     </>
   );

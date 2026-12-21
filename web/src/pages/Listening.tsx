@@ -9,21 +9,16 @@ import { addHistory } from "../lib/practiceHistory";
 import { EmptyState, ErrorBox, Loading, PageHeader, Tag } from "../components/Status";
 import { lbl } from "../labels";
 import { EXAM_TRACKS, useExamTrack } from "../lib/examTrack";
-
-const DIFFICULTIES = ["easy", "medium", "hard"] as const;
-const LISTENING_TYPES = ["short_dialogue", "long_lecture"] as const;
-
-type Difficulty = (typeof DIFFICULTIES)[number];
-type ListeningType = (typeof LISTENING_TYPES)[number];
+import { DIFFICULTY_VALUES, LISTENING_TYPE_VALUES, pickOption } from "../lib/practiceFilters";
 
 export default function ListeningPage() {
   const [searchParams] = useSearchParams();
-  // 计划任务带 ?question=...&track=... 直达具体题目
+  // 计划任务带 ?question=...&track=... 直达具体题目；左侧“设置题型”通过 URL 传筛选条件
   const targetQuestion = searchParams.get("question");
   const targetTrack = searchParams.get("track");
   const [track, setTrack] = useExamTrack(targetTrack);
-  const [difficulty, setDifficulty] = useState<Difficulty | "">("");
-  const [listeningType, setListeningType] = useState<ListeningType | "">("");
+  const difficulty = pickOption(searchParams.get("difficulty"), DIFFICULTY_VALUES);
+  const listeningType = pickOption(searchParams.get("type"), LISTENING_TYPE_VALUES);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [selected, setSelected] = useState<Question | null>(null);
   const [loading, setLoading] = useState(true);
@@ -96,7 +91,7 @@ export default function ListeningPage() {
       <PageHeader
         icon="fa-headphones"
         title="听力精听"
-        subtitle="逐句定位回放、查看原文、标记问题句；音频为自编示例（合成提示音）"
+        subtitle="左侧「设置题型」可切换难度与听力类型；逐句回放、查看原文、标记问题句"
         actions={
           <select
             className="form-select form-select-sm"
@@ -120,44 +115,6 @@ export default function ListeningPage() {
         <div className="row g-3">
           <div className="col-12 col-lg-4">
             <div className="lh-card p-2 h-100">
-              <div className="px-2 pt-2 pb-1">
-                <p className="fw-semibold mb-2">
-                  <i className="fa-solid fa-sliders me-2" aria-hidden="true" />
-                  听力设置
-                </p>
-                <label className="form-label small mb-1" htmlFor="listening-difficulty">
-                  难度
-                </label>
-                <select
-                  id="listening-difficulty"
-                  className="form-select form-select-sm mb-2"
-                  value={difficulty}
-                  onChange={(event) => setDifficulty(event.target.value as Difficulty | "")}
-                >
-                  <option value="">全部难度</option>
-                  {DIFFICULTIES.map((item) => (
-                    <option key={item} value={item}>
-                      {lbl("difficulty", item)}
-                    </option>
-                  ))}
-                </select>
-                <label className="form-label small mb-1" htmlFor="listening-type">
-                  听力类型
-                </label>
-                <select
-                  id="listening-type"
-                  className="form-select form-select-sm"
-                  value={listeningType}
-                  onChange={(event) => setListeningType(event.target.value as ListeningType | "")}
-                >
-                  <option value="">全部类型</option>
-                  {LISTENING_TYPES.map((item) => (
-                    <option key={item} value={item}>
-                      {lbl("questionType", item)}
-                    </option>
-                  ))}
-                </select>
-              </div>
               <p className="lh-muted small px-2 pt-2 mb-2">题目列表（{questions.length}）</p>
               <div className="d-flex flex-column gap-1">
                 {questions.map((question, index) => (
