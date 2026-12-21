@@ -1,4 +1,12 @@
-from datetime import date
+from collections import defaultdict
+from datetime import date, timedelta
+
+
+def _group_by_date(items):
+    grouped = defaultdict(list)
+    for item in items:
+        grouped[item["scheduledDate"]].append(item)
+    return grouped
 
 
 def test_plan_crud_and_activity_flow(client):
@@ -21,8 +29,9 @@ def test_plan_crud_and_activity_flow(client):
 
     generated = client.get(f"/api/plans/{plan['planNo']}/activities")
     assert generated.status_code == 200
-    assert len(generated.json()) == 40
-    first = generated.json()[0]
+    items = generated.json()
+    assert items
+    first = items[0]
     assert first["title"].startswith("第1周：")
     # 每项都要能直接开始：内容、耗时、完成条件、推荐原因、落地链接齐全
     assert first["focus"] and first["detail"] and first["completion"] and first["reason"]
@@ -31,6 +40,13 @@ def test_plan_crud_and_activity_flow(client):
     assert first["href"].startswith("/practice/")
     assert first["week"] == 1
     assert first["scheduledDate"]
+    assert first["status"] == "pending"
+    # 每天按可用十分钟数排 1~4 项，且当天总时长不超过计划设定
+    by_date = _group_by_date(items)
+    assert len(by_date) == 40  # 每周 5 个学习日 × 8 周
+    for day_items in by_date.values():
+        assert 1 <= len(day_items) <= 4
+        assert sum(item["minutes"] for item in day_items) <= 60
 
     listed = client.get("/api/plans")
     assert listed.status_code == 200
@@ -42,12 +58,16 @@ def test_plan_crud_and_activity_flow(client):
     assert updated.status_code == 200
     assert updated.json()["weeks"] == 12
     assert updated.json()["dailyMinutes"] == 90
-    regenerated = client.get(f"/api/plans/{plan['planNo']}/activities")
-    assert len(regenerated.json()) == 60
+    regenerated = client.get(f"/api/plans/{plan['planNo']}/activities").json()
+    regenerated_by_date = _group_by_date(regenerated)
+    assert len(regenerated_by_date) == 60  # 每周 5 个学习日 × 12 周
+    for day_items in regenerated_by_date.values():
+        assert 1 <= len(day_items) <= 4
+        assert sum(item["minutes"] for item in day_items) <= 90
 
     rebuilt = client.post(f"/api/plans/{plan['planNo']}/generate")
     assert rebuilt.status_code == 200
-    assert len(rebuilt.json()) == 60
+    assert len(rebuilt.json()) == len(regenerated)
 
     activity = client.post(
         f"/api/plans/{plan['planNo']}/activities",
@@ -84,6 +104,98 @@ def test_plan_crud_and_activity_flow(client):
         f"/api/plans/{plan['planNo']}", json={"status": "Completed"}
     )
     assert invalid_transition.status_code == 409
+
+
+def test_updating_plan_keeps_completed_results(client):
+    created = client.post(
+        "/api/plans",
+        json={
+            "exam": "CET6",
+            "startLevel": "四级 450 分左右",
+            "targetScore": 500,
+            "weeks": 2,
+            "dailyMinutes": 45,
+        },
+    )
+    assert created.status_code == 201
+    plan_no = created.json()["planNo"]
+    before = client.get(f"/api/plans/{plan_no}/activities").json()
+    done = before[0]
+    completed = client.patch(
+        f"/api/plans/{plan_no}/activities/{done['id']}",
+        json={"status": "completed"},
+    )
+    assert completed.status_code == 200
+
+    updated = client.patch(
+        f"/api/plans/{plan_no}", json={"weeks": 4, "dailyMinutes": 60}
+    )
+    assert updated.status_code == 200
+
+    after = client.get(f"/api/plans/{plan_no}/activities").json()
+    # 已完成的任务不会被清空，也不会被重复生成
+    assert done["id"] in {item["id"] for item in after}
+    kept = [item for item in after if item["id"] == done["id"]]
+    assert len(kept) == 1
+    assert kept[0]["done"] is True
+    # 计划变长后任务变多
+    assert len(after) > len(before)
+
+
+def test_overdue_tasks_can_be_postponed_or_skipped(client, db_session):
+    from app.models import LearningPlan, PlanActivity
+
+    created = client.post(
+        "/api/plans",
+        json={
+            "exam": "CET6",
+            "startLevel": "四级基础",
+            "targetScore": 500,
+            "weeks": 1,
+            "dailyMinutes": 45,
+        },
+    )
+    assert created.status_code == 201
+    plan_no = created.json()["planNo"]
+
+    plan = db_session.query(LearningPlan).filter(LearningPlan.plan_no == plan_no).one()
+    rows = (
+        db_session.query(PlanActivity)
+        .filter(PlanActivity.plan_id == plan.id)
+        .order_by(PlanActivity.sort_order)
+        .limit(2)
+        .all()
+    )
+    yesterday = date.today() - timedelta(days=1)
+    for row in rows:
+        row.scheduled_date = yesterday
+    db_session.flush()
+
+    overview = client.get("/api/overview").json()
+    overdue_ids = {item["id"] for item in overview["overdueTasks"]}
+    assert {row.activity_no for row in rows} <= overdue_ids
+
+    skipped = client.patch(
+        f"/api/plans/{plan_no}/activities/{rows[0].activity_no}",
+        json={"status": "skipped", "reason": "时间不够"},
+    )
+    assert skipped.status_code == 200
+    assert skipped.json()["status"] == "skipped"
+    assert skipped.json()["skipReason"] == "时间不够"
+
+    postponed = client.patch(
+        f"/api/plans/{plan_no}/activities/{rows[1].activity_no}",
+        json={"scheduledDate": date.today().isoformat()},
+    )
+    assert postponed.status_code == 200
+    assert postponed.json()["scheduledDate"] == date.today().isoformat()
+    assert postponed.json()["status"] in ("pending", "in_progress")
+
+    overview_after = client.get("/api/overview").json()
+    overdue_after = {item["id"] for item in overview_after["overdueTasks"]}
+    assert rows[0].activity_no not in overdue_after
+    assert rows[1].activity_no not in overdue_after
+    assert rows[1].activity_no in {item["id"] for item in overview_after["todayTasks"]}
 
 
 def test_plan_score_validation_returns_chinese_error(client):
@@ -160,10 +272,14 @@ def test_plan_activity_points_to_concrete_question_then_continue(client):
     assert reading["questionNo"]
     assert reading["actionLabel"] in ("开始学习", "继续学习")
 
-    # 做完这道题后，同一任务应可“继续学习”
-    client.post(
-        f"/api/practice/questions/{reading['questionNo']}/attempts", json={"answer": "A"}
-    )
-    activities = client.get(f"/api/plans/{plan_no}/activities").json()
-    reading = next(item for item in activities if item["skill"] == "READING")
+    # 把该专项新题逐道做完后，任务应转为“继续学习”
+    for _ in range(10):
+        activities = client.get(f"/api/plans/{plan_no}/activities").json()
+        reading = next(item for item in activities if item["skill"] == "READING")
+        if reading["actionLabel"] == "继续学习":
+            break
+        client.post(
+            f"/api/practice/questions/{reading['questionNo']}/attempts",
+            json={"answer": "A"},
+        )
     assert reading["actionLabel"] == "继续学习"

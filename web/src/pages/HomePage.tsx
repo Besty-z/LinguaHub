@@ -32,9 +32,10 @@ const SIDE_CHIPS: Chip[] = [
 ]
 
 export default function HomePage() {
-  const { overview, loading, completeTask } = usePlanContext()
+  const { overview, loading, completeTask, skipTask, postponeTask } = usePlanContext()
   const plan = overview?.currentPlan ?? null
   const tasks = overview?.todayTasks ?? []
+  const overdue = overview?.overdueTasks ?? []
   const nextTask = overview?.nextTask ?? null
   const done = tasks.filter((task) => task.done).length
   const todayKey = new Intl.DateTimeFormat('en-CA', {
@@ -231,7 +232,13 @@ export default function HomePage() {
                       }}
                     >
                       <span>现在该做什么</span>
-                      <span>{nextTask.scheduledDate === todayKey ? '今日安排' : '下一步推荐'}</span>
+                      <span>
+                        {nextTask.scheduledDate === todayKey
+                          ? '今日安排'
+                          : overdue.some((item) => item.id === nextTask.id)
+                            ? '待补做'
+                            : '下一步推荐'}
+                      </span>
                     </div>
                     <div style={{ marginTop: 4, fontWeight: 600, color: '#3f3a2b' }}>
                       {nextTask.focus ?? nextTask.title}
@@ -302,6 +309,100 @@ export default function HomePage() {
                         </button>
                       )}
                     </div>
+                  </div>
+                )}
+
+                {overdue.length > 0 && (
+                  <div
+                    style={{
+                      marginTop: 10,
+                      borderTop: '1px solid #e6dabd',
+                      paddingTop: 8,
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        color: '#a4603a',
+                        fontSize: 'clamp(10px, 0.78vw, 12px)',
+                        letterSpacing: '0.08em',
+                      }}
+                    >
+                      <span>待补做</span>
+                      <span>{overdue.length} 项逾期</span>
+                    </div>
+                    <ul style={{ marginTop: 6, listStyle: 'none', padding: 0 }}>
+                      {overdue.map((task) => (
+                        <li
+                          key={task.id}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 6,
+                            padding: '3px 0',
+                            fontSize: 'clamp(9.5px, 0.76vw, 12px)',
+                          }}
+                        >
+                          <span
+                            style={{
+                              flex: '1 1 auto',
+                              minWidth: 0,
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis',
+                              whiteSpace: 'nowrap',
+                              color: '#4a3b22',
+                            }}
+                            title={`${task.focus ?? task.title}（${task.scheduledDate ?? ''}）`}
+                          >
+                            {task.focus ?? task.title}
+                            <span style={{ color: '#a08f6c' }}> · {task.scheduledDate}</span>
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => void postponeTask(task)}
+                            title="把这项挪到今天"
+                            style={{
+                              flex: '0 0 auto',
+                              padding: '1px 6px',
+                              border: '1px solid #d8c9a2',
+                              borderRadius: 2,
+                              background: '#f3e9cf',
+                              color: '#7a6234',
+                              cursor: 'pointer',
+                              whiteSpace: 'nowrap',
+                              fontSize: 'clamp(9px, 0.72vw, 11px)',
+                              pointerEvents: 'auto',
+                            }}
+                          >
+                            顺延
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const reason = window.prompt('跳过原因（可留空）', '时间不够')
+                              if (reason === null) return
+                              void skipTask(task, reason)
+                            }}
+                            title="跳过并记录原因"
+                            style={{
+                              flex: '0 0 auto',
+                              padding: '1px 6px',
+                              border: '1px solid #e2cdb0',
+                              borderRadius: 2,
+                              background: 'transparent',
+                              color: '#9a6a44',
+                              cursor: 'pointer',
+                              whiteSpace: 'nowrap',
+                              fontSize: 'clamp(9px, 0.72vw, 11px)',
+                              pointerEvents: 'auto',
+                            }}
+                          >
+                            跳过
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
                 )}
 

@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api/client'
+import { usePlanContext } from '../plans/context'
+import { examLabel } from '../plans/mapper'
 import { BookOpen, CalendarCheck, ChartNoAxesColumnIncreasing, CircleAlert, Clock3, Layers, MessageCircle, RefreshCw, ChevronDown } from 'lucide-react'
 
 const AVATARS = ['👤', '👨', '👩', '🧑', '👨‍💼', '👩‍💼', '🧑‍🎓', '🦊', '🐼', '🐱', '🐻', '🦉'] as const
@@ -62,7 +64,11 @@ export default function MyPage() {
   }, [])
 
   const visible = useMemo(() => filter === '全部' ? items : items.filter((item) => item.type === filter), [filter, items])
-  const plan = overview?.currentPlan
+  const { overview: planOverview } = usePlanContext()
+  const activePlan = planOverview?.currentPlan ?? null
+  const todayTasks = planOverview?.todayTasks ?? []
+  const todayDone = todayTasks.filter((task) => task.done).length
+  const overdueCount = planOverview?.overdueTasks?.length ?? 0
   const streak = engagement?.current_streak ?? engagement?.streak_days ?? 0
   const reviewCount = overview?.reviewCount ?? 0
 
@@ -105,7 +111,7 @@ export default function MyPage() {
       <div className="rounded-xl border bg-white p-4"><p className="flex items-center gap-2 text-sm text-slate-500"><CalendarCheck className="h-4 w-4" />连续学习</p><p className="mt-1 text-2xl font-bold">{streak} 天</p></div>
       <div className="rounded-xl border bg-white p-4"><p className="flex items-center gap-2 text-sm text-slate-500"><RefreshCw className="h-4 w-4" />待复习</p><p className="mt-1 text-2xl font-bold">{reviewCount} 项</p></div>
     </section>
-    {plan && <section className="rounded-xl border bg-brand-50/40 p-4"><p className="text-sm text-slate-500">当前计划</p><div className="mt-1 flex flex-wrap items-center justify-between gap-2"><div><h2 className="font-semibold">{plan.title || plan.exam_track_label || plan.exam_track || '学习计划'}</h2><p className="text-sm text-slate-600">目标 {plan.target_score ?? '未设置'} · 每日 {plan.daily_minutes ?? plan.dailyMinutes ?? '--'} 分钟</p></div>{(plan.plan_no || plan.planNo) && <Link className="text-sm text-brand-700" to={`/plans/${plan.plan_no || plan.planNo}`}>查看计划</Link>}</div></section>}
+    {activePlan && <section className="rounded-xl border bg-brand-50/40 p-4"><div className="flex flex-wrap items-center justify-between gap-2"><div><p className="text-sm text-slate-500">当前计划</p><h2 className="font-semibold">{examLabel(activePlan.exam)} · 目标 {activePlan.targetScore} 分 · {activePlan.weeks} 周</h2><p className="text-sm text-slate-600">每日 {activePlan.dailyMinutes} 分钟 · 今日已完成 {todayDone}/{todayTasks.length}{overdueCount ? ` · 待补做 ${overdueCount} 项` : ''}</p></div><Link className="text-sm text-brand-700" to={`/plans/${activePlan.planNo}`}>查看计划</Link></div></section>}
     <section className="rounded-xl border bg-white"><div className="flex flex-wrap items-center justify-between gap-3 border-b p-4"><div><h2 className="text-lg font-semibold">最近学习</h2><p className="text-sm text-slate-500">从已有学习记录中汇总</p></div><div className="flex flex-wrap gap-2">{(['全部', 'AI 口语', '错题复习', '生词复习', '学习进展'] as Filter[]).map((name) => <button key={name} onClick={() => setFilter(name)} className={`rounded-md px-3 py-1.5 text-sm ${filter === name ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>{name}</button>)}</div></div>
       {loading ? <div className="p-8 text-center text-slate-500">正在加载学习记录…</div> : error ? <div className="p-8 text-center text-rose-600">{error}</div> : visible.length === 0 ? <div className="p-8 text-center text-slate-500">暂无{filter === '全部' ? '' : filter}记录</div> : <div className="divide-y">{visible.map((item) => { const Icon = item.icon; return <Link key={item.id} to={item.to} className="flex items-center gap-3 p-4 hover:bg-slate-50"><span className="rounded-lg bg-brand-50 p-2 text-brand-700"><Icon className="h-5 w-5" /></span><span className="min-w-0 flex-1"><span className="block font-medium text-slate-800">{item.title}</span><span className="block text-sm text-slate-500">{item.summary}</span></span><span className="flex items-center gap-1 text-xs text-slate-400"><Clock3 className="h-3.5 w-3.5" />{item.date}</span></Link> })}</div>}
     </section>

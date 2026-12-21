@@ -23,11 +23,17 @@ export interface SkillProgress {
   percent: number
 }
 
+export type ActivityStatus = 'pending' | 'in_progress' | 'completed' | 'skipped'
+
 export interface TodayTask {
   id: string
   title: string
   skill: SkillType
   done: boolean
+  /** 任务状态：待做 / 进行中 / 已完成 / 已跳过 */
+  status?: ActivityStatus
+  /** 跳过原因 */
+  skipReason?: string | null
   /** 页面标题，如「阅读专项」 */
   focus?: string
   /** 具体做什么 */
@@ -47,9 +53,17 @@ export interface TodayTask {
   scheduledDate?: string | null
 }
 
+export interface ActivityPatch {
+  status?: ActivityStatus
+  reason?: string
+  scheduledDate?: string
+}
+
 export interface Overview {
   currentPlan: Plan | null
   todayTasks: TodayTask[]
+  /** 昨天及更早、还没做完的待补做任务 */
+  overdueTasks: TodayTask[]
   nextTask: TodayTask | null
   skillProgress: SkillProgress[]
   reviewCount: number

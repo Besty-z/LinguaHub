@@ -24,7 +24,7 @@ from ..schemas import (
 )
 from ..services.numbering import next_business_no
 from ..services.plan_generator import generate_activities
-from ..services.plan_tasks import activity_payload as build_activity_payload
+from ..services.plan_tasks import TaskContext, activity_payload as build_activity_payload
 from ..services.engagement import record_study_day
 from .common import get_learner
 
@@ -81,6 +81,28 @@ def _activity_payload(
     plan: LearningPlan,
 ) -> dict[str, Any]:
     return build_activity_payload(db, learner, plan, activity)
+
+
+def _trim_future(db: Session, plan: LearningPlan) -> None:
+    """只清掉今天及以后、还没完成的排期，保留已完成的学习成果。"""
+    db.execute(
+        delete(PlanActivity).where(
+            PlanActivity.plan_id == plan.id,
+            PlanActivity.scheduled_date >= date.today(),
+            PlanActivity.status.in_(("pending", "skipped")),
+        )
+    )
+    db.flush()
+
+
+def _plan_activity_rows(db: Session, plan: LearningPlan) -> list[PlanActivity]:
+    return list(
+        db.execute(
+            select(PlanActivity)
+            .where(PlanActivity.plan_id == plan.id)
+            .order_by(PlanActivity.sort_order, PlanActivity.id)
+        ).scalars()
+    )
 
 
 @router.get("/plans", response_model=list[PlanOut], summary="学习计划列表")
@@ -172,9 +194,8 @@ def update_plan(
             raise HTTPException(status_code=409, detail="当前学习计划状态不允许此迁移")
         plan.status = next_status
     if regenerate:
-        db.execute(delete(PlanActivity).where(PlanActivity.plan_id == plan.id))
-        db.flush()
-        generate_activities(db, plan)
+        _trim_future(db, plan)
+        generate_activities(db, plan, keep_existing=True)
     db.commit()
     db.refresh(plan)
     return _plan_payload(plan)
@@ -186,15 +207,13 @@ def regenerate_plan_activities(
     db: Session = Depends(get_db),
     learner: Learner = Depends(get_learner),
 ) -> list[dict[str, Any]]:
-    """Rebuild the learner's generated schedule from current plan inputs."""
+    """按当前计划输入重排未来任务，已完成的学习成果保留。"""
     plan = _owned_plan(db, learner, plan_no)
-    db.execute(delete(PlanActivity).where(PlanActivity.plan_id == plan.id))
-    db.flush()
-    activities = generate_activities(db, plan)
+    _trim_future(db, plan)
+    generate_activities(db, plan, keep_existing=True)
     db.commit()
-    return [
-        _activity_payload(activity, db, learner, plan) for activity in activities
-    ]
+    context = TaskContext(db, learner, plan)
+    return [context.payload(activity) for activity in _plan_activity_rows(db, plan)]
 
 
 @router.get("/plans/{plan_no}/activities", response_model=list[PlanActivityOut])
@@ -204,9 +223,8 @@ def list_activities(
     learner: Learner = Depends(get_learner),
 ) -> list[dict[str, Any]]:
     plan = _owned_plan(db, learner, plan_no, with_activities=True)
-    return [
-        _activity_payload(activity, db, learner, plan) for activity in plan.activities
-    ]
+    context = TaskContext(db, learner, plan)
+    return [context.payload(activity) for activity in plan.activities]
 
 
 @router.post(
@@ -255,7 +273,20 @@ def update_activity(
     ).scalar_one_or_none()
     if activity is None:
         raise HTTPException(status_code=404, detail="计划活动不存在")
-    activity.status = payload.status
+    if payload.status is not None:
+        activity.status = payload.status
+        if payload.status == "skipped":
+            activity.skip_reason = (payload.reason or "").strip() or "未填写原因"
+        else:
+            activity.skip_reason = None
+    if payload.scheduledDate is not None:
+        # 顺延只要求不早于计划起始日，允许把逾期任务挪回今天
+        if payload.scheduledDate < plan.start_date:
+            raise HTTPException(status_code=422, detail="活动日期不能早于计划开始日期")
+        activity.scheduled_date = payload.scheduledDate
+        if activity.status == "skipped":
+            activity.status = "pending"
+            activity.skip_reason = None
     if payload.status == "completed":
         record_study_day(
             db,
@@ -288,17 +319,37 @@ def overview(
 
     today = date.today()
     today_tasks: list[dict[str, Any]] = []
+    overdue_tasks: list[dict[str, Any]] = []
     next_task: dict[str, Any] | None = None
     if plan is not None:
+        context = TaskContext(db, learner, plan)
         today_tasks = [
-            _activity_payload(activity, db, learner, plan)
+            context.payload(activity)
             for activity in plan.activities
             if activity.scheduled_date == today
         ]
+        # 待补做：昨天及更早、还没做完的任务，最近 7 天内的收进来，避免无限堆积
+        cutoff = today - timedelta(days=7)
+        overdue_tasks = [
+            context.payload(activity)
+            for activity in sorted(
+                (
+                    activity
+                    for activity in plan.activities
+                    if activity.scheduled_date is not None
+                    and cutoff <= activity.scheduled_date < today
+                    and activity.status in ("pending", "in_progress")
+                ),
+                key=lambda activity: (activity.scheduled_date, activity.sort_order),
+            )[:5]
+        ]
         if today_tasks:
             next_task = next(
-                (item for item in today_tasks if not item["done"]), today_tasks[0]
+                (item for item in today_tasks if not item["done"]),
+                today_tasks[0],
             )
+        elif overdue_tasks:
+            next_task = overdue_tasks[0]
         else:
             # 今天没有排期（计划已结束或刚建立）：给出最近的待完成任务，首页仍能回答“现在该做什么”
             pending = sorted(
@@ -306,7 +357,7 @@ def overview(
                 key=lambda item: (item.scheduled_date or date.max, item.sort_order),
             )
             if pending:
-                next_task = _activity_payload(pending[0], db, learner, plan)
+                next_task = context.payload(pending[0])
     mistake_count = db.execute(
         select(func.count(MistakeRecord.id)).where(
             MistakeRecord.learner_id == learner.id,
@@ -323,6 +374,7 @@ def overview(
     return {
         "currentPlan": _plan_payload(plan) if plan else None,
         "todayTasks": today_tasks,
+        "overdueTasks": overdue_tasks,
         "nextTask": next_task,
         "skillProgress": [{"skill": skill, "percent": 0} for skill in skills] if plan else [],
         "reviewCount": mistake_count + vocabulary_count,

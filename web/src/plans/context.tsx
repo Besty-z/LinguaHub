@@ -9,6 +9,18 @@ interface PlanContextValue {
   createPlan: (input: PlanInput) => Promise<Plan>
   updatePlan: (planNo: string, patch: Partial<PlanInput>) => Promise<Plan | null>
   completeTask: (task: TodayTask) => Promise<void>
+  /** 跳过任务并记录原因 */
+  skipTask: (task: TodayTask, reason: string) => Promise<void>
+  /** 把逾期任务顺延到今天 */
+  postponeTask: (task: TodayTask) => Promise<void>
+}
+
+function todayIso(): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date())
 }
 
 const PlanContext = createContext<PlanContextValue | null>(null)
@@ -56,13 +68,54 @@ export function PlanProvider({ children }: { children: ReactNode }) {
     [api, overview, refresh],
   )
 
+  const skipTask = useCallback(
+    async (task: TodayTask, reason: string): Promise<void> => {
+      const planNo = overview?.currentPlan?.planNo
+      if (!planNo) return
+      await api.updateActivity(planNo, task.id, {
+        status: 'skipped',
+        reason: reason.trim() || '未填写原因',
+      })
+      await refresh()
+    },
+    [api, overview, refresh],
+  )
+
+  const postponeTask = useCallback(
+    async (task: TodayTask): Promise<void> => {
+      const planNo = overview?.currentPlan?.planNo
+      if (!planNo) return
+      await api.updateActivity(planNo, task.id, { scheduledDate: todayIso() })
+      await refresh()
+    },
+    [api, overview, refresh],
+  )
+
   useEffect(() => {
     refresh()
   }, [refresh])
 
   const value: PlanContextValue = useMemo(
-    () => ({ overview, loading, refresh, createPlan, updatePlan, completeTask }),
-    [overview, loading, refresh, createPlan, updatePlan, completeTask],
+    () => ({
+      overview,
+      loading,
+      refresh,
+      createPlan,
+      updatePlan,
+      completeTask,
+      skipTask,
+      postponeTask,
+    }),
+    [
+      overview,
+      loading,
+      refresh,
+      createPlan,
+      updatePlan,
+      completeTask,
+      skipTask,
+      postponeTask,
+    ],
   )
 
   return <PlanContext.Provider value={value}>{children}</PlanContext.Provider>

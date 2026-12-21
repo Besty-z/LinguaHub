@@ -124,6 +124,7 @@ class PlanActivity(TimestampMixin, Base):
     skill_type: Mapped[str] = mapped_column(String(16), nullable=False)
     scheduled_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     status: Mapped[str] = mapped_column(String(16), nullable=False, default="pending")
+    skip_reason: Mapped[str | None] = mapped_column(String(200), nullable=True)
     sort_order: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
 
     plan: Mapped[LearningPlan] = relationship(back_populates="activities")

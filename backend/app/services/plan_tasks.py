@@ -2,7 +2,11 @@
 
 计划表里只存标题与技能，这里在读取时结合学习者的真实练习与错题数据补全，
 避免前端只显示一句“阅读限时训练”而没有可点的入口。
+
+同一个计划里同一技能的数据只查一次（`TaskContext` 缓存），避免按活动逐条重复查库。
 """
+
+from datetime import datetime, timezone
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -55,6 +59,11 @@ SKILL_PATH = {
 }
 
 
+def effective_minutes(daily_minutes: int, skill: str) -> int:
+    """单项任务实际占用的分钟数：不超过每日时长，也不少于 10 分钟。"""
+    return max(10, min(SKILL_MINUTES[skill], daily_minutes))
+
+
 def _pick_question(
     db: Session, learner: Learner, exam_track: str, skill: str
 ) -> ExerciseQuestion | None:
@@ -85,9 +94,8 @@ def _pick_question(
     ).scalars().first()
 
 
-def _reason(db: Session, learner: Learner, skill: str) -> str:
-    """推荐原因只引用真实数据：错题待消化 > 已有练习记录 > 首次安排。"""
-    wrong = db.execute(
+def _wrong_count(db: Session, learner: Learner, skill: str) -> int:
+    return db.execute(
         select(func.count(MistakeRecord.id))
         .join(ExerciseQuestion, MistakeRecord.question_id == ExerciseQuestion.id)
         .where(
@@ -96,6 +104,26 @@ def _reason(db: Session, learner: Learner, skill: str) -> str:
             ExerciseQuestion.skill_type == skill,
         )
     ).scalar_one()
+
+
+def _due_word_count(db: Session, learner: Learner) -> int:
+    return db.execute(
+        select(func.count(LearnerVocabulary.id)).where(
+            LearnerVocabulary.learner_id == learner.id,
+            LearnerVocabulary.status.in_(("new", "reviewing")),
+            LearnerVocabulary.next_review_at.is_not(None),
+            LearnerVocabulary.next_review_at <= datetime.now(timezone.utc),
+        )
+    ).scalar_one()
+
+
+def _reason(db: Session, learner: Learner, skill: str) -> str:
+    """推荐原因只引用真实数据：到期复习 > 错题待消化 > 已有练习记录 > 首次安排。"""
+    if skill == "vocabulary":
+        due = _due_word_count(db, learner)
+        if due:
+            return f"有 {due} 个生词到期复习，先巩固词汇"
+    wrong = _wrong_count(db, learner, skill)
     if wrong:
         return f"近期有 {wrong} 道错题待消化，先补这个专项"
     done = db.execute(
@@ -119,45 +147,81 @@ def _saved_word_count(db: Session, learner: Learner) -> int:
     ).scalar_one()
 
 
+class TaskContext:
+    """一次请求内的技能级缓存：同一技能只查一次题、错题与推荐原因。"""
+
+    def __init__(self, db: Session, learner: Learner, plan: LearningPlan) -> None:
+        self.db = db
+        self.learner = learner
+        self.plan = plan
+        self._cache: dict[str, dict] = {}
+
+    def _skill_data(self, skill: str) -> dict:
+        cached = self._cache.get(skill)
+        if cached is not None:
+            return cached
+        question = (
+            None
+            if skill == "vocabulary"
+            else _pick_question(self.db, self.learner, self.plan.exam_track, skill)
+        )
+        if question is not None:
+            practiced = (
+                self.db.execute(
+                    select(func.count(PracticeAttempt.id)).where(
+                        PracticeAttempt.learner_id == self.learner.id,
+                        PracticeAttempt.question_id == question.id,
+                    )
+                ).scalar_one()
+                > 0
+            )
+        else:
+            practiced = _saved_word_count(self.db, self.learner) > 0
+
+        href = SKILL_PATH[skill]
+        if question is not None:
+            href = f"{href}?question={question.question_no}&track={self.plan.exam_track}"
+
+        data = {
+            "question": question,
+            "practiced": practiced,
+            "href": href,
+            "reason": _reason(self.db, self.learner, skill),
+        }
+        self._cache[skill] = data
+        return data
+
+    def payload(self, activity: PlanActivity) -> dict:
+        skill = activity.skill_type
+        data = self._skill_data(skill)
+        question = data["question"]
+        started = activity.status == "in_progress" or data["practiced"]
+
+        week = None
+        if activity.scheduled_date is not None:
+            week = max(0, (activity.scheduled_date - self.plan.start_date).days // 7) + 1
+
+        return {
+            "id": activity.activity_no,
+            "title": activity.title,
+            "skill": skill.upper(),
+            "done": activity.status == "completed",
+            "status": activity.status,
+            "skipReason": activity.skip_reason,
+            "focus": SKILL_FOCUS[skill],
+            "detail": SKILL_DETAIL[skill],
+            "minutes": effective_minutes(self.plan.daily_minutes, skill),
+            "completion": SKILL_COMPLETION[skill],
+            "reason": data["reason"],
+            "actionLabel": "继续学习" if started else "开始学习",
+            "href": data["href"],
+            "questionNo": question.question_no if question else None,
+            "week": week,
+            "scheduledDate": activity.scheduled_date,
+        }
+
+
 def activity_payload(
     db: Session, learner: Learner, plan: LearningPlan, activity: PlanActivity
 ) -> dict:
-    skill = activity.skill_type
-    question = None if skill == "vocabulary" else _pick_question(
-        db, learner, plan.exam_track, skill
-    )
-    if question is not None:
-        practiced = db.execute(
-            select(func.count(PracticeAttempt.id)).where(
-                PracticeAttempt.learner_id == learner.id,
-                PracticeAttempt.question_id == question.id,
-            )
-        ).scalar_one() > 0
-    else:
-        practiced = _saved_word_count(db, learner) > 0
-    started = activity.status == "in_progress" or practiced
-
-    href = SKILL_PATH[skill]
-    if question is not None:
-        href = f"{href}?question={question.question_no}&track={plan.exam_track}"
-
-    week = None
-    if activity.scheduled_date is not None:
-        week = max(0, (activity.scheduled_date - plan.start_date).days // 7) + 1
-
-    return {
-        "id": activity.activity_no,
-        "title": activity.title,
-        "skill": skill.upper(),
-        "done": activity.status == "completed",
-        "focus": SKILL_FOCUS[skill],
-        "detail": SKILL_DETAIL[skill],
-        "minutes": max(10, min(SKILL_MINUTES[skill], plan.daily_minutes)),
-        "completion": SKILL_COMPLETION[skill],
-        "reason": _reason(db, learner, skill),
-        "actionLabel": "继续学习" if started else "开始学习",
-        "href": href,
-        "questionNo": question.question_no if question else None,
-        "week": week,
-        "scheduledDate": activity.scheduled_date,
-    }
+    return TaskContext(db, learner, plan).payload(activity)

@@ -5,7 +5,6 @@ import Card from '../components/Card'
 import { t } from '../i18n'
 import { getPlanApi } from '../plans/api'
 import { examLabel, skillLabel } from '../plans/mapper'
-import { buildWeekSchedule } from '../plans/schedule'
 import type { Plan, TodayTask } from '../plans/types'
 
 export default function PlanDetailPage() {
@@ -87,7 +86,6 @@ export default function PlanDetailPage() {
     )
   }
 
-  const schedule = buildWeekSchedule(plan)
   const dateFmt = new Intl.DateTimeFormat('zh-CN', {
     year: 'numeric',
     month: '2-digit',
@@ -144,26 +142,26 @@ export default function PlanDetailPage() {
           </div>
         ) : (
           <div className="space-y-4">
-            <p className="text-xs text-gray-500">
-              暂时读不到任务详情，下面是按计划生成的周安排；进入对应练习页即可开始。
+            <p className="text-sm text-gray-600">
+              暂时读不到任务详情，请稍后刷新；也可以直接进入对应练习页开始。
             </p>
-            {schedule.map((item) => (
-              <div key={item.week} className="rounded-lg border border-gray-100 p-4">
-                <div className="mb-2 flex items-center gap-2">
-                  <span className="rounded-full bg-brand-500 px-2 py-0.5 text-xs font-medium text-white">
-                    第 {item.week} 周
-                  </span>
-                  <span className="text-sm font-medium text-gray-700">
-                    重点：<span className="text-brand-700">{skillLabel(item.focus)}</span>
-                  </span>
-                </div>
-                <ul className="ml-6 list-disc space-y-1 text-sm text-gray-600">
-                  {item.tasks.map((task, idx) => (
-                    <li key={idx}>{task}</li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+            <div className="flex flex-wrap gap-2">
+              <Link to="/practice/reading" className="btn-ghost text-xs">
+                阅读练习
+              </Link>
+              <Link to="/practice/listening" className="btn-ghost text-xs">
+                听力练习
+              </Link>
+              <Link to="/practice/writing" className="btn-ghost text-xs">
+                写作练习
+              </Link>
+              <Link to="/practice/speaking" className="btn-ghost text-xs">
+                口语练习
+              </Link>
+              <Link to="/vocabulary/review" className="btn-ghost text-xs">
+                生词复习
+              </Link>
+            </div>
           </div>
         )}
       </Card>

@@ -1,4 +1,4 @@
-import type { Overview, Plan, PlanInput, SkillProgress, TodayTask } from './types'
+import type { ActivityPatch, Overview, Plan, PlanInput, SkillProgress, TodayTask } from './types'
 import { planStorageKey, nextPlanNo } from './planNo'
 import { SKILL_TYPES } from './mapper'
 import { buildWeekSchedule } from './schedule'
@@ -109,7 +109,7 @@ export function overviewFrom(plans: Plan[]): Overview {
     todayTasks = []
   }
 
-  return { currentPlan, todayTasks, nextTask, skillProgress, reviewCount }
+  return { currentPlan, todayTasks, overdueTasks: [], nextTask, skillProgress, reviewCount }
 }
 
 export function createFixtureApi(): PlanApi {
@@ -159,6 +159,27 @@ export function createFixtureApi(): PlanApi {
     async completeActivity(planNo: string, activityNo: string): Promise<void> {
       const finished = readDone(planNo)
       if (!finished.includes(activityNo)) writeDone(planNo, [...finished, activityNo])
+    },
+
+    async updateActivity(
+      planNo: string,
+      activityNo: string,
+      patch: ActivityPatch,
+    ): Promise<TodayTask> {
+      if (patch.status === 'completed') {
+        const finished = readDone(planNo)
+        if (!finished.includes(activityNo)) writeDone(planNo, [...finished, activityNo])
+      }
+      const plan = readPlans().find((item) => item.planNo === planNo)
+      const task = plan
+        ? fixtureActivities(plan).find((item) => item.id === activityNo)
+        : undefined
+      return {
+        ...(task ?? { id: activityNo, title: '计划任务', skill: 'READING' as const, done: false }),
+        done: patch.status === 'completed' ? true : task?.done ?? false,
+        status: patch.status ?? task?.status ?? 'pending',
+        scheduledDate: patch.scheduledDate ?? task?.scheduledDate ?? null,
+      }
     },
   }
 }

@@ -197,7 +197,11 @@ class PlanActivityCreateIn(BaseModel):
 
 
 class PlanActivityStatusIn(BaseModel):
-    status: Literal["pending", "in_progress", "completed", "skipped"]
+    status: Literal["pending", "in_progress", "completed", "skipped"] | None = None
+    # 跳过原因（status=skipped 时记录，便于回顾“为什么没做完”）
+    reason: str | None = Field(default=None, max_length=200)
+    # 顺延：把未完成任务改到新的日期
+    scheduledDate: date | None = None
 
 
 class PlanActivityOut(BaseModel):
@@ -205,6 +209,8 @@ class PlanActivityOut(BaseModel):
     title: str
     skill: Literal["LISTENING", "SPEAKING", "READING", "WRITING", "VOCABULARY"]
     done: bool
+    status: Literal["pending", "in_progress", "completed", "skipped"]
+    skipReason: str | None = None
     focus: str
     detail: str
     minutes: int
