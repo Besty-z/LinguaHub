@@ -1,13 +1,17 @@
 import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 
 import { api } from "../api/client";
 import type { ExamTrack, PracticeResult, Question, WritingAiScore } from "../api/types";
 import { streamPost } from "../api/client";
+import PassageText from "./PassageText";
 import { EmptyState, ErrorBox, Loading, PageHeader, Tag } from "../components/Status";
 import { lbl } from "../labels";
+import { EXAM_TRACKS, useExamTrack } from "../lib/examTrack";
 import { addHistory } from "../lib/practiceHistory";
+import { DIFFICULTY_VALUES, pickOption, WRITING_TOPIC_VALUES } from "../lib/practiceFilters";
 
-const TRACKS: ExamTrack[] = ["CET6", "CET4", "IELTS"];
+
 
 interface Props {
   skill: "writing" | "speaking";
@@ -25,8 +29,14 @@ export default function SubjectivePractice({
   subtitle,
   placeholder,
 }: Props) {
-  const [track, setTrack] = useState<ExamTrack>("CET6");
+  const [searchParams] = useSearchParams();
+  // 计划任务带 ?question=...&track=... 直达指定作文/口语题
+  const targetQuestion = searchParams.get("question");
+  const targetTrack = searchParams.get("track");
+  const [track, setTrack] = useExamTrack(targetTrack);
   const [questions, setQuestions] = useState<Question[]>([]);
+  const difficulty = pickOption(searchParams.get("difficulty"), DIFFICULTY_VALUES);
+  const topic = skill === "writing" ? pickOption(searchParams.get("type"), WRITING_TOPIC_VALUES) : "";
   const [selected, setSelected] = useState<Question | null>(null);
   const [text, setText] = useState("");
   const [result, setResult] = useState<PracticeResult | null>(null);
@@ -47,14 +57,16 @@ export default function SubjectivePractice({
     setWritingAttemptNo("");
     setText("");
     try {
-      const data = await api.get<Question[]>(
-        `/api/practice/questions?skill=${skill}&exam_track=${track}`,
-      );
+      const params = new URLSearchParams({ skill, exam_track: track });
+      if (difficulty) params.set("difficulty", difficulty);
+      if (skill === "writing" && topic) params.set("question_type", topic);
+      const data = await api.get<Question[]>(`/api/practice/questions?${params.toString()}`);
       setQuestions(data);
       const savedQuestionNo = skill === "writing" ? sessionStorage.getItem("linguahub:writing-question") : null;
       const savedAttemptNo = skill === "writing" ? sessionStorage.getItem("linguahub:writing-attempt") : null;
       const savedQuestion = data.find((item) => item.question_no === savedQuestionNo);
-      setSelected(savedQuestion ?? data[0] ?? null);
+      const target = data.find((item) => item.question_no === targetQuestion);
+      setSelected(target ?? savedQuestion ?? data[0] ?? null);
       if (savedQuestion && savedAttemptNo) {
         setWritingAttemptNo(savedAttemptNo);
         try {
@@ -70,7 +82,7 @@ export default function SubjectivePractice({
     } finally {
       setLoading(false);
     }
-  }, [skill, track]);
+  }, [skill, track, difficulty, topic, targetQuestion]);
 
   useEffect(() => {
     void load();
@@ -141,7 +153,7 @@ export default function SubjectivePractice({
             aria-label="选择考试方向"
             onChange={(event) => setTrack(event.target.value as ExamTrack)}
           >
-            {TRACKS.map((item) => (
+            {EXAM_TRACKS.map((item) => (
               <option key={item} value={item}>
                 {lbl("examTrack", item)}
               </option>
@@ -157,11 +169,8 @@ export default function SubjectivePractice({
 
       {loading && <Loading text="正在加载题目…" />}
       {error && <ErrorBox message={error} onRetry={() => void load()} />}
-      {!loading && !error && questions.length === 0 && (
-        <EmptyState title="该考试方向暂无题目" hint="切换到其他考试方向试试。" />
-      )}
 
-      {!loading && !error && selected && (
+      {!loading && !error && (
         <div className="row g-3">
           <div className="col-12 col-lg-5">
             <div className="lh-card p-2 h-100">
@@ -171,7 +180,7 @@ export default function SubjectivePractice({
                   <button
                     key={question.question_no}
                     type="button"
-                    className={`lh-option ${selected.question_no === question.question_no ? "lh-option-selected" : ""}`}
+                    className={`lh-option ${selected?.question_no === question.question_no ? "lh-option-selected" : ""}`}
                     onClick={() => {
                       setSelected(question);
                       setText("");
@@ -191,12 +200,15 @@ export default function SubjectivePractice({
           </div>
 
           <div className="col-12 col-lg-7">
+            {selected ? (
             <div className="lh-card p-3">
               <div className="d-flex flex-wrap gap-2 mb-2">
                 <Tag>{lbl("skill", selected.skill_type)}</Tag>
                 <Tag>{lbl("difficulty", selected.difficulty)}</Tag>
               </div>
-              <p className="fw-semibold">{selected.prompt}</p>
+              <div className="fw-semibold mb-2">
+                <PassageText text={selected.prompt} />
+              </div>
               {selected.guiding_points.length > 0 && (
                 <div className="bg-light rounded p-3 mb-3">
                   <p className="small fw-semibold mb-2">作答要点</p>
@@ -262,6 +274,12 @@ export default function SubjectivePractice({
                 </section>
               )}
             </div>
+            ) : (
+              <EmptyState
+                title="当前筛选条件下暂无题目"
+                hint="放宽题材或切换考试方向试试。"
+              />
+            )}
           </div>
         </div>
       )}

@@ -1,4 +1,4 @@
-import type { Overview, Plan, PlanInput } from './types'
+import type { ActivityPatch, Overview, Plan, PlanInput, TodayTask, TrimSummary } from './types'
 import type { PlanApi } from './api'
 
 export function createHttpApi(baseUrl: string): PlanApi {
@@ -11,6 +11,24 @@ export function createHttpApi(baseUrl: string): PlanApi {
   async function parseBody<T>(res: Response): Promise<T> {
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     return (await res.json()) as T
+  }
+
+  async function patchActivity(
+    planNo: string,
+    activityNo: string,
+    patch: ActivityPatch,
+  ): Promise<TodayTask> {
+    const res = await fetch(
+      url(
+        `/api/plans/${encodeURIComponent(planNo)}/activities/${encodeURIComponent(activityNo)}`,
+      ),
+      {
+        method: 'PATCH',
+        headers: headers(),
+        body: JSON.stringify(patch),
+      },
+    )
+    return parseBody<TodayTask>(res)
   }
 
   return {
@@ -47,6 +65,37 @@ export function createHttpApi(baseUrl: string): PlanApi {
     async overview(): Promise<Overview> {
       const res = await fetch(url('/api/overview'), { headers: headers() })
       return parseBody<Overview>(res)
+    },
+
+    async activities(planNo: string): Promise<TodayTask[]> {
+      const res = await fetch(url(`/api/plans/${encodeURIComponent(planNo)}/activities`), {
+        headers: headers(),
+      })
+      return parseBody<TodayTask[]>(res)
+    },
+
+    async completeActivity(planNo: string, activityNo: string): Promise<void> {
+      await patchActivity(planNo, activityNo, { status: 'completed' })
+    },
+
+    async updateActivity(
+      planNo: string,
+      activityNo: string,
+      patch: ActivityPatch,
+    ): Promise<TodayTask> {
+      return patchActivity(planNo, activityNo, patch)
+    },
+
+    async trimToday(planNo: string, minutes: number): Promise<TrimSummary> {
+      const res = await fetch(
+        url(`/api/plans/${encodeURIComponent(planNo)}/trim-today`),
+        {
+          method: 'POST',
+          headers: headers(),
+          body: JSON.stringify({ minutes }),
+        },
+      )
+      return parseBody<TrimSummary>(res)
     },
   }
 }

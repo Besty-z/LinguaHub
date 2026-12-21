@@ -200,7 +200,15 @@ class PlanActivityCreateIn(BaseModel):
 
 
 class PlanActivityStatusIn(BaseModel):
-    status: Literal["pending", "in_progress", "completed", "skipped"]
+    status: Literal["pending", "in_progress", "completed", "skipped"] | None = None
+    # 跳过原因（status=skipped 时记录，便于回顾“为什么没做完”）
+    reason: str | None = Field(default=None, max_length=200)
+    # 顺延：把未完成任务改到新的日期
+    scheduledDate: date | None = None
+
+
+class PlanTrimTodayIn(BaseModel):
+    minutes: int = Field(ge=5, le=600)
 
 
 class PlanActivityOut(BaseModel):
@@ -208,6 +216,20 @@ class PlanActivityOut(BaseModel):
     title: str
     skill: Literal["LISTENING", "SPEAKING", "READING", "WRITING", "VOCABULARY"]
     done: bool
+    status: Literal["pending", "in_progress", "completed", "skipped"]
+    skipReason: str | None = None
+    completionSource: Literal["manual", "practice"] | None = None
+    achieved: bool = False
+    focus: str
+    detail: str
+    minutes: int
+    completion: str
+    reason: str
+    actionLabel: str
+    href: str
+    questionNo: str | None = None
+    week: int | None = None
+    scheduledDate: date | None = None
 
 
 class SegmentOut(BaseModel):
@@ -227,6 +249,8 @@ class QuestionOut(BaseModel):
     exam_track: ExamTrack
     skill_type: SkillType
     difficulty: str
+    question_type: str | None = None
+    translation: str | None = None
     content_type: str
     prompt: str
     passage: str | None = None

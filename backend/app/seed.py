@@ -4,7 +4,7 @@ from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
 
-from sqlalchemy import delete
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from .audio import build_segments, ensure_audio
@@ -31,6 +31,7 @@ from .models import (
     VocabularyEntry,
 )
 from .services.numbering import next_business_no
+from .services.question_meta import infer_question_type, translation_for
 
 DEMO_LEARNER_NO = "LRN-2026-0001"
 
@@ -267,7 +268,6 @@ def _add_question(
     passage: str | None = None,
     sentences: list[str] | None = None,
     guiding: list[str] | None = None,
-    difficulty: str = "medium",
     tags: list[str] | None = None,
     score: str = "10",
 ) -> ExerciseQuestion:
@@ -280,8 +280,9 @@ def _add_question(
         resource_id=resource.id,
         exam_track=track,
         skill_type=skill,
-        difficulty=difficulty,
         knowledge_tags=tags or [],
+        question_type=infer_question_type(skill, prompt, tags or [], segments),
+        translation=translation_for(prompt),
         content_type=content_type,
         prompt=prompt,
         passage=passage,
@@ -296,6 +297,36 @@ def _add_question(
     db.add(question)
     db.flush()
     return question
+
+
+def _apply_question_metadata(db: Session) -> None:
+    """为题目补齐题型/译文，并按技能与考试方向轮流标注难度。
+
+    题库为自编小型演示数据，按固定顺序轮换可保证低/中/高三个筛选项都有题可练。
+    """
+
+    questions = list(
+        db.execute(
+            select(ExerciseQuestion).order_by(
+                ExerciseQuestion.skill_type,
+                ExerciseQuestion.exam_track,
+                ExerciseQuestion.question_no,
+            )
+        ).scalars()
+    )
+    cycle = ("easy", "medium", "hard")
+    counters: dict[tuple[str, str], int] = {}
+    for question in questions:
+        question.question_type = infer_question_type(
+            question.skill_type,
+            question.prompt,
+            question.knowledge_tags,
+            question.segments,
+        )
+        question.translation = translation_for(question.prompt)
+        key = (question.skill_type, question.exam_track)
+        question.difficulty = cycle[counters.get(key, 0) % len(cycle)]
+        counters[key] = counters.get(key, 0) + 1
 
 
 def _seed_plan(db: Session, learner: Learner) -> None:
@@ -482,6 +513,27 @@ def _seed_questions(db: Session, media_dir: Path, resources: dict[str, Resource]
     _add_question(
         db,
         media_dir,
+        track="CET6",
+        skill="reading",
+        resource=r6r,
+        prompt="段落匹配：哪一段说明了图书馆延长开放时间的原因？",
+        passage=(
+            "[A] The university library has introduced a booking system for group study rooms. Students can "
+            "reserve a room online for up to two hours a day.\n"
+            "[B] To keep the reading areas quiet, the third floor is now a silent zone where phone calls are "
+            "not allowed.\n"
+            "[C] Because many students prepare for exams late at night, the library has extended its opening "
+            "hours to midnight during the exam period.\n"
+            "[D] A small café on the ground floor now offers drinks and light meals at student prices."
+        ),
+        options=[("A", "段落 A"), ("B", "段落 B"), ("C", "段落 C"), ("D", "段落 D")],
+        answer="C",
+        explanation="段落 C 说明“因为很多学生深夜备考”，所以考试期间开放到午夜。",
+        tags=["段落匹配", "信息定位"],
+    )
+    _add_question(
+        db,
+        media_dir,
         track="CET4",
         skill="reading",
         resource=r4r,
@@ -506,6 +558,24 @@ def _seed_questions(db: Session, media_dir: Path, resources: dict[str, Resource]
     _add_question(
         db,
         media_dir,
+        track="CET4",
+        skill="reading",
+        resource=r4r,
+        prompt="段落匹配：哪一段提到了骑行的价格？",
+        passage=(
+            "[A] The campus bike-sharing programme started last month with two hundred bicycles.\n"
+            "[B] Students pay one yuan per ride, and the first fifteen minutes are free.\n"
+            "[C] Bicycles must be parked in marked areas, or users will receive a warning.\n"
+            "[D] Since the programme began, fewer students have driven to campus."
+        ),
+        options=[("A", "段落 A"), ("B", "段落 B"), ("C", "段落 C"), ("D", "段落 D")],
+        answer="B",
+        explanation="段落 B 明确写出每次一元、前十五分钟免费。",
+        tags=["段落匹配", "细节定位"],
+    )
+    _add_question(
+        db,
+        media_dir,
         track="IELTS",
         skill="reading",
         resource=riw,
@@ -526,6 +596,24 @@ def _seed_questions(db: Session, media_dir: Path, resources: dict[str, Resource]
         answer="B",
         explanation="文中说明游客费用于清理海滩和保护本地野生动物。",
         tags=["IELTS reading", "detail"],
+    )
+    _add_question(
+        db,
+        media_dir,
+        track="IELTS",
+        skill="reading",
+        resource=riw,
+        prompt="Which paragraph mentions a disagreement?",
+        passage=(
+            "[A] The city opened its first protected cycle lane in 2015.\n"
+            "[B] Since then, the number of cyclists has doubled, and accidents have fallen.\n"
+            "[C] Some shop owners complained that loading space was reduced.\n"
+            "[D] The council now plans to connect the lane with the railway station."
+        ),
+        options=[("A", "Paragraph A"), ("B", "Paragraph B"), ("C", "Paragraph C"), ("D", "Paragraph D")],
+        answer="C",
+        explanation="Paragraph C mentions shop owners' complaints, which is the disagreement.",
+        tags=["段落匹配", "IELTS reading"],
     )
 
     _add_question(
@@ -570,12 +658,37 @@ def _seed_questions(db: Session, media_dir: Path, resources: dict[str, Resource]
     _add_question(
         db,
         media_dir,
+        track="CET6",
+        skill="writing",
+        resource=r6w,
+        prompt=(
+            "Write a notice for the English Club's reading week. Include the time, place and main "
+            "activities. (about 120 words)"
+        ),
+        guiding=["标题与目的清楚", "写明时间、地点与活动安排", "留下报名方式"],
+        tags=["应用文"],
+    )
+    _add_question(
+        db,
+        media_dir,
         track="CET4",
         skill="writing",
         resource=r4w,
         prompt="Write a short essay on the benefits of reading before bed. You should write at least 120 words.",
         guiding=["说明阅读与睡前放松的关系", "举例支撑观点", "给出简短结论"],
         tags=["说明文"],
+    )
+    _add_question(
+        db,
+        media_dir,
+        track="CET4",
+        skill="writing",
+        resource=r4w,
+        prompt=(
+            "Write an email to invite a friend to a campus lecture on study skills. (about 100 words)"
+        ),
+        guiding=["问候并说明写信目的", "交代讲座时间、地点与主题", "表达期待回复"],
+        tags=["应用文"],
     )
     _add_question(
         db,
@@ -589,6 +702,19 @@ def _seed_questions(db: Session, media_dir: Path, resources: dict[str, Resource]
         ),
         guiding=["表明立场并给出两点理由", "讨论可能的反方观点", "给出结论"],
         tags=["IELTS Task 2"],
+    )
+    _add_question(
+        db,
+        media_dir,
+        track="IELTS",
+        skill="writing",
+        resource=riw,
+        prompt=(
+            "Write a letter to your landlord explaining a problem with the heating in your flat and "
+            "asking for repairs. (at least 150 words)"
+        ),
+        guiding=["说明问题出现的时间与影响", "提出希望的解决方式", "语气礼貌、结构清晰"],
+        tags=["应用文", "IELTS Task 1"],
     )
 
     _add_question(
@@ -1210,6 +1336,7 @@ def seed(db: Session, media_dir: Path | None = None, reset: bool = False) -> dic
     _seed_plan(db, learner)
     pool = _seed_questions(db, media_dir, resources)
     _seed_assessments(db, pool)
+    _apply_question_metadata(db)
 
     db.add(
         ExternalExamResult(

@@ -1,19 +1,27 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 
 import { api } from "../api/client";
 import type { ExamTrack, PracticeResult, Question } from "../api/types";
+import PassageText from "../components/PassageText";
 import { EmptyState, ErrorBox, Loading, PageHeader, Tag } from "../components/Status";
 import { lbl } from "../labels";
 import { addHistory } from "../lib/practiceHistory";
-
-const TRACKS: ExamTrack[] = ["CET6", "CET4", "IELTS"];
+import { EXAM_TRACKS, useExamTrack } from "../lib/examTrack";
+import { DIFFICULTY_VALUES, pickOption, READING_TYPE_VALUES } from "../lib/practiceFilters";
 
 export default function ReadingPage() {
-  const [track, setTrack] = useState<ExamTrack>("CET6");
+  const [searchParams] = useSearchParams();
+  // 计划任务带 ?question=...&track=... 直达具体题目；左侧“设置题型”通过 URL 传筛选条件
+  const targetQuestion = searchParams.get("question");
+  const targetTrack = searchParams.get("track");
+  const [track, setTrack] = useExamTrack(targetTrack);
+  const difficulty = pickOption(searchParams.get("difficulty"), DIFFICULTY_VALUES);
+  const readingType = pickOption(searchParams.get("type"), READING_TYPE_VALUES);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [results, setResults] = useState<Record<string, PracticeResult>>({});
+  const [hiddenTranslations, setHiddenTranslations] = useState<Record<string, boolean>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -22,21 +30,35 @@ export default function ReadingPage() {
     setError("");
     setAnswers({});
     setResults({});
+    setHiddenTranslations({});
     try {
-      const data = await api.get<Question[]>(
-        `/api/practice/questions?skill=reading&exam_track=${track}`,
-      );
+      // 选词填空复用词汇题库，其余类型使用阅读题库
+      const params = new URLSearchParams({
+        skill: readingType === "banked_cloze" ? "vocabulary" : "reading",
+        exam_track: track,
+      });
+      if (difficulty) params.set("difficulty", difficulty);
+      if (readingType) params.set("question_type", readingType);
+      const data = await api.get<Question[]>(`/api/practice/questions?${params.toString()}`);
       setQuestions(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : "加载阅读题目失败");
     } finally {
       setLoading(false);
     }
-  }, [track]);
+  }, [track, difficulty, readingType]);
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  // 题目加载完成后定位到计划指定的那道题
+  useEffect(() => {
+    if (!targetQuestion || questions.length === 0) return;
+    document
+      .getElementById(`question-${targetQuestion}`)
+      ?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [questions, targetQuestion]);
 
   const submit = async (question: Question) => {
     const answer = answers[question.question_no];
@@ -56,12 +78,16 @@ export default function ReadingPage() {
     }
   };
 
+  const toggleTranslation = (questionNo: string) => {
+    setHiddenTranslations((current) => ({ ...current, [questionNo]: !current[questionNo] }));
+  };
+
   return (
     <div className="lh-fade-in">
       <PageHeader
         icon="fa-book-open"
         title="阅读练习"
-        subtitle="客观题按标准答案判分，答错自动进入错题复习"
+        subtitle="左侧「设置题型」可切换难度与阅读类型；点击原文中的单词可查词义、读音并收藏"
         actions={
           <select
             className="form-select form-select-sm"
@@ -69,7 +95,7 @@ export default function ReadingPage() {
             aria-label="选择考试方向"
             onChange={(event) => setTrack(event.target.value as ExamTrack)}
           >
-            {TRACKS.map((item) => (
+            {EXAM_TRACKS.map((item) => (
               <option key={item} value={item}>
                 {lbl("examTrack", item)}
               </option>
@@ -80,29 +106,48 @@ export default function ReadingPage() {
 
       {loading && <Loading text="正在加载阅读练习…" />}
       {error && <ErrorBox message={error} onRetry={() => void load()} />}
+
       {!loading && !error && questions.length === 0 && (
-        <EmptyState title="该考试方向暂无阅读练习" hint="切换到其他考试方向试试。" />
+        <EmptyState
+          title="当前筛选条件下暂无阅读练习"
+          hint="打开左侧「设置题型」放宽难度或更换阅读类型试试。"
+        />
       )}
 
       {!loading && !error && questions.length > 0 && (
         <div className="d-flex flex-column gap-3">
           {questions.map((question, index) => {
             const result = results[question.question_no];
+            const translationHidden = Boolean(hiddenTranslations[question.question_no]);
             return (
-              <article className="lh-card p-3" key={question.question_no}>
+              <article
+                className="lh-card p-3"
+                id={`question-${question.question_no}`}
+                key={question.question_no}
+                style={
+                  targetQuestion === question.question_no
+                    ? { boxShadow: "0 0 0 2px #7d8a5c" }
+                    : undefined
+                }
+              >
                 <div className="d-flex flex-wrap gap-2 mb-2">
                   <Tag>第 {index + 1} 题</Tag>
                   <Tag>{lbl("difficulty", question.difficulty)}</Tag>
+                  {question.question_type && (
+                    <Tag tone="secondary">{lbl("questionType", question.question_type)}</Tag>
+                  )}
                   {question.knowledge_tags.map((tag) => (
                     <Tag key={tag}>{tag}</Tag>
                   ))}
                 </div>
                 {question.passage && (
-                  <div className="bg-light rounded p-3 mb-3 small" style={{ whiteSpace: "pre-wrap" }}>
-                    {question.passage}
+                  <div className="bg-light rounded p-3 mb-3">
+                    <PassageText text={question.passage} />
                   </div>
                 )}
-                <p className="fw-semibold">{question.prompt}</p>
+                <div className="fw-semibold mb-2">
+                  <PassageText text={question.prompt} />
+                </div>
                 <div className="d-flex flex-column gap-2 mb-3">
                   {question.options.map((option) => (
                     <button
@@ -143,6 +188,34 @@ export default function ReadingPage() {
                       正确答案：<strong>{result.answer_key ?? "无"}</strong>
                     </p>
                     {result.explanation && <p className="mb-0 small">解析：{result.explanation}</p>}
+                    {question.translation && (
+                      <div className="mt-2 pt-2 border-top">
+                        <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                          <span className="small fw-semibold">参考译文</span>
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-outline-secondary"
+                            data-testid={`toggle-translation-${question.question_no}`}
+                            onClick={() => toggleTranslation(question.question_no)}
+                          >
+                            <i
+                              className={`fa-solid ${translationHidden ? "fa-eye" : "fa-eye-slash"} me-1`}
+                              aria-hidden="true"
+                            />
+                            {translationHidden ? "显示译文" : "隐藏译文"}
+                          </button>
+                        </div>
+                        {!translationHidden && (
+                          <p
+                            className="small mb-0"
+                            data-testid={`translation-${question.question_no}`}
+                            style={{ whiteSpace: "pre-wrap" }}
+                          >
+                            {question.translation}
+                          </p>
+                        )}
+                      </div>
+                    )}
                   </div>
                 )}
               </article>

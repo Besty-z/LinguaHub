@@ -1,10 +1,17 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { BookMarked, Clock3, Search, Sparkles, Star, X } from 'lucide-react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { BookMarked, Clock3, Search, SlidersHorizontal, Sparkles, Star, X } from 'lucide-react'
 
 import { api } from '../api/client'
 import type { VocabularyWord } from '../api/types'
+import { lbl } from '../labels'
 import { formatHistoryTime, readHistory, type HistoryItem } from '../lib/practiceHistory'
+import {
+  DIFFICULTY_VALUES,
+  LISTENING_TYPE_VALUES,
+  READING_TYPE_VALUES,
+  WRITING_TOPIC_VALUES,
+} from '../lib/practiceFilters'
 
 export type PracticeSkill = 'listening' | 'reading' | 'writing' | 'speaking' | 'vocabulary'
 
@@ -23,7 +30,7 @@ const STOP_WORDS = new Set([
   'into', 'than', 'then', 'also', 'such', 'more', 'most', 'some', 'because', 'however', 'been',
 ])
 
-type Panel = 'history' | 'origin' | 'words' | null
+type Panel = 'history' | 'settings' | 'origin' | 'words' | null
 
 type ResourceItem = {
   resource_no: string
@@ -42,6 +49,7 @@ type WordCard = {
 
 export default function PracticeSidebar({ skill }: { skill: PracticeSkill }) {
   const [panel, setPanel] = useState<Panel>(null)
+  const [searchParams, setSearchParams] = useSearchParams()
   const [history, setHistory] = useState<HistoryItem[]>([])
   const [keyword, setKeyword] = useState('')
   const [resources, setResources] = useState<ResourceItem[]>([])
@@ -124,11 +132,25 @@ export default function PracticeSidebar({ skill }: { skill: PracticeSkill }) {
     )
   }
 
+  const setFilter = (key: string, value: string) => {
+    const next = new URLSearchParams(searchParams)
+    if (value) next.set(key, value)
+    else next.delete(key)
+    setSearchParams(next, { replace: true })
+  }
+
   const tools: Array<{ key: Exclude<Panel, null>; label: string; icon: typeof Clock3 }> = [
     { key: 'history', label: '历史记录', icon: Clock3 },
+    ...(skill === 'vocabulary'
+      ? []
+      : [{ key: 'settings' as const, label: '设置题型', icon: SlidersHorizontal }]),
     { key: 'origin', label: '查找原题', icon: Search },
     { key: 'words', label: '生词提炼', icon: Sparkles },
   ]
+
+  const difficulty = searchParams.get('difficulty') ?? ''
+  const questionType = searchParams.get('type') ?? ''
+  const visiblePanel = tools.some((tool) => tool.key === panel) ? panel : null
 
   return (
     <>
@@ -179,7 +201,7 @@ export default function PracticeSidebar({ skill }: { skill: PracticeSkill }) {
         })}
       </div>
 
-      {panel && (
+      {visiblePanel && (
         <aside
           className="fixed z-20 w-[340px] max-w-[92vw] rounded-lg border border-[#d8c9a2] bg-[rgba(252,247,235,0.98)] shadow-xl"
           style={{ left: 78, top: '22vh', maxHeight: '60vh' }}
@@ -195,6 +217,80 @@ export default function PracticeSidebar({ skill }: { skill: PracticeSkill }) {
           </div>
 
           <div className="overflow-y-auto px-3 py-2 text-sm" style={{ maxHeight: '52vh' }}>
+            {panel === 'settings' && (
+              <div className="space-y-3">
+                <label className="block text-[12px] text-[#4a3b22]">
+                  难度
+                  <select
+                    value={difficulty}
+                    onChange={(event) => setFilter('difficulty', event.target.value)}
+                    className="mt-1 w-full rounded border border-[#d8c9a2] bg-white px-2 py-1 text-sm"
+                    aria-label="设置难度"
+                  >
+                    <option value="">全部难度</option>
+                    {DIFFICULTY_VALUES.map((value) => (
+                      <option key={value} value={value}>{lbl('difficulty', value)}</option>
+                    ))}
+                  </select>
+                </label>
+
+                {skill === 'reading' && (
+                  <label className="block text-[12px] text-[#4a3b22]">
+                    阅读类型
+                    <select
+                      value={questionType}
+                      onChange={(event) => setFilter('type', event.target.value)}
+                      className="mt-1 w-full rounded border border-[#d8c9a2] bg-white px-2 py-1 text-sm"
+                      aria-label="设置阅读类型"
+                    >
+                      <option value="">全部类型</option>
+                      {READING_TYPE_VALUES.map((value) => (
+                        <option key={value} value={value}>{lbl('questionType', value)}</option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+
+                {skill === 'listening' && (
+                  <label className="block text-[12px] text-[#4a3b22]">
+                    听力类型
+                    <select
+                      value={questionType}
+                      onChange={(event) => setFilter('type', event.target.value)}
+                      className="mt-1 w-full rounded border border-[#d8c9a2] bg-white px-2 py-1 text-sm"
+                      aria-label="设置听力类型"
+                    >
+                      <option value="">全部类型</option>
+                      {LISTENING_TYPE_VALUES.map((value) => (
+                        <option key={value} value={value}>{lbl('questionType', value)}</option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+
+                {skill === 'writing' && (
+                  <label className="block text-[12px] text-[#4a3b22]">
+                    作文题材
+                    <select
+                      value={questionType}
+                      onChange={(event) => setFilter('type', event.target.value)}
+                      className="mt-1 w-full rounded border border-[#d8c9a2] bg-white px-2 py-1 text-sm"
+                      aria-label="设置作文题材"
+                    >
+                      <option value="">全部题材</option>
+                      {WRITING_TOPIC_VALUES.map((value) => (
+                        <option key={value} value={value}>{lbl('questionType', value)}</option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+
+                <p className="text-[11px] leading-5 text-[#8a7f66]">
+                  修改后题目会立即刷新。切换练习或打开计划任务时仍会按新条件取题。
+                </p>
+              </div>
+            )}
+
             {panel === 'history' && (
               <div className="space-y-2">
                 {history.length === 0 ? (

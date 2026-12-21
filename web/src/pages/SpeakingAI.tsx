@@ -5,6 +5,7 @@ import { API_BASE, api, streamPost } from "../api/client";
 import MarkdownContent from "../components/MarkdownContent";
 import { loadModePreferences, preferenceKey, withoutChineseHelp, type ResponseMode } from "../lib/aiModes";
 import SpeakingScoreCard, { parseSpeakingScore, type SpeakingScore } from "../components/SpeakingScoreCard";
+import { useExamTrack } from "../lib/examTrack";
 
 type Scenario = "daily" | "campus" | "travel" | "interview" | "cet_topic" | "ielts_topic" | "free";
 type ExamTrack = "CET4" | "CET6" | "IELTS";
@@ -83,7 +84,7 @@ export default function SpeakingAIPage() {
     localStorage.setItem(preferenceKey(), JSON.stringify({ mode, chineseHelp }));
   }, [mode, chineseHelp]);
   const [scenario, setScenario] = useState<Scenario>("daily");
-  const [track, setTrack] = useState<ExamTrack>("CET6");
+  const [track, setTrack] = useExamTrack();
   const [difficulty, setDifficulty] = useState("beginner");
   const [topic, setTopic] = useState("");
   const [session, setSession] = useState<Session | null>(null);

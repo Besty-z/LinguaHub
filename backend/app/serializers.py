@@ -12,6 +12,7 @@ from .models import (
     TestFormQuestion,
 )
 from .services.scoring import is_objective
+from .services.question_meta import infer_question_type, translation_for
 
 
 def _num(value: Decimal | float | None) -> float:
@@ -26,6 +27,14 @@ def question_payload(question: ExerciseQuestion, include_answer: bool = False) -
         "exam_track": question.exam_track,
         "skill_type": question.skill_type,
         "difficulty": question.difficulty,
+        "question_type": question.question_type
+        or infer_question_type(
+            question.skill_type,
+            question.prompt,
+            question.knowledge_tags,
+            question.segments,
+        ),
+        "translation": question.translation or translation_for(question.prompt),
         "content_type": question.content_type,
         "prompt": question.prompt,
         "passage": question.passage,

@@ -1,16 +1,16 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Pencil } from 'lucide-react'
 import Card from '../components/Card'
 import { t } from '../i18n'
 import { getPlanApi } from '../plans/api'
 import { examLabel, skillLabel } from '../plans/mapper'
-import { buildWeekSchedule } from '../plans/schedule'
-import type { Plan } from '../plans/types'
+import type { Plan, TodayTask } from '../plans/types'
 
 export default function PlanDetailPage() {
   const { planNo } = useParams<{ planNo: string }>()
   const [plan, setPlan] = useState<Plan | null>(null)
+  const [activities, setActivities] = useState<TodayTask[]>([])
   const [loading, setLoading] = useState(true)
   const [notFound, setNotFound] = useState(false)
 
@@ -20,12 +20,19 @@ export default function PlanDetailPage() {
       if (!planNo) return
       setLoading(true)
       try {
-        const p = await getPlanApi().get(planNo)
+        const api = getPlanApi()
+        const p = await api.get(planNo)
         if (!active) return
         if (!p) {
           setNotFound(true)
         } else {
           setPlan(p)
+          try {
+            const items = await api.activities(planNo)
+            if (active) setActivities(items)
+          } catch {
+            if (active) setActivities([])
+          }
         }
       } finally {
         if (active) setLoading(false)
@@ -36,6 +43,28 @@ export default function PlanDetailPage() {
       active = false
     }
   }, [planNo])
+
+  const markDone = useCallback(
+    async (activityNo: string) => {
+      if (!planNo) return
+      try {
+        await getPlanApi().completeActivity(planNo, activityNo)
+        setActivities(await getPlanApi().activities(planNo))
+      } catch {
+        // 失败时保持原样，用户可再点一次
+      }
+    },
+    [planNo],
+  )
+
+  const weeks = useMemo(() => {
+    const grouped = new Map<number, TodayTask[]>()
+    activities.forEach((item) => {
+      const week = item.week ?? 1
+      grouped.set(week, [...(grouped.get(week) ?? []), item])
+    })
+    return [...grouped.entries()].sort((a, b) => a[0] - b[0])
+  }, [activities])
 
   if (loading) {
     return (
@@ -57,7 +86,6 @@ export default function PlanDetailPage() {
     )
   }
 
-  const schedule = buildWeekSchedule(plan)
   const dateFmt = new Intl.DateTimeFormat('zh-CN', {
     year: 'numeric',
     month: '2-digit',
@@ -90,31 +118,133 @@ export default function PlanDetailPage() {
       </Card>
 
       <Card title={t('plan.weekSchedule')}>
-        <ol className="space-y-4">
-          {schedule.map((item) => (
-            <li key={item.week} className="rounded-lg border border-gray-100 p-4">
-              <div className="mb-2 flex items-center gap-2">
-                <span className="rounded-full bg-brand-500 px-2 py-0.5 text-xs font-medium text-white">
-                  第 {item.week} 周
-                </span>
-                <span className="text-sm font-medium text-gray-700">
-                  重点：<span className="text-brand-700">{skillLabel(item.focus)}</span>
-                </span>
-              </div>
-              <ul className="ml-6 list-disc space-y-1 text-sm text-gray-600">
-                {item.tasks.map((task, idx) => (
-                  <li key={idx}>{task}</li>
-                ))}
-              </ul>
-            </li>
-          ))}
-        </ol>
+        {weeks.length > 0 ? (
+          <div className="space-y-5">
+            {weeks.map(([week, items]) => (
+              <section key={week}>
+                <div className="mb-2 flex items-center gap-2">
+                  <span className="rounded-full bg-brand-500 px-2 py-0.5 text-xs font-medium text-white">
+                    第 {week} 周
+                  </span>
+                  <span className="text-xs text-gray-500">
+                    重点：{skillLabel(items[0]?.skill ?? 'READING')} · 共 {items.length} 项
+                  </span>
+                </div>
+                <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {items.map((item) => (
+                    <li key={item.id}>
+                      <TaskCard task={item} onComplete={markDone} />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <p className="text-sm text-gray-600">
+              暂时读不到任务详情，请稍后刷新；也可以直接进入对应练习页开始。
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Link to="/practice/reading" className="btn-ghost text-xs">
+                阅读练习
+              </Link>
+              <Link to="/practice/listening" className="btn-ghost text-xs">
+                听力练习
+              </Link>
+              <Link to="/practice/writing" className="btn-ghost text-xs">
+                写作练习
+              </Link>
+              <Link to="/practice/speaking" className="btn-ghost text-xs">
+                口语练习
+              </Link>
+              <Link to="/vocabulary/review" className="btn-ghost text-xs">
+                生词复习
+              </Link>
+            </div>
+          </div>
+        )}
       </Card>
 
       <div>
         <Link to="/" className="btn-ghost text-sm">
           {t('plan.back')}
         </Link>
+      </div>
+    </div>
+  )
+}
+
+function TaskCard({
+  task,
+  onComplete,
+}: {
+  task: TodayTask
+  onComplete: (activityNo: string) => Promise<void>
+}) {
+  return (
+    <div className="flex h-full flex-col rounded-lg border border-gray-100 p-3">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="text-sm font-medium text-gray-900">
+            {task.focus ?? task.title}
+            {task.minutes ? (
+              <span className="ml-1 text-xs font-normal text-gray-500">· 约 {task.minutes} 分钟</span>
+            ) : null}
+          </p>
+          {task.detail && <p className="mt-1 text-sm text-gray-600">{task.detail}</p>}
+          {task.title && task.title !== task.detail && (
+            <p className="mt-0.5 text-xs text-gray-400">计划任务：{task.title}</p>
+          )}
+        </div>
+        {task.done ? (
+          <span
+            className={`shrink-0 rounded-full px-2 py-0.5 text-xs ${
+              task.achieved
+                ? 'bg-emerald-50 text-emerald-700'
+                : task.completionSource === 'practice'
+                  ? 'bg-amber-50 text-amber-700'
+                  : 'bg-slate-100 text-slate-500'
+            }`}
+            title={
+              task.achieved
+                ? '已完成且达到标准'
+                : task.completionSource === 'practice'
+                  ? '已完成练习但未达标，建议复习'
+                  : '手动标记完成'
+            }
+          >
+            {task.achieved
+              ? '已达标'
+              : task.completionSource === 'practice'
+                ? '已完成 · 待复习'
+                : '已完成（手动）'}
+          </span>
+        ) : null}
+      </div>
+
+      {task.reason && <p className="mt-2 text-xs text-gray-500">推荐原因：{task.reason}</p>}
+      {task.completion && <p className="mt-1 text-xs text-gray-400">完成条件：{task.completion}</p>}
+      {task.questionNo && <p className="mt-1 text-xs text-gray-400">题目编号：{task.questionNo}</p>}
+
+      <div className="mt-auto flex flex-wrap items-center gap-2 pt-3">
+        <Link
+          to={task.href ?? '/practice/reading'}
+          className="btn-primary inline-flex text-xs"
+          aria-label={`${task.actionLabel ?? '开始学习'}：${task.focus ?? task.title}`}
+        >
+          {task.done ? '再做一次' : task.actionLabel ?? '开始学习'}
+        </Link>
+        {!task.done && (
+          <button
+            type="button"
+            className="btn-ghost text-xs"
+            onClick={() => void onComplete(task.id)}
+            aria-label={`标记完成：${task.focus ?? task.title}`}
+          >
+            标记完成
+          </button>
+        )}
       </div>
     </div>
   )

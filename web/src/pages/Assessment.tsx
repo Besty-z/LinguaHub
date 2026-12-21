@@ -4,6 +4,7 @@ import { Link, useParams } from "react-router-dom";
 import { api } from "../api/client";
 import type { AssessmentForm, AttemptResult } from "../api/types";
 import SentencePlayer from "../components/SentencePlayer";
+import PassageText from "../components/PassageText";
 import { ErrorBox, Loading, PageHeader, Tag } from "../components/Status";
 import { lbl } from "../labels";
 
@@ -243,15 +244,14 @@ export default function AssessmentPage() {
                   )}
 
                   {question.passage && (
-                    <div
-                      className="bg-light rounded p-3 mb-3 small"
-                      style={{ whiteSpace: "pre-wrap" }}
-                    >
-                      {question.passage}
+                    <div className="bg-light rounded p-3 mb-3">
+                      <PassageText text={question.passage} />
                     </div>
                   )}
 
-                  <p className="fw-semibold">{question.prompt}</p>
+                  <div className="fw-semibold mb-2">
+                    <PassageText text={question.prompt} />
+                  </div>
 
                   {question.content_type === "subjective" ? (
                     <>

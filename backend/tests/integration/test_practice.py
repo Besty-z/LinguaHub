@@ -97,6 +97,64 @@ def test_correct_answer_scores_without_mistake(client, db_session):
     assert result["score"] == result["score_value"]
 
 
+def test_question_list_exposes_type_and_translation(client):
+    questions = client.get(
+        "/api/practice/questions", params={"skill": "reading", "exam_track": "CET6"}
+    ).json()
+    assert questions
+    for question in questions:
+        assert question["question_type"] in ("long_reading", "paragraph_matching")
+        assert question["translation"]
+    assert {question["question_type"] for question in questions} == {
+        "long_reading",
+        "paragraph_matching",
+    }
+
+
+def test_question_list_filters_by_difficulty_and_type(client):
+    base = {"skill": "reading", "exam_track": "CET6"}
+    for level in ("easy", "medium", "hard"):
+        filtered = client.get(
+            "/api/practice/questions", params={**base, "difficulty": level}
+        ).json()
+        assert filtered
+        assert all(question["difficulty"] == level for question in filtered)
+
+    matching = client.get(
+        "/api/practice/questions",
+        params={**base, "question_type": "paragraph_matching"},
+    ).json()
+    assert matching
+    assert all(question["question_type"] == "paragraph_matching" for question in matching)
+
+    cloze = client.get(
+        "/api/practice/questions",
+        params={
+            "skill": "vocabulary",
+            "exam_track": "CET6",
+            "question_type": "banked_cloze",
+        },
+    ).json()
+    assert cloze
+    assert all(question["question_type"] == "banked_cloze" for question in cloze)
+
+
+def test_question_list_rejects_unknown_filters(client):
+    bad_level = client.get(
+        "/api/practice/questions",
+        params={"skill": "reading", "exam_track": "CET6", "difficulty": "extreme"},
+    )
+    assert bad_level.status_code == 400
+    assert bad_level.json()["detail"] == "难度无效"
+
+    bad_type = client.get(
+        "/api/practice/questions",
+        params={"skill": "reading", "exam_track": "CET6", "question_type": "banked_cloze"},
+    )
+    assert bad_type.status_code == 400
+    assert bad_type.json()["detail"] == "题型无效"
+
+
 def test_subjective_practice_is_pending_review_and_writing_can_be_scored(client):
     questions = client.get(
         "/api/practice/questions", params={"skill": "writing", "exam_track": "CET6"}

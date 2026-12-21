@@ -5,7 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from starlette.responses import StreamingResponse
 
-from ..constants import EXAM_TRACKS, SKILLS
+from ..constants import DIFFICULTIES, EXAM_TRACKS, QUESTION_TYPES_BY_SKILL, SKILLS
 from ..config import settings
 from ..db import get_db
 from ..models import (
@@ -29,6 +29,7 @@ from ..serializers import question_payload
 from ..services.listening import validate_segments
 from ..services.numbering import next_business_no
 from ..services.scoring import grade_answer, is_objective
+from ..services.plan_progress import auto_complete_from_practice
 from ..services import speaking_ai, writing_ai
 from .common import get_learner, get_question
 
@@ -123,6 +124,11 @@ def score_writing_attempt(
                 status="valid",
             )
             db.add(record)
+            maximum = float(result["max_score"]) or 1.0
+            ratio = float(result["total_score"]) / maximum
+            auto_complete_from_practice(
+                db, learner, question.skill_type, achieved=ratio >= 0.6
+            )
             db.commit()
             db.refresh(record)
             result.update({
@@ -149,15 +155,25 @@ def score_writing_attempt(
 def list_questions(
     skill: str = Query(...),
     exam_track: str | None = Query(default=None),
+    difficulty: str | None = Query(default=None),
+    question_type: str | None = Query(default=None),
     db: Session = Depends(get_db),
 ) -> list[dict]:
     if skill not in SKILLS:
         raise HTTPException(status_code=400, detail="技能类别无效")
     if exam_track and exam_track not in EXAM_TRACKS:
         raise HTTPException(status_code=400, detail="考试方向无效")
+    if difficulty and difficulty not in DIFFICULTIES:
+        raise HTTPException(status_code=400, detail="难度无效")
+    if question_type and question_type not in QUESTION_TYPES_BY_SKILL.get(skill, ()):
+        raise HTTPException(status_code=400, detail="题型无效")
     stmt = select(ExerciseQuestion).where(ExerciseQuestion.skill_type == skill)
     if exam_track:
         stmt = stmt.where(ExerciseQuestion.exam_track == exam_track)
+    if difficulty:
+        stmt = stmt.where(ExerciseQuestion.difficulty == difficulty)
+    if question_type:
+        stmt = stmt.where(ExerciseQuestion.question_type == question_type)
     questions = list(db.execute(stmt.order_by(ExerciseQuestion.question_no)).scalars())
     for question in questions:
         if question.segments:
@@ -192,6 +208,10 @@ def submit_attempt(
     if not is_objective(question):
         attempt.status = "pending_review"
         db.add(attempt)
+        # 主观题提交即视为“做完”，但暂不算达标（待评分 / 待 AI 反馈）
+        auto_complete_from_practice(
+            db, learner, question.skill_type, achieved=False
+        )
         db.commit()
         return {
             "attempt_no": attempt.attempt_no,
@@ -239,6 +259,10 @@ def submit_attempt(
         db.flush()
         mistake_no = mistake.mistake_no
 
+    # 做完即完成任务；答对记为达标，答错保留完成记录并进入错题复习
+    auto_complete_from_practice(
+        db, learner, question.skill_type, achieved=bool(is_correct)
+    )
     db.commit()
     return {
         "attempt_no": attempt.attempt_no,
