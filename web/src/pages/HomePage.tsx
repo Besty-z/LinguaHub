@@ -4,6 +4,8 @@ import { examLabel } from '../plans/mapper'
 import { usePlanContext } from '../plans/context'
 import HomeEngagementWidget from '../components/HomeEngagementWidget'
 import PetalBackdrop from '../components/PetalBackdrop'
+import Fireflies from '../components/Fireflies'
+import { useTheme } from '../theme/context'
 
 interface Chip {
   text: string
@@ -34,6 +36,8 @@ const SIDE_CHIPS: Chip[] = [
 
 export default function HomePage() {
   const { overview, loading, completeTask, skipTask, postponeTask, refresh, trimToday } = usePlanContext()
+  const { theme } = useTheme()
+  const night = theme === 'dark'
   const [trimMsg, setTrimMsg] = useState('')
   const plan = overview?.currentPlan ?? null
   const tasks = overview?.todayTasks ?? []
@@ -99,6 +103,8 @@ export default function HomePage() {
         style={{ position: 'fixed', inset: 0, zIndex: 0 }}
       />
 
+      <Fireflies />
+
       {/* 居中的完整图鉴，标签按百分比落在图上 */}
       <div
         style={{
@@ -113,16 +119,21 @@ export default function HomePage() {
         <div className="home-tree-canvas" style={{ position: 'relative', height: '100%', aspectRatio: '1280 / 1824', maxWidth: '100%' }}>
           <img
             className="home-tree-art"
-            src="/learning-tree.jpg"
+            src={night ? '/learning-tree-night.png' : '/learning-tree.jpg'}
             alt="英语学习树：树下土层圆环依次分布单词、技能与复习入口"
             style={{
               width: '100%',
               height: '100%',
               objectFit: 'contain',
               display: 'block',
-              maskImage: 'linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%)',
-              WebkitMaskImage:
-                'linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%)',
+              ...(night
+                ? {}
+                : {
+                    maskImage:
+                      'linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%)',
+                    WebkitMaskImage:
+                      'linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%)',
+                  }),
             }}
           />
 

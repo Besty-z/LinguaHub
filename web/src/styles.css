@@ -102,10 +102,7 @@ body {
 }
 
 :root[data-theme='dark'] .home-night-backdrop {
-  background:
-    radial-gradient(ellipse 62% 52% at 52% 34%, rgba(40, 70, 128, 0.55), transparent 72%),
-    radial-gradient(ellipse 32% 28% at 52% 40%, rgba(255, 178, 66, 0.1), transparent 72%),
-    linear-gradient(180deg, #050a19 0%, #071027 58%, #04070f 100%);
+  background: linear-gradient(180deg, #050a19 0%, #071027 58%, #04070f 100%);
 }
 
 /* 星点：只保留极少量细星，避免夜空过密 */
@@ -125,21 +122,58 @@ body {
   text-shadow: 0 0 34px rgba(255, 186, 70, 0.4), 0 2px 3px rgba(0, 0, 0, 0.6) !important;
 }
 
-:root[data-theme='dark'] .home-tree-canvas::before {
-  content: "";
-  position: absolute;
-  inset: 16% 10% 10%;
-  pointer-events: none;
-  background: radial-gradient(ellipse at 50% 38%, rgba(255, 178, 66, 0.18), transparent 64%);
-  filter: blur(8px);
+
+/* 树图使用透明背景 PNG，浅色纸底已抠除；夜间不再叠加整体发光 */
+:root[data-theme='dark'] .home-tree-art {
+  filter: none;
+  mix-blend-mode: normal;
 }
 
-/* 原树图反相后与夜空做 screen 混合：浅色纸底融入夜色，树身发出金色荧光 */
-:root[data-theme='dark'] .home-tree-art {
-  filter: invert(1) sepia(1) saturate(3) hue-rotate(-12deg) brightness(1.1) contrast(1.15);
-  mix-blend-mode: screen;
-  -webkit-mask-image: radial-gradient(ellipse 58% 62% at 50% 46%, #000 48%, transparent 86%) !important;
-  mask-image: radial-gradient(ellipse 58% 62% at 50% 46%, #000 48%, transparent 86%) !important;
+/* 萤火虫粒子：整页均匀随机分布，缓慢漂浮并明暗闪烁 */
+.home-fireflies {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+:root:not([data-theme='dark']) .home-fireflies { display: none; }
+
+.home-firefly {
+  position: absolute;
+  display: block;
+  animation: lh-firefly-drift 10s ease-in-out infinite;
+}
+
+.home-firefly-core {
+  display: block;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff8d8 0%, #ffd977 45%, rgba(255, 176, 58, 0) 72%);
+  box-shadow:
+    0 0 8px 2px rgba(255, 208, 110, 0.55),
+    0 0 18px 6px rgba(255, 170, 50, 0.22);
+  animation: lh-firefly-blink 3.6s ease-in-out infinite;
+}
+
+@keyframes lh-firefly-drift {
+  0%,
+  100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(var(--fx, 20px), var(--fy, -24px), 0); }
+}
+
+@keyframes lh-firefly-blink {
+  0%,
+  100% { opacity: 0.06; }
+  25% { opacity: var(--fo, 0.75); }
+  55% { opacity: 0.18; }
+  78% { opacity: var(--fo, 0.75); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-firefly,
+  .home-firefly-core { animation: none; }
+  .home-firefly-core { opacity: 0.5; }
 }
 
 :root[data-theme='dark'] .home-tree-brand {
