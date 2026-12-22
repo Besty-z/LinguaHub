@@ -135,8 +135,8 @@ export default function HomePage() {
           />
           {night && <RingLightFX />}
 
-          {/* 花瓣落在树图之上、文字与卡片之下 */}
-          <PetalBackdrop mode="fixed" />
+          {/* 花瓣落在树图之上、文字与卡片之下；夜间模式改用萤火虫，不再飘花瓣 */}
+          {!night && <PetalBackdrop mode="fixed" />}
 
           <div
             className="home-tree-brand"
