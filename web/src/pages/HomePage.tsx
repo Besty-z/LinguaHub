@@ -5,7 +5,6 @@ import { usePlanContext } from '../plans/context'
 import HomeEngagementWidget from '../components/HomeEngagementWidget'
 import PetalBackdrop from '../components/PetalBackdrop'
 import Fireflies from '../components/Fireflies'
-import RingLightFX from '../components/RingLightFX'
 import { useTheme } from '../theme/context'
 
 interface Chip {
@@ -133,7 +132,6 @@ export default function HomePage() {
                 'linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%)',
             }}
           />
-          {night && <RingLightFX />}
 
           {/* 花瓣落在树图之上、文字与卡片之下；夜间模式改用萤火虫，不再飘花瓣 */}
           {!night && <PetalBackdrop mode="fixed" />}
