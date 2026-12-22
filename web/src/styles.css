@@ -108,45 +108,16 @@ body {
     linear-gradient(180deg, #050a19 0%, #071027 58%, #04070f 100%);
 }
 
-/* 星点：两层不同密度的小星，避免规则网格感 */
+/* 星点：只保留极少量细星，避免夜空过密 */
 :root[data-theme='dark'] .home-night-backdrop::before {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background-image:
-    radial-gradient(circle, rgba(255, 246, 220, 0.85) 0.8px, transparent 1.3px),
-    radial-gradient(circle, rgba(214, 230, 255, 0.55) 0.6px, transparent 1px);
-  background-size: 74px 64px, 46px 52px;
-  background-position: 0 0, 23px 17px;
-  opacity: 0.5;
-}
-
-/* 少量更亮的星，带一点金色，呼应金树 */
-:root[data-theme='dark'] .home-night-backdrop::after {
-  content: "";
-  position: absolute;
-  top: 14%;
-  left: 8%;
-  width: 2px;
-  height: 2px;
-  border-radius: 50%;
-  background: #fff2c9;
-  box-shadow:
-    120px 40px 0 0 #ffe9b0,
-    260px -16px 0 0 #fff6da,
-    420px 70px 0 0 #ffe1a0,
-    560px 8px 0 0 #fff3cf,
-    760px 96px 0 0 #ffe9b0,
-    940px 30px 0 0 #fff6da,
-    1120px 110px 0 0 #ffe1a0,
-    1280px 44px 0 0 #fff3cf,
-    70px 260px 0 0 #ffe9b0,
-    300px 330px 0 0 #fff6da,
-    620px 240px 0 0 #ffe1a0,
-    1000px 300px 0 0 #fff3cf,
-    1220px 220px 0 0 #ffe9b0;
-  opacity: 0.85;
+  background-image: radial-gradient(circle, rgba(255, 246, 220, 0.5) 0.7px, transparent 1.1px);
+  background-size: 150px 130px;
+  background-position: 20px 30px;
+  opacity: 0.22;
 }
 
 :root[data-theme='dark'] .home-slogan {
@@ -164,30 +135,13 @@ body {
 }
 
 :root[data-theme='dark'] .home-tree-art {
-  filter: brightness(0.94);
+  filter: brightness(0.55) saturate(1.7) sepia(0.75) contrast(1.12) drop-shadow(0 0 26px rgba(255, 176, 66, 0.28));
+  -webkit-mask-image: radial-gradient(ellipse 58% 62% at 50% 46%, #000 48%, transparent 86%) !important;
+  mask-image: radial-gradient(ellipse 58% 62% at 50% 46%, #000 48%, transparent 86%) !important;
 }
 
 :root[data-theme='dark'] .home-tree-brand {
   text-shadow: 0 1px 10px rgba(2, 6, 16, 0.95), 0 0 22px rgba(2, 6, 16, 0.8);
-}
-
-/* 右侧四个入口用细线连向树身，贴近参考图的走势 */
-.home-side-links {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
-}
-
-.home-side-links path {
-  fill: none;
-  stroke: rgba(245, 225, 185, 0.45);
-  stroke-width: 1;
-  vector-effect: non-scaling-stroke;
-  filter: drop-shadow(0 0 3px rgba(255, 205, 120, 0.35));
 }
 
 :root[data-theme='dark'] .home-tree-chip {

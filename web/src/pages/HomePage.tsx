@@ -4,7 +4,6 @@ import { examLabel } from '../plans/mapper'
 import { usePlanContext } from '../plans/context'
 import HomeEngagementWidget from '../components/HomeEngagementWidget'
 import PetalBackdrop from '../components/PetalBackdrop'
-import { useTheme } from '../theme/context'
 
 interface Chip {
   text: string
@@ -33,18 +32,8 @@ const SIDE_CHIPS: Chip[] = [
   { text: '外部成绩', to: '/exam-results', x: 100, y: 36, align: 'left' },
 ]
 
-// 夜间整屏星空图下，右侧入口贴近参考图的位置
-const NIGHT_SIDE_CHIPS: Chip[] = [
-  { text: '情境闯关', to: '/journey', x: 68.5, y: 9, align: 'left' },
-  { text: '学习资料', to: '/resources', x: 70, y: 18.5, align: 'left' },
-  { text: '学习进展', to: '/progress', x: 72, y: 27, align: 'left' },
-  { text: '外部成绩', to: '/exam-results', x: 72, y: 35.5, align: 'left' },
-]
-
 export default function HomePage() {
   const { overview, loading, completeTask, skipTask, postponeTask, refresh, trimToday } = usePlanContext()
-  const { theme } = useTheme()
-  const night = theme === 'dark'
   const [trimMsg, setTrimMsg] = useState('')
   const plan = overview?.currentPlan ?? null
   const tasks = overview?.todayTasks ?? []
@@ -121,32 +110,20 @@ export default function HomePage() {
           justifyContent: 'center',
         }}
       >
-        <div
-          className="home-tree-canvas"
-          style={
-            night
-              ? { position: 'relative', width: '100vw', height: '100vh' }
-              : { position: 'relative', height: '100%', aspectRatio: '1280 / 1824', maxWidth: '100%' }
-          }
-        >
+        <div className="home-tree-canvas" style={{ position: 'relative', height: '100%', aspectRatio: '1280 / 1824', maxWidth: '100%' }}>
           <img
             className="home-tree-art"
-            src={night ? '/learning-tree-night.jpg' : '/learning-tree.jpg'}
+            src="/learning-tree.jpg"
             alt="英语学习树：树下土层圆环依次分布单词、技能与复习入口"
-            style={
-              night
-                ? { width: '100%', height: '100%', objectFit: 'cover', display: 'block' }
-                : {
-                    width: '100%',
-                    height: '100%',
-                    objectFit: 'contain',
-                    display: 'block',
-                    maskImage:
-                      'linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%)',
-                    WebkitMaskImage:
-                      'linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%)',
-                  }
-            }
+            style={{
+              width: '100%',
+              height: '100%',
+              objectFit: 'contain',
+              display: 'block',
+              maskImage: 'linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%)',
+              WebkitMaskImage:
+                'linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%)',
+            }}
           />
 
           {/* 花瓣落在树图之上、文字与卡片之下 */}
@@ -156,8 +133,8 @@ export default function HomePage() {
             className="home-tree-brand"
             style={{
               position: 'absolute',
-              left: night ? '21.5vw' : 'calc(4% - 4cm)',
-              top: night ? '7vh' : '8.5%',
+              left: 'calc(4% - 4cm)',
+              top: '8.5%',
               lineHeight: 1.25,
             }}
           >
@@ -673,21 +650,8 @@ export default function HomePage() {
             )}
           </div>
 
-          {night && (
-            <svg
-              className="home-side-links"
-              viewBox="0 0 100 100"
-              preserveAspectRatio="none"
-              aria-hidden="true"
-            >
-              <path d="M56 31 C62 24 65 15 67.2 9.8" />
-              <path d="M59 37 C64 31 67.5 24 68.8 19.3" />
-              <path d="M62 43 C67 38 70.5 32 71 27.8" />
-              <path d="M64 49 C68 45 70.8 40 71 36.2" />
-            </svg>
-          )}
 
-          {[...ARC_CHIPS, ...(night ? NIGHT_SIDE_CHIPS : SIDE_CHIPS)].map((chip) => (
+          {[...ARC_CHIPS, ...SIDE_CHIPS].map((chip) => (
             <Link
               key={chip.text}
               to={chip.to}
