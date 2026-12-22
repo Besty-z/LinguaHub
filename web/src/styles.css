@@ -129,6 +129,38 @@ body {
   mix-blend-mode: normal;
 }
 
+/* 光环流光：矢量叠加在高分辨率底图上，缩放不失真 */
+.ring-light-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.ring-flow {
+  animation: lh-ring-flow 16s linear infinite;
+}
+
+.ring-flow-b {
+  animation-duration: 24s;
+  animation-direction: reverse;
+}
+
+.ring-flow-c {
+  animation-duration: 34s;
+}
+
+@keyframes lh-ring-flow {
+  to { stroke-dashoffset: -1445; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring-flow { animation: none; }
+}
+
 /* 萤火虫粒子：整页均匀随机分布，缓慢漂浮并明暗闪烁 */
 .home-fireflies {
   position: fixed;

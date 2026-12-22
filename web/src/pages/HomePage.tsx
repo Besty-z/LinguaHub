@@ -5,6 +5,7 @@ import { usePlanContext } from '../plans/context'
 import HomeEngagementWidget from '../components/HomeEngagementWidget'
 import PetalBackdrop from '../components/PetalBackdrop'
 import Fireflies from '../components/Fireflies'
+import RingLightFX from '../components/RingLightFX'
 import { useTheme } from '../theme/context'
 
 interface Chip {
@@ -119,23 +120,20 @@ export default function HomePage() {
         <div className="home-tree-canvas" style={{ position: 'relative', height: '100%', aspectRatio: '1280 / 1824', maxWidth: '100%' }}>
           <img
             className="home-tree-art"
-            src={night ? '/learning-tree-night.png' : '/learning-tree.jpg'}
-            alt="英语学习树：树下土层圆环依次分布单词、技能与复习入口"
+            src={night ? '/night-ring-tree.jpg' : '/learning-tree.jpg'}
+            alt="英语学习树：树根环抱金色光环，树下分布单词、技能与复习入口"
             style={{
               width: '100%',
               height: '100%',
               objectFit: 'contain',
               display: 'block',
-              ...(night
-                ? {}
-                : {
-                    maskImage:
-                      'linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%)',
-                    WebkitMaskImage:
-                      'linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%)',
-                  }),
+              maskImage:
+                'linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%)',
+              WebkitMaskImage:
+                'linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%)',
             }}
           />
+          {night && <RingLightFX />}
 
           {/* 花瓣落在树图之上、文字与卡片之下 */}
           <PetalBackdrop mode="fixed" />
