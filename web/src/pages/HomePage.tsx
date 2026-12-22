@@ -120,7 +120,7 @@ export default function HomePage() {
         <div className="home-tree-canvas" style={{ position: 'relative', height: '100%', aspectRatio: '1280 / 1824', maxWidth: '100%' }}>
           <img
             className="home-tree-art"
-            src={night ? '/night-ring-tree.jpg' : '/learning-tree.jpg'}
+            src={night ? '/learning-tree-night.png' : '/learning-tree.jpg'}
             alt="英语学习树：树根环抱金色光环，树下分布单词、技能与复习入口"
             style={{
               width: '100%',

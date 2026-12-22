@@ -1,7 +1,8 @@
-const CX = 627
-const CY = 1228
-const RX = 399
-const RY = 322
+// 与水彩树下方圆形晕染对齐：入口标签所在的圆环
+const CX = 563
+const CY = 1296
+const RX = 320
+const RY = 300
 
 const ellipsePath = (rx: number, ry: number) =>
   `M ${CX - rx},${CY} a ${rx},${ry} 0 1,0 ${rx * 2},0 a ${rx},${ry} 0 1,0 ${-rx * 2},0`
@@ -11,7 +12,7 @@ type Spark = { r: number; dur: number; begin: number; size: number; opacity: num
 const SPARKS: Spark[] = Array.from({ length: 18 }, (_, i) => {
   const seed = (i * 7919) % 23
   return {
-    r: 399 + ((i % 3) - 1) * 10,
+    r: RX + ((i % 3) - 1) * 8,
     dur: 18 + (seed % 9),
     begin: -(i * 2.7),
     size: 1 + (i % 4) * 0.45,
