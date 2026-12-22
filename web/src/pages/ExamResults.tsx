@@ -182,26 +182,26 @@ export default function ExamResultsPage() {
                 <table className="table table-sm align-middle mb-0">
                   <thead>
                     <tr>
-                      <th scope="col">编号</th>
-                      <th scope="col">考试方向</th>
-                      <th scope="col">考试日期</th>
-                      <th scope="col">总分</th>
+                      <th scope="col" className="text-nowrap">编号</th>
+                      <th scope="col" className="text-nowrap">考试方向</th>
+                      <th scope="col" className="text-nowrap">考试日期</th>
+                      <th scope="col" className="text-nowrap">总分</th>
                       <th scope="col">备注</th>
-                      <th scope="col">操作</th>
+                      <th scope="col" className="text-nowrap">操作</th>
                     </tr>
                   </thead>
                   <tbody>
                     {results.map((result) => (
                       <tr key={result.result_no}>
-                        <td className="small">{result.result_no}</td>
-                        <td>{lbl("examTrack", result.exam_track)}</td>
-                        <td>{result.exam_date}</td>
-                        <td className="lh-score">{result.total_score}</td>
+                        <td className="small text-nowrap">{result.result_no}</td>
+                        <td className="text-nowrap">{lbl("examTrack", result.exam_track)}</td>
+                        <td className="text-nowrap">{result.exam_date}</td>
+                        <td className="lh-score text-nowrap">{result.total_score}</td>
                         <td className="small lh-muted">{result.note ?? "—"}</td>
-                        <td>
+                        <td className="text-nowrap">
                           <button
                             type="button"
-                            className="btn btn-outline-danger btn-sm"
+                            className="btn btn-outline-danger btn-sm text-nowrap"
                             onClick={() => void remove(result)}
                           >
                             删除

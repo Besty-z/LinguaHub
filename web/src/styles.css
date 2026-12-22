@@ -47,8 +47,22 @@ body {
 :root[data-theme='dark'] .bg-gray-50,
 :root[data-theme='dark'] .bg-slate-100,
 :root[data-theme='dark'] .bg-gray-100,
-:root[data-theme='dark'] .hover\\:bg-slate-50:hover,
-:root[data-theme='dark'] .hover\\:bg-slate-100:hover { background-color: #273449 !important; }
+:root[data-theme='dark'] .bg-light { background-color: #273449 !important; }
+:root[data-theme='dark'] .hover\:bg-slate-50:hover,
+:root[data-theme='dark'] .hover\:bg-slate-100:hover { background-color: #273449 !important; }
+:root[data-theme='dark'] .bg-light,
+:root[data-theme='dark'] .text-bg-light { background-color: #334155 !important; color: var(--lh-ink) !important; }
+:root[data-theme='dark'] .lh-option { background: #273449; }
+:root[data-theme='dark'] .lh-option:hover { border-color: #64748b; }
+/* Bootstrap 5.3 的 .table 用 --bs-table-bg 取 --bs-body-bg，深色下仍是白底；改为透明随卡片底色 */
+:root[data-theme='dark'] .table {
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--lh-ink);
+  --bs-table-border-color: var(--lh-border);
+  --bs-table-striped-bg: #273449;
+  --bs-table-hover-bg: #2c3b52;
+  --bs-table-hover-color: var(--lh-ink);
+}
 :root[data-theme='dark'] .text-slate-900,
 :root[data-theme='dark'] .text-slate-800,
 :root[data-theme='dark'] .text-slate-700,
