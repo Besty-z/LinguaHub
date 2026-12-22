@@ -134,8 +134,10 @@ body {
   filter: blur(8px);
 }
 
+/* 原树图反相后与夜空做 screen 混合：浅色纸底融入夜色，树身发出金色荧光 */
 :root[data-theme='dark'] .home-tree-art {
-  filter: brightness(0.55) saturate(1.7) sepia(0.75) contrast(1.12) drop-shadow(0 0 26px rgba(255, 176, 66, 0.28));
+  filter: invert(1) sepia(1) saturate(3) hue-rotate(-12deg) brightness(1.1) contrast(1.15);
+  mix-blend-mode: screen;
   -webkit-mask-image: radial-gradient(ellipse 58% 62% at 50% 46%, #000 48%, transparent 86%) !important;
   mask-image: radial-gradient(ellipse 58% 62% at 50% 46%, #000 48%, transparent 86%) !important;
 }
