@@ -93,15 +93,10 @@ export default function HomePage() {
 
   return (
     <>
-      {/* 全屏背景：取自底图边缘的同色米纸渐变，填满屏幕且无白边 */}
+      {/* 全屏背景：浅色为米纸渐变，夜间模式由样式表换成星空 */}
       <div
-        style={{
-          position: 'fixed',
-          inset: 0,
-          zIndex: 0,
-          background:
-            'linear-gradient(180deg, var(--lh-bg) 0%, var(--lh-bg) 88%, var(--lh-bg) 100%)',
-        }}
+        className="home-night-backdrop"
+        style={{ position: 'fixed', inset: 0, zIndex: 0 }}
       />
 
       {/* 居中的完整图鉴，标签按百分比落在图上 */}
@@ -142,6 +137,7 @@ export default function HomePage() {
                 style={{ height: 'clamp(40px, 4vw, 60px)', width: 'auto', display: 'block' }}
               />
               <div
+                className="home-brand-name"
                 style={{
                   fontFamily: 'Georgia, "Songti SC", serif',
                   fontSize: 'clamp(26px, 2.8vw, 42px)',
@@ -154,6 +150,7 @@ export default function HomePage() {
               </div>
             </div>
             <div
+              className="home-brand-sub"
               style={{
                 marginTop: 3,
                 fontFamily: 'Georgia, "Songti SC", serif',
@@ -178,6 +175,7 @@ export default function HomePage() {
 
           {/* 树的左侧：竖排标语 */}
           <div
+            className="home-slogan"
             style={{
               position: 'fixed',
               left: '4.5vw',
@@ -221,6 +219,7 @@ export default function HomePage() {
           >
             <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
               <span
+                className="home-plan-title"
                 style={{
                   fontFamily: 'Georgia, "Songti SC", serif',
                   fontSize: 'clamp(14px, 1.15vw, 17px)',
@@ -229,19 +228,20 @@ export default function HomePage() {
               >
                 学习计划
               </span>
-              <span style={{ fontSize: 'clamp(10px, 0.8vw, 13px)', color: '#8a7a4e' }}>
+              <span className="home-plan-status" style={{ fontSize: 'clamp(10px, 0.8vw, 13px)', color: '#8a7a4e' }}>
                 {loading ? '加载中…' : plan ? '进行中' : '未建立'}
               </span>
             </div>
 
             {plan ? (
               <div style={{ marginTop: 8, fontSize: 'clamp(10px, 0.85vw, 14px)' }}>
-                <div style={{ color: '#8a7f66' }}>
+                <div className="home-plan-meta" style={{ color: '#8a7f66' }}>
                   {examLabel(plan.exam)} · 目标 {plan.targetScore} 分 · {plan.weeks} 周
                 </div>
 
                 {nextTask && (
                   <div
+                    className="home-plan-next"
                     style={{
                       marginTop: 8,
                       padding: '7px 9px',
@@ -251,6 +251,7 @@ export default function HomePage() {
                     }}
                   >
                     <div
+                      className="home-plan-eyebrow"
                       style={{
                         display: 'flex',
                         justifyContent: 'space-between',
@@ -332,6 +333,7 @@ export default function HomePage() {
                       {!nextTask.done && (
                         <button
                           type="button"
+                          className="home-plan-ghost"
                           onClick={() => void completeTask(nextTask)}
                           title="做完后标记完成，计入进度"
                           style={{
@@ -400,6 +402,7 @@ export default function HomePage() {
                           </span>
                           <button
                             type="button"
+                            className="home-plan-ghost"
                             onClick={() => void postponeTask(task)}
                             title="把这项挪到今天"
                             style={{
@@ -419,6 +422,7 @@ export default function HomePage() {
                           </button>
                           <button
                             type="button"
+                            className="home-plan-ghost"
                             onClick={() => {
                               const reason = window.prompt('跳过原因（可留空）', '时间不够')
                               if (reason === null) return
@@ -476,6 +480,7 @@ export default function HomePage() {
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 5 }}>
                     <button
                       type="button"
+                      className="home-plan-ghost"
                       onClick={() => void handleTrim()}
                       title="今天时间不够：保留最重要的一项，其余顺延"
                       style={{
@@ -584,6 +589,7 @@ export default function HomePage() {
                 </div>
                 <Link
                   to={`/plans/${plan.planNo}`}
+                  className="home-plan-link"
                   style={{
                     display: 'inline-block',
                     marginTop: 8,
@@ -601,6 +607,7 @@ export default function HomePage() {
                 <p style={{ color: '#8a7f66' }}>还没有学习计划，先确定考试方向与目标分数。</p>
                 <Link
                   to="/plans/new"
+                  className="home-task-action"
                   style={{
                     display: 'inline-block',
                     marginTop: 8,

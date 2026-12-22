@@ -156,7 +156,7 @@ export default function PracticeSidebar({ skill }: { skill: PracticeSkill }) {
     <>
       <div
         style={{ position: 'fixed', left: 10, top: '30vh', zIndex: 20 }}
-        className="hidden lg:flex flex-col gap-2"
+        className="practice-rail hidden lg:flex flex-col gap-2"
         aria-label={`${SKILL_LABEL[skill]}练习工具栏`}
       >
         {tools.map((tool) => {
@@ -168,7 +168,7 @@ export default function PracticeSidebar({ skill }: { skill: PracticeSkill }) {
               type="button"
               onClick={() => setPanel(active ? null : tool.key)}
               aria-pressed={active}
-              className={`flex w-16 flex-col items-center gap-1 rounded-lg border px-1 py-2 text-[11px] transition ${
+              className={`practice-rail-btn ${active ? 'is-active' : ''} flex w-16 flex-col items-center gap-1 rounded-lg border px-1 py-2 text-[11px] transition ${
                 active
                   ? 'border-[#a8945f] bg-[#f3e9cf] text-[#4a3b22]'
                   : 'border-[#d8c9a2] bg-[rgba(251,246,233,0.95)] text-[#5d5544] hover:border-[#a8945f]'
@@ -181,7 +181,7 @@ export default function PracticeSidebar({ skill }: { skill: PracticeSkill }) {
         })}
       </div>
 
-      <div className="lg:hidden fixed bottom-0 inset-x-0 z-20 flex border-t border-[#d8c9a2] bg-[rgba(251,246,233,0.98)]">
+      <div className="practice-mobile-bar lg:hidden fixed bottom-0 inset-x-0 z-20 flex border-t border-[#d8c9a2] bg-[rgba(251,246,233,0.98)]">
         {tools.map((tool) => {
           const Icon = tool.icon
           const active = panel === tool.key
@@ -190,7 +190,7 @@ export default function PracticeSidebar({ skill }: { skill: PracticeSkill }) {
               key={tool.key}
               type="button"
               onClick={() => setPanel(active ? null : tool.key)}
-              className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] ${
+              className={`practice-mobile-btn ${active ? 'is-active' : ''} flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] ${
                 active ? 'text-[#4a3b22]' : 'text-[#7a6f58]'
               }`}
             >
@@ -203,15 +203,15 @@ export default function PracticeSidebar({ skill }: { skill: PracticeSkill }) {
 
       {visiblePanel && (
         <aside
-          className="fixed z-20 w-[340px] max-w-[92vw] rounded-lg border border-[#d8c9a2] bg-[rgba(252,247,235,0.98)] shadow-xl"
+          className="practice-panel fixed z-20 w-[340px] max-w-[92vw] rounded-lg border border-[#d8c9a2] bg-[rgba(252,247,235,0.98)] shadow-xl"
           style={{ left: 78, top: '22vh', maxHeight: '60vh' }}
           aria-label={`${SKILL_LABEL[skill]}练习 - ${tools.find((t) => t.key === panel)?.label}`}
         >
-          <div className="flex items-center justify-between border-b border-[#e3d7ba] px-3 py-2">
-            <span className="text-sm font-semibold text-[#4a3b22]">
+          <div className="practice-panel-header flex items-center justify-between border-b border-[#e3d7ba] px-3 py-2">
+            <span className="practice-panel-title text-sm font-semibold text-[#4a3b22]">
               {SKILL_LABEL[skill]} · {tools.find((t) => t.key === panel)?.label}
             </span>
-            <button type="button" onClick={() => setPanel(null)} aria-label="关闭面板" className="text-[#8a7a4e]">
+            <button type="button" onClick={() => setPanel(null)} aria-label="关闭面板" className="practice-panel-close text-[#8a7a4e]">
               <X className="h-4 w-4" />
             </button>
           </div>
