@@ -14,7 +14,7 @@ TOKEN_TTL_SECONDS = 60 * 60 * 24
 
 
 def ensure_auth_configured() -> None:
-    if settings.app_environment.lower() not in {"development", "dev", "test"} and settings.auth_secret == "local-development-only-change-me":
+    if settings.app_environment.lower() not in {"development", "dev", "test"} and (settings.auth_secret == "local-development-only-change-me" or len(settings.auth_secret) < 32):
         raise HTTPException(status_code=503, detail="生产环境尚未配置认证密钥")
 
 

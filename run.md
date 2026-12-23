@@ -245,3 +245,8 @@ npm run build:production
 
 
 情境闯关的 AI 旅伴（CHG-20261223-001）是网页和小程序内置的脚本化展示角色，不需要 LLM_API_KEY、图片服务或新增 API。验收时点击目录中的“AI旅伴”选择器切换小狐/知知/豆芽，再进入关卡点击“听听提示”；角色只提供阶段性方法提示，不改变服务端判分。浏览器截图可保存到 web/e2e/screenshots/；小程序真机验收仍需要合法 AppID、HTTPS 和微信开发者工具。
+
+## 数据安全加固（2026-12-23）
+- 生产环境必须设置 AUTH_SECRET（至少 32 字符）和 POSTGRES_PASSWORD。
+- PostgreSQL compose 端口仅绑定 127.0.0.1；生产应进一步移除 ports。
+- 生产反向代理必须使用 HTTPS；API 已返回 HSTS 和基础安全响应头。

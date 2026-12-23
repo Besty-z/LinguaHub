@@ -32,6 +32,7 @@ class Settings(BaseSettings):
     llm_timeout_seconds: float = 60.0
     wechat_app_id: str = ""
     wechat_app_secret: str = ""
+    enforce_https: bool = False
 
     model_config = SettingsConfigDict(
         env_file=PROJECT_ROOT / ".env",
