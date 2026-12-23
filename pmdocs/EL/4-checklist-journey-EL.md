@@ -58,3 +58,48 @@
 最终回归（2026-12-21）：后端全量163项通过（含真实PostgreSQL及迁移往返），网页58项通过，小程序20项通过；Ruff、网页typecheck/build、小程序typecheck/build通过。新增Chromium情境用例3/3通过，包括25h专库夹具的正式复习；全站21通过/7失败，不是全绿。失败为既有首页窄屏浮层宽度、登录5条会话角色定位/旧提示、主题旧控件定位；未覆盖修改并行模块来掩盖失败。失败产物保留在web/test-results。
 
 原生复核：再次运行mini/scripts/native-check.ps1，微信WCC/WCSC成功编译15个WXML模板、3个WXSS样式；仅证明语法编译，不证明原生UI。游客AppID限制、真实HTTPS与真机仍阻塞D6。主文档已以CHG追加关联、run.md补启动与有损降级警示、CHANGELOG同步。未操作生产或用户既有开发库，未进行真实24–48h用户实验。
+
+
+## CHG-20261223-001 追加五轮审查：动态交互与 AI 旅伴
+
+### 第1轮：需求、文档、任务一致性
+
+- [x] A4 REQ-EL-JRN-008–010 已追加到本体、页面清单、PRD 与 TASK-EL-JRN-007/008。
+- [x] A5 变更单明确参考图片仅为体验参考；脚本化角色不改变既有学习闭环与指标。
+
+### 第2轮：架构、数据模型、状态机、API 与权限
+
+- [x] B6 JourneyCompanion 仅为前端/小程序页面会话值对象，无数据库字段、API 或统计写回。
+- [x] B7 角色提示不读取答案快照，不改变 run、answer、review 状态；既有 API 调用集合保持 6 个。
+- [x] B8 角色切换与提示按钮不携带 learner_id、分数或服务端时间。
+
+### 第3轮：代码质量、安全、性能、错误处理与可维护性
+
+- [x] C6 网页角色集合固定为 3 个，提示按阶段分支且不泄露标准答案；无 fetch/密钥/HTML 注入。
+- [x] C7 CSS 动画提供 prefers-reduced-motion 降级；按钮使用原生可聚焦控件，选择状态用 aria-pressed。
+- [x] C8 小程序复用同一角色语义，类型检查通过；提示失败不会阻断既有答题提交。
+
+### 第4轮：测试有效性、端到端、UI 与可访问性
+
+- [x] D6 网页 Journey 组件测试覆盖角色切换与答题阶段提示，4 项通过。
+- [x] D7 Chromium 实际点击角色切换、进入关卡、点击提示并完成桌面/390px 视觉检查；Cua 实测选择小狐→知知、进入街角咖啡馆、点击提示，390px `scrollWidth=375 <= innerWidth=390`；专项 Playwright 3/3 通过。截图展示在本轮浏览器验证记录，未覆盖仓库既有截图产物。
+- [x] D8 小程序 typecheck/build 通过；真机点击仍受既有 AppID/HTTPS 条件限制，不冒充通过。
+
+### 第5轮：部署、配置、备份、监控与最终回归
+
+- [x] E6 无新增环境变量、迁移、外部服务、密钥或生产副作用；run.md 已说明本地角色边界。
+- [x] E7 回滚只需回退网页/小程序静态文件，既有 JourneyRun/Answer 数据无需迁移。
+- [x] E8 网页 build、mini build、mini 22 项测试及情境 Chromium 3/3 已完成；隔离 PostgreSQL test-db 通过迁移与 API 回归。
+
+### 检查记录
+
+- 新增：静态 emoji 旅伴缺少可切换和阶段回应 → 增加小狐/知知/豆芽选择器、答题陪练气泡及“听听提示”脚本分支。
+- 新增：装饰性动画可能影响减少动效用户 → 增加 reduced-motion 样式降级与原生按钮焦点状态。
+- 复核：没有新增 API、数据库列、权限路径或外部模型调用；既有判分和复习测试保持不变。
+
+### CHG-20261223-001 验证证据
+
+- `web/npm test -- Journey.test.tsx`：4/4 通过。
+- `web/npm run build`：TypeScript 与 Vite production build 通过。
+- `mini/npm run typecheck`、`mini/npm test`：typecheck 通过，22/22 通过，开发构建完成。
+- `web/npm run e2e -- --grep "情境闯关："`：Chromium 3/3 通过；覆盖真实 API、动态页面、窄屏/夜间、刷新续学、正式复习与双维指标。

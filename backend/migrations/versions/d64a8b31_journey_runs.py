@@ -4,7 +4,9 @@ import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
 
 revision = "d64a8b31"
-down_revision = "c53f9a20"
+# Keep the journey migration after both the WeChat identity and question
+# metadata branches so Alembic exposes one unambiguous upgrade head.
+down_revision = ("c53f9a20", "d4f6b8c0e2a1")
 branch_labels = None
 depends_on = None
 

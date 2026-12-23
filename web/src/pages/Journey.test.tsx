@@ -48,3 +48,15 @@ test('网络错误保留输入且可以重试提交', async () => {
   expect(input).toHaveValue('coffee')
   await waitFor(() => expect(screen.getByRole('button', { name: '确认我的答案 →' })).toBeEnabled())
 })
+
+test('AI旅伴可以切换，并在答题阶段给出不泄露答案的提示', async () => {
+  render(<JourneyPage />)
+  await screen.findByRole('button', { name: '开始探索 →' })
+  fireEvent.click(screen.getByRole('button', { name: '选择小狐作为AI旅伴' }))
+  fireEvent.click(screen.getByRole('button', { name: /知知/ }))
+  expect(screen.getByText('AI旅伴 · 知知')).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: '开始探索 →' }))
+  await screen.findByText('先认识，再出发')
+  fireEvent.click(screen.getByRole('button', { name: '让知知给提示' }))
+  expect(screen.getByText('先读懂意思和例句，准备好后我会陪你进入挑战。')).toBeInTheDocument()
+})

@@ -29,3 +29,9 @@ test('提交锁防双击、网络失败保留输入、成功显式反馈后推�
  assert.equal(p.data.run.question.index,0);assert.equal(p.data.feedback.correct,true);
  p.next();assert.equal(p.data.run.question.index,1);assert.equal(p.data.answer,'');assert.equal(p.data.feedback,null);
 });
+test('AI旅伴可切换并按阶段给出安全提示',()=>{
+ const p=instance();assert.equal(p.data.companions.length,3);
+ p.companion({currentTarget:{dataset:{index:1}}});assert.equal(p.data.activeCompanion.name,'知知');
+ p.receive({preview:[{key:'coffee'}],question:{phase:'match'}});p.coachTap();assert.match(p.data.coachMessage,/先读懂意思和例句/);
+ p.setData({preview:false,run:{question:{phase:'recall'}},feedback:null});p.coachTap();assert.match(p.data.coachMessage,/独立想一想/);
+});
