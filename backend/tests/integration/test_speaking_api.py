@@ -26,6 +26,57 @@ def test_create_and_read_speaking_session(client):
     assert detail.json()["turns"] == []
 
 
+def test_history_has_title_preview_and_owner_scoped_search(client, monkeypatch):
+    async def fake_stream(_messages: list[dict[str, str]], max_tokens=None) -> AsyncIterator[str]:
+        yield "Try saying: I enjoy hiking in the mountains."
+
+    monkeypatch.setattr(speaking, "configured", lambda: True)
+    monkeypatch.setattr(speaking, "stream_chat", fake_stream)
+    session = client.post(
+        "/api/speaking/sessions",
+        json={"scenario_code": "free", "difficulty": "intermediate"},
+    ).json()
+    response = client.post(
+        f"/api/speaking/sessions/{session['session_no']}/turns",
+        json={"content": "How can I describe my hiking weekend?", "response_mode": "agent"},
+    )
+    assert response.status_code == 200
+
+    history = client.get("/api/speaking/sessions?q=hiking&limit=30")
+    assert history.status_code == 200
+    item = next(row for row in history.json() if row["session_no"] == session["session_no"])
+    assert item["display_title"] == "How can I describe my hiking weekend?"
+    assert "I enjoy hiking" in item["preview"]
+    assert "hiking" in item["match_excerpt"].lower()
+    assert client.get("/api/speaking/sessions?q=term-that-does-not-exist").json() == []
+
+
+def test_default_chat_mode_is_general_agent_without_exam_context(client, monkeypatch):
+    captured: list[dict[str, str]] = []
+
+    async def fake_stream(messages: list[dict[str, str]], max_tokens=None) -> AsyncIterator[str]:
+        captured.extend(messages)
+        yield "Sounds like a lovely weekend. What did you enjoy most?"
+
+    monkeypatch.setattr(speaking, "configured", lambda: True)
+    monkeypatch.setattr(speaking, "stream_chat", fake_stream)
+    session = client.post(
+        "/api/speaking/sessions",
+        json={"scenario_code": "free", "difficulty": "intermediate", "exam_track": None},
+    ).json()
+    response = client.post(
+        f"/api/speaking/sessions/{session['session_no']}/turns",
+        json={"content": "Let's talk about my weekend.", "response_mode": "agent"},
+    )
+
+    assert response.status_code == 200
+    assert '"type": "complete"' in response.text
+    assert "Do not force a translation" in captured[0]["content"]
+    assert "exam context" not in captured[0]["content"].lower()
+    detail = client.get(f"/api/speaking/sessions/{session['session_no']}").json()
+    assert detail["turns"][0]["response_mode"] == "agent"
+
+
 def test_unconfigured_ai_returns_clear_error(client, monkeypatch):
     session = client.post(
         "/api/speaking/sessions",
@@ -37,7 +88,7 @@ def test_unconfigured_ai_returns_clear_error(client, monkeypatch):
         json={"content": "Hello"},
     )
     assert response.status_code == 503
-    assert response.json()["detail"] == "AI 口语服务尚未配置，请联系管理员"
+    assert response.json()["detail"] == "AI 助手尚未配置，请联系管理员"
 
 
 def test_streamed_turn_and_summary_are_saved(client, monkeypatch):
@@ -199,8 +250,10 @@ def test_transcription_rejects_unsupported_and_overlong_audio(client, monkeypatc
 
 
 def test_tts_returns_audio_without_persisting_or_logging_text(client, monkeypatch):
+    spoken: list[str] = []
+
     async def fake_tts(text: str) -> tuple[bytes, str]:
-        assert text == "Hello there."
+        spoken.append(text)
         return b"RIFF-test-audio", "audio/wav"
 
     monkeypatch.setattr(speaking, "request_tts", fake_tts)
@@ -212,7 +265,10 @@ def test_tts_returns_audio_without_persisting_or_logging_text(client, monkeypatc
     assert response.headers["content-type"] == "audio/wav"
     assert response.headers["cache-control"] == "no-store"
     assert response.content == b"RIFF-test-audio"
-    rejected = client.post("/api/speaking/tts", json={"text": "只读这一句"})
+    natural_reply = client.post("/api/speaking/tts", json={"text": "今天很适合出门散步。"})
+    assert natural_reply.status_code == 200
+    assert spoken == ["Hello there.", "今天很适合出门散步。"]
+    rejected = client.post("/api/speaking/tts", json={"text": "   "})
     assert rejected.status_code == 422
 
 

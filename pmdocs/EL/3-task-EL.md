@@ -347,3 +347,7 @@ TASK-EL-001：总览与计划网页 ───────┘
 ## CHG-20261221-002 追加：情境任务
 
 自动确认：用户已授权自动执行全过程。TASK-EL-JRN-001～006及分层测试见 [专项任务](3-task-journey-EL.md)。后端与网页已验收；小程序代码/编译完成，真实AppID运行时及生产验收未完成，不关闭总交付门禁。
+
+## CHG-20261223-002 追加：通用 AI 助手
+
+自动确认：用户已授权自动执行全过程。TASK-EL-AIA-001–004、分层测试与实现状态见 [`3-task-ai-agent-EL.md`](3-task-ai-agent-EL.md)，五轮检查和浏览器截图证据见 [`4-checklist-ai-agent-EL.md`](4-checklist-ai-agent-EL.md)。

@@ -21,7 +21,7 @@ const ARC_CHIPS: Chip[] = [
   { text: '听力精听', to: '/practice/listening', x: 28.9, y: 81.7 },
   { text: '阅读练习', to: '/practice/reading', x: 21.5, y: 74.3 },
   { text: '写作练习', to: '/practice/writing', x: 23.0, y: 66.1 },
-  { text: '口语练习', to: '/practice/speaking', x: 33.1, y: 59.4 },
+  { text: 'AI 助手', to: '/practice/speaking/ai', x: 33.1, y: 59.4 },
   { text: '生词复习', to: '/vocabulary/review', x: 49.1, y: 55.9 },
   { text: '错题复习', to: '/review/mistakes', x: 66.6, y: 56.7 },
 ]

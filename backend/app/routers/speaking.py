@@ -5,9 +5,9 @@ from io import BytesIO
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, Query
 from fastapi.responses import Response, StreamingResponse
-from sqlalchemy import func, select
+from sqlalchemy import func, select, or_
 from sqlalchemy.orm import Session, selectinload
 
 from ..config import settings
@@ -33,7 +33,7 @@ from ..services.speaking_ai import (
 )
 from .common import get_learner
 
-router = APIRouter(prefix="/api/speaking", tags=["AI 口语陪练"])
+router = APIRouter(prefix="/api/speaking", tags=["AI 助手"])
 
 SCENARIO_LABELS = {
     "daily": "日常交流",
@@ -96,7 +96,7 @@ def _owned_session(db: Session, learner: Learner, session_no: str) -> SpeakingSe
         )
     ).scalar_one_or_none()
     if session is None:
-        raise HTTPException(status_code=404, detail="口语练习记录不存在")
+        raise HTTPException(status_code=404, detail="AI 助手聊天记录不存在")
     return session
 
 
@@ -176,9 +176,9 @@ async def text_to_speech(
     markdown = payload.get("text", "").strip()
     if len(markdown) > 4000:
         raise HTTPException(status_code=413, detail="朗读文本过长，请缩短后重试")
-    text = english_reply(markdown)
+    text = english_reply(markdown) or strip_markdown_fence(markdown)
     if not text:
-        raise HTTPException(status_code=422, detail="只朗读结构化 AI 回应中的英文对话内容")
+        raise HTTPException(status_code=422, detail="没有可朗读的 AI 回应")
     try:
         audio, media_type = await request_tts(text)
     except SpeakingAIError as exc:
@@ -186,7 +186,7 @@ async def text_to_speech(
     return Response(content=audio, media_type=media_type.split(";", 1)[0], headers={"Cache-Control": "no-store"})
 
 
-@router.post("/sessions", summary="创建 AI 口语练习")
+@router.post("/sessions", summary="创建 AI 助手对话")
 def create_session(
     payload: SpeakingSessionCreateIn,
     db: Session = Depends(get_db),
@@ -206,29 +206,59 @@ def create_session(
     return _session_out(session)
 
 
-@router.get("/sessions", summary="查看本人 AI 口语练习历史")
+@router.get("/sessions", summary="查看本人 AI 助手聊天记录")
 def list_sessions(
-    db: Session = Depends(get_db), learner: Learner = Depends(get_learner)
+    db: Session = Depends(get_db), learner: Learner = Depends(get_learner),
+    q: str = Query(default="", max_length=100),
+    limit: int = Query(default=100, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
 ) -> list[dict[str, Any]]:
+    keyword = q.strip()
+    query = select(SpeakingSession).where(SpeakingSession.learner_id == learner.id)
+    if keyword:
+        pattern = "%" + keyword.lower().replace("/", "//").replace("%", "/%").replace("_", "/_") + "%"
+        query = query.where(or_(
+            func.lower(SpeakingSession.topic).like(pattern, escape="/"),
+            select(SpeakingTurn.id).where(
+                SpeakingTurn.session_id == SpeakingSession.id,
+                func.lower(SpeakingTurn.content).like(pattern, escape="/"),
+            ).exists(),
+        ))
     sessions = db.execute(
-        select(SpeakingSession)
-        .where(SpeakingSession.learner_id == learner.id)
-        .order_by(SpeakingSession.started_at.desc())
-        .limit(100)
+        query.options(selectinload(SpeakingSession.turns))
+        .order_by(SpeakingSession.started_at.desc(), SpeakingSession.id.desc())
+        .limit(limit).offset(offset)
     ).scalars()
-    return [
-        {
+    result = []
+    for session in sessions:
+        turns = [(turn.speaker, turn.content) for turn in sorted(session.turns, key=lambda turn: turn.sequence_no)]
+        learner_text = next((content for speaker, content in turns if speaker == "learner"), "")
+        preview_source = learner_text or next((content for _, content in turns), "")
+        title_source = re.sub(r"\s+", " ", learner_text or session.topic or "").strip()
+        title = title_source[:48] + ("…" if len(title_source) > 48 else "")
+        assistant_text = next((content for speaker, content in turns if speaker == "assistant"), "")
+        preview_text = re.sub(r"\s+", " ", assistant_text or preview_source).strip()
+        preview = preview_text[:140] + ("…" if len(preview_text) > 140 else "")
+        match_excerpt = ""
+        if keyword:
+            for source in [content for _, content in turns] + [session.topic or ""]:
+                position = source.lower().find(keyword.lower())
+                if position >= 0:
+                    start, end = max(0, position - 35), position + len(keyword) + 90
+                    match_excerpt = ("…" if start else "") + source[start:end] + ("…" if end < len(source) else "")
+                    break
+        result.append({
             **_session_out(session),
             "scenario_label": SCENARIO_LABELS[session.scenario_code],
-            "turn_count": db.execute(
-                select(func.count(SpeakingTurn.id)).where(SpeakingTurn.session_id == session.id)
-            ).scalar_one(),
-        }
-        for session in sessions
-    ]
+            "turn_count": len(turns),
+            "display_title": title or "新对话",
+            "preview": preview or "还没有消息内容",
+            "match_excerpt": match_excerpt,
+        })
+    return result
 
 
-@router.get("/sessions/{session_no}", summary="查看本人 AI 口语练习详情")
+@router.get("/sessions/{session_no}", summary="查看本人 AI 助手对话详情")
 def read_session(
     session_no: str,
     db: Session = Depends(get_db),
@@ -279,7 +309,7 @@ def create_turn(
             ).order_by(SpeakingTurn.id.desc()).limit(1)
         ).scalar_one_or_none()
     if not cached and not configured():
-        raise HTTPException(status_code=503, detail="AI 口语服务尚未配置，请联系管理员")
+        raise HTTPException(status_code=503, detail="AI 助手尚未配置，请联系管理员")
     retry_existing = bool(
         recent_turn
         and recent_turn == session.turns[-1]
