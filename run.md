@@ -7,9 +7,18 @@
 要求：Docker 或本机 PostgreSQL、Python 3.12、Node.js 20+。
 
 ```powershell
-Copy-Item .env.example .env
-docker compose -f backend/docker-compose.yml up -d db test-db
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+# Compose 强制要求此变量。模板若未设置，则补入仅供本机开发的默认值。
+if (-not (Select-String -Path .env -Pattern '^POSTGRES_PASSWORD=.+$' -Quiet)) {
+    Add-Content -Path .env -Value "`nPOSTGRES_PASSWORD=englishlearn"
+}
+# Compose 插值不会可靠地从 --env-file 取得此必填值，显式导入当前 PowerShell 进程。
+$env:POSTGRES_PASSWORD = (Get-Content .env | Where-Object { $_ -match '^POSTGRES_PASSWORD=(.+)$' } | Select-Object -First 1) -replace '^POSTGRES_PASSWORD=', ''
+docker compose --env-file .env -f backend/docker-compose.yml up -d --wait db test-db
+if ($LASTEXITCODE -ne 0) { throw '数据库容器启动失败；请检查 Docker Desktop 和端口 55432/55433。' }
 ```
+
+`.env` 已存在时不会覆盖。首次复制模板后，命令会补齐本机开发数据库密码 `englishlearn`；该值必须与下方默认 `DATABASE_URL`/`TEST_DATABASE_URL` 中的连接密码一致。Compose 命令显式指定根目录 `.env` 并将必填密码导入当前 PowerShell 进程；`--wait` 会等 PostgreSQL 健康检查通过再返回。若已手动设置不同密码，请确保两个数据库 URL 中的密码同步一致。
 
 ### 方案 B：不用 Docker，使用本机 PostgreSQL
 
@@ -67,7 +76,13 @@ Set-Location ..
 Docker 方案启动数据库：
 
 ```powershell
-docker compose -f backend/docker-compose.yml up -d db test-db
+if (-not (Test-Path .env)) { throw '找不到仓库根目录 .env；请先完成“首次准备”。' }
+if (-not (Select-String -Path .env -Pattern '^POSTGRES_PASSWORD=.+$' -Quiet)) {
+    Add-Content -Path .env -Value "`nPOSTGRES_PASSWORD=englishlearn"
+}
+$env:POSTGRES_PASSWORD = (Get-Content .env | Where-Object { $_ -match '^POSTGRES_PASSWORD=(.+)$' } | Select-Object -First 1) -replace '^POSTGRES_PASSWORD=', ''
+docker compose --env-file .env -f backend/docker-compose.yml up -d --wait db test-db
+if ($LASTEXITCODE -ne 0) { throw '数据库容器启动失败；请检查 Docker Desktop 和端口 55432/55433。' }
 ```
 
 不用 Docker 时，确认本机 PostgreSQL 服务已启动即可，不需要执行上面的 Docker 命令。
@@ -118,9 +133,9 @@ VITE_API_BASE_URL=http://127.0.0.1:8000
 
 两项都留空时，计划模块使用浏览器 `localStorage` fixture；其他页面默认请求 `http://127.0.0.1:8000`。
 
-AI 口语陪练和写作练习评分都使用后端 LLM 配置。根目录 `.env.example` 提供 DeepSeek 地址 `https://api.deepseek.com/v1` 和官方模型 ID `deepseek-flash` 示例；在 `.env` 配置 `LLM_BASE_URL`、`LLM_MODEL`、`LLM_API_KEY`（真实密钥只保存在本地或部署密钥管理器，勿提交）。密钥仅服务端读取。口语 Chat 使用 `/v1/chat/completions` SSE；语音识别使用 `/v1/tools/asr`（WAV/Ogg Opus、≤120 秒、≤8 MiB）；AI 朗读使用 `/v1/tools/tts`。未配置时口语评分返回“AI 口语服务尚未配置，请联系管理员”，写作评分返回“AI 写作评分服务尚未配置，请联系管理员”。
+AI 助手和写作练习评分都使用后端 LLM 配置。根目录 `.env.example` 提供 DeepSeek 地址 `https://api.deepseek.com/v1` 和官方模型 ID `deepseek-flash` 示例；在 `.env` 配置 `LLM_BASE_URL`、`LLM_MODEL`、`LLM_API_KEY`（真实密钥只保存在本地或部署密钥管理器，勿提交）。密钥仅服务端读取。AI 助手 Chat 使用 `/v1/chat/completions` SSE；语音识别使用 `/v1/tools/asr`（WAV/Ogg Opus、≤120 秒、≤8 MiB）；AI 朗读使用 `/v1/tools/tts`。未配置时通用对话返回“AI 助手尚未配置，请联系管理员”，旧口语评分返回“AI 口语服务尚未配置，请联系管理员”，写作评分返回“AI 写作评分服务尚未配置，请联系管理员”。
 
-AI 口语录音需学习者主动开始并在发送前看到 DeepSeek 处理告知；浏览器端把临时录音转换为 16-bit PCM WAV，服务端只在请求生命周期内处理，录音不入库、不写文件/日志。识别文本先放入输入框，不会自动提交；用户确认点击发送后才进入会话历史。TTS 默认朗读已展示的英文 AI 回应，可在页面停止或关闭；故障时文字聊天不受影响。
+AI 助手语音输入需学习者主动开始并在发送前看到 DeepSeek 处理告知；浏览器端把临时录音转换为 16-bit PCM WAV，服务端只在请求生命周期内处理，录音不入库、不写文件/日志。识别文本先放入输入框，不会自动提交；用户确认点击发送后才进入会话历史。自动朗读默认关闭；用户可主动开启或停止，故障时文字聊天不受影响。
 
 在受控后端环境检查配置状态（仅报告是否可用和模型别名，不显示密钥）：
 
@@ -149,14 +164,13 @@ Set-Location backend
 
 ## 4. 测试与构建
 
-### AI 回答模式（CHG-20261221-001）
+### AI 助手通用聊天（CHG-20261223-002）
 
-`/practice/speaking/ai` 默认使用“简洁翻译”。切换“学习讲解”后可开启/关闭中文辅助；偏好按当前账号保存在浏览器。简洁模式对本人短词/短语做 30 天精确复用（同模式、中文设置、提示词、模型和端点才命中），页面显示“已复用本人已有译文”，重新生成会绕过缓存。缓存只保存成功的、本人所有的结果，不做跨用户或相似语义复用。数据库迁移使用：
+首页与导航的“AI 助手”入口直接到 `/practice/speaking/ai`。新会话默认 agent 模式，结合上下文回答；学习者可直接要求聊天、翻译或解释，不需要选择四六级/雅思、场景、难度和回答模式。新对话使用中性兼容会话字段，无数据库迁移；旧会话与旧 `concise`/`learning` 数据保留可读。
 
-```powershell
-Set-Location backend
-.\.venv\Scripts\alembic.exe upgrade head
-```
+页面采用与首页暖纸色/草木绿一致的聊天气泡、易用输入栏和原创叶芽小树精灵头像；支持 Shift+Enter 换行、Enter 发送、“新对话”、历史、主动语音转写确认与可选朗读。模型以 SSE 流式回复；失败时保留用户草稿并显示中文恢复提示。
+
+旧数据的简洁翻译 exact-cache 规则仍由 `/api/speaking/sessions/{sessionNo}/turns` 兼容；agent 请求不进入旧缓存。新模式与完整 prompt 版本记录为 `english-agent-v2`。该变更不新增 migration。
 
 后端（需要测试数据库）：
 
@@ -198,6 +212,10 @@ pmdocs/EL/         项目需求、任务和验收文档
 ```
 
 ## 微信小程序（CHG-20261221-003）
+
+### AI 助手聊天记录搜索（CHG-20261223-003）
+
+在 `/practice/speaking/ai/history` 按关键词搜索本人全部聊天标题、话题及消息正文。列表按时间倒序每批加载30项，点“加载更多聊天记录”继续；URL 的 `q` 保留搜索，详情返回时沿用。标题和正文预览由已有消息派生，不调用模型、不保存摘要字段。搜索接口 `GET /api/speaking/sessions?q=关键词&limit=30&offset=0` 先做本人归属约束，随后过滤与分页；`q` 最多100字符、分页最大100项。无需迁移。
 
 原生源码 `mini/src`，生成目录 `mini/dist`，保留现有网页与同一FastAPI/PostgreSQL。不使用web-view。自动确认：用户已授权自动执行全过程；完整验收状态见 `pmdocs/EL/4-checklist-mini-EL.md`。
 
@@ -241,4 +259,12 @@ npm run build:production
 
 迁移 d64a8b31 新增 journey_runs，依赖 c53f9a20。测试库已验证降级至 c53f9a20 再升级和完整迁移往返。生产优先回退入口/客户端，保留学习数据；如需删表回滚，先备份并验证恢复，获取明确授权后才执行降级（会丢失本模块学习记录）。未执行生产部署、生产日志检查或生产恢复演练。
 
-最终验证：后端163项、网页58项、小程序21项通过；新增浏览器3项通过，全站21通过/7失败（既有登录定位/提示、主题定位、首页窄屏浮层）。小程序已由用户提供AppID并在本机运行；微信模拟器API域名白名单和真机仍待验，详见 pmdocs/EL/4-checklist-journey-EL.md 及 4-checklist-mini-EL.md。
+最终验证：后端163项、网页58项、小程序22项通过；新增浏览器3项通过，全站21通过/7失败（既有登录定位/提示、主题定位、首页窄屏浮层）。小程序已由用户提供AppID并在本机运行；微信模拟器API域名白名单和真机仍待验，详见 pmdocs/EL/4-checklist-journey-EL.md 及 4-checklist-mini-EL.md。
+
+
+情境闯关的 AI 旅伴（CHG-20261223-001）是网页和小程序内置的脚本化展示角色，不需要 LLM_API_KEY、图片服务或新增 API。验收时点击目录中的“AI旅伴”选择器切换小狐/知知/豆芽，再进入关卡点击“听听提示”；角色只提供阶段性方法提示，不改变服务端判分。浏览器截图可保存到 web/e2e/screenshots/；小程序真机验收仍需要合法 AppID、HTTPS 和微信开发者工具。
+
+## 数据安全加固（2026-12-23）
+- 生产环境必须设置 AUTH_SECRET（至少 32 字符）和 POSTGRES_PASSWORD。
+- PostgreSQL compose 端口仅绑定 127.0.0.1；生产应进一步移除 ports。
+- 生产反向代理必须使用 HTTPS；API 已返回 HSTS 和基础安全响应头。

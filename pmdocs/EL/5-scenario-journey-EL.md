@@ -53,3 +53,14 @@
 状态5/5：learning/waiting/due/expired/reviewed；边界24h/48h/48h+ε；review未完跨过期，learn未完不可复习，review不能派生review。
 网页mutations：start/resume/review/back/refresh/submit/receive；主题/难度/预览/选择/词块移除/输入/反馈下一步均有UI或组件测试。小程序对应start/resumeNo/review/back/load/submit/receive/begin/choose/input/token/next/retry均逐函数代码审查，控制器专项覆盖关键状态与锁；真机仍待验收。
 重置：自动化只允许专用测试/E2E库；个人环境禁止无确认执行seed --reset。无业务删除接口。数据备份/回滚见run；降级迁移会删除JourneyRun，应先备份或只回退应用保留表。
+
+
+## 5 动态互动与 AI 旅伴（CHG-20261223-001）
+
+1. 【端/页面】网页 /journey 或小程序 /pages/journey/index 目录。【操作】点击当前“AI旅伴”形象，打开角色选择并依次选择小狐、知知、豆芽。【接口/数据】无新增接口；角色来自页面内置 JourneyCompanion 集合。【断言】每个角色均显示中文名称与角色标签，当前选择有选中状态，切换不改变场景筛选、dashboard 或任何 run 数据。
+2. 【端/页面】网页闯关答题页/小程序答题卡。【操作】开始 JSC-2026-0005 街角咖啡馆，进入词卡后点击“听听提示”；点击准备开始，分别在配对、组句、回忆阶段点击提示。【接口/数据】仍只调用 POST /api/journey/runs 与 POST /api/journey/runs/{R}/answers；提示为本地脚本文案。【断言】目录提示为准备性鼓励；配对提示只讲观察词义；组句提示只讲语序；回忆/迁移提示只鼓励独立作答；未提交时不出现标准答案、accepted 集合或服务端字段。
+3. 【端/页面】网页窄屏 390×844、夜间模式；小程序窄屏模拟器。【操作】切换角色、打开/关闭提示、返回目录、继续学习。【接口/数据】复用上述真实 run；浏览器读取 document.documentElement.scrollWidth。【断言】网页 scrollWidth <= innerWidth，按钮可键盘聚焦，角色动画在 reduced-motion 下仍可操作；小程序 typecheck/build 通过，真机 UI 仍标记为外部依赖。
+
+### CHG-20261223-001 覆盖审计
+
+路由仍为 2/2；API 仍为 6/6，无新增接口。JourneyCompanion 3/3 角色均在网页与小程序静态集合出现；网页 mutations 新增 chooseCompanion、askCompanion，小程序新增 companion、coachTap，均由组件或代码检查覆盖。状态机、统计分母、答案接受集合无变更。

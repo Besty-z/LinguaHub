@@ -32,11 +32,11 @@ const PLAN_NAV = [
 
 // 队友负责（TASK-EL-003）的学习模块入口，图标替换为 lucide-react 映射
 const LEARNING_NAV = [
+  { to: '/practice/speaking/ai', label: 'AI 助手', icon: BrainCircuit },
   { to: '/journey', label: '情境闯关', icon: Layers },
   { to: '/practice/listening', label: '听力精听', icon: Headphones },
   { to: '/practice/reading', label: '阅读练习', icon: BookMarked },
   { to: '/practice/writing', label: '写作练习', icon: PenTool },
-  { to: '/practice/speaking', label: '口语练习', icon: BrainCircuit },
   { to: '/vocabulary/search', label: '单词查询', icon: BookOpen },
   { to: '/vocabulary/review', label: '生词复习', icon: Layers },
   { to: '/review/mistakes', label: '错题复习', icon: CircleAlert },
@@ -141,7 +141,7 @@ export default function Layout() {
           )}
         </div>
       ) : (
-        <header className="app-header sticky top-0 z-10 bg-white/90 backdrop-blur border-b border-slate-200">
+        <header className="app-header sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200">
           <div className="max-w-5xl mx-auto w-full px-4 min-h-14 flex items-center gap-3">
             <button
               type="button"

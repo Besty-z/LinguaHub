@@ -1,0 +1,76 @@
+.ai-assistant-page {
+  --assistant-surface: rgba(255, 255, 252, 0.92);
+  --assistant-line: #e3e4d8;
+  --assistant-ink: #2f3b31;
+  --assistant-muted: #758071;
+  --assistant-user: #e7efe1;
+  --assistant-avatar-bg: #f1eddf;
+  color: var(--assistant-ink);
+}
+
+html[data-theme="dark"] .ai-assistant-page {
+  --assistant-surface: rgba(34, 41, 37, 0.96);
+  --assistant-line: #3c4940;
+  --assistant-ink: #edf2e8;
+  --assistant-muted: #a4b09f;
+  --assistant-user: #34493a;
+  --assistant-avatar-bg: #39463c;
+}
+
+.ai-assistant-surface {
+  border: 1px solid var(--assistant-line);
+  background: var(--assistant-surface);
+  box-shadow: 0 16px 42px rgba(55, 69, 48, 0.07);
+  backdrop-filter: blur(12px);
+}
+
+.ai-assistant-message {
+  color: var(--assistant-ink);
+  border: 1px solid var(--assistant-line);
+  background: var(--assistant-surface);
+}
+
+.ai-assistant-message--learner {
+  background: var(--assistant-user);
+  border-color: transparent;
+}
+
+.ai-assistant-muted { color: var(--assistant-muted); }
+
+.ai-assistant-avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--assistant-avatar-bg);
+}
+
+.ai-assistant-avatar--small { width: 42px; height: 42px; }
+.ai-assistant-avatar--large { width: 88px; height: 88px; }
+
+.ai-assistant-composer {
+  color: var(--assistant-ink);
+  background: var(--assistant-surface);
+  border: 1px solid var(--assistant-line);
+}
+
+.ai-assistant-composer:focus-within {
+  outline: 3px solid rgba(118, 151, 101, 0.24);
+  border-color: #789768;
+}
+
+.ai-assistant-composer textarea {
+  resize: vertical;
+  color: var(--assistant-ink);
+}
+
+.ai-assistant-composer textarea::placeholder { color: var(--assistant-muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-assistant-page *, .ai-assistant-page *::before, .ai-assistant-page *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}

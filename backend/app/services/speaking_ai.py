@@ -8,7 +8,7 @@ import httpx
 
 from ..config import settings
 
-PROMPT_VERSION = "speaking-coach-v1"
+PROMPT_VERSION = "english-agent-v2"
 SCORE_PROMPT_VERSION = "speaking-formative-score-v1"
 MAX_AUDIO_BYTES = 8 * 1024 * 1024
 MAX_AUDIO_SECONDS = 120

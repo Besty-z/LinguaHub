@@ -1,15 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { ArrowUp, Clock3, MessageSquarePlus, Mic, Volume2 } from "lucide-react";
 
 import { API_BASE, api, streamPost } from "../api/client";
 import MarkdownContent from "../components/MarkdownContent";
-import { loadModePreferences, preferenceKey, withoutChineseHelp, type ResponseMode } from "../lib/aiModes";
-import SpeakingScoreCard, { parseSpeakingScore, type SpeakingScore } from "../components/SpeakingScoreCard";
-import { useExamTrack } from "../lib/examTrack";
+import AiAssistantAvatar from "../components/AiAssistantAvatar";
+import "./ai-assistant.css";
 
-type Scenario = "daily" | "campus" | "travel" | "interview" | "cet_topic" | "ielts_topic" | "free";
-type ExamTrack = "CET4" | "CET6" | "IELTS";
-type Turn = { speaker: "learner" | "assistant"; content: string; input_source?: "text" | "confirmed_asr_transcript"; cacheHit?: boolean };
+type Turn = { speaker: "learner" | "assistant"; content: string; input_source?: "text" | "confirmed_asr_transcript" };
 type Session = { session_no: string; status: string };
 
 function encodePcmWav(samples: Float32Array, sampleRate: number): Blob {
@@ -57,42 +55,21 @@ async function toPcmWav(blob: Blob): Promise<Blob> {
   }
 }
 
-function englishResponse(markdown: string): string {
-  const clean = markdown.replace(/^```(?:markdown|md)?\s*|\s*```$/gi, "").trim();
-  return clean.match(/###\s*对话回应\s*([\s\S]*?)(?=\n###\s|$)/i)?.[1]?.trim() ?? "";
-}
-
 function cleanMarkdown(markdown: string): string {
   return markdown.replace(/^```(?:markdown|md)?\s*|\s*```$/gi, "").trim();
 }
 
-const SCENARIOS: { value: Scenario; label: string }[] = [
-  { value: "daily", label: "日常交流" },
-  { value: "campus", label: "校园生活" },
-  { value: "travel", label: "旅行出行" },
-  { value: "interview", label: "面试练习" },
-  { value: "cet_topic", label: "四六级话题" },
-  { value: "ielts_topic", label: "雅思口语话题" },
-  { value: "free", label: "自由话题" },
-];
+function speechableResponse(markdown: string): string {
+  const clean = cleanMarkdown(markdown);
+  const structured = clean.match(/###\s*对话回应\s*([\s\S]*?)(?=\n###\s|$)/i)?.[1];
+  return (structured ?? clean).replace(/^#{1,6}\s+/gm, "").trim();
+}
 
 export default function SpeakingAIPage() {
-  const [mode, setMode] = useState<ResponseMode>(() => loadModePreferences().mode);
-  const [chineseHelp, setChineseHelp] = useState(() => loadModePreferences().chineseHelp);
-  const [showChinese, setShowChinese] = useState(true);
-  useEffect(() => {
-    localStorage.setItem(preferenceKey(), JSON.stringify({ mode, chineseHelp }));
-  }, [mode, chineseHelp]);
-  const [scenario, setScenario] = useState<Scenario>("daily");
-  const [track, setTrack] = useExamTrack();
-  const [difficulty, setDifficulty] = useState("beginner");
-  const [topic, setTopic] = useState("");
   const [session, setSession] = useState<Session | null>(null);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [draft, setDraft] = useState("");
   const [inputSource, setInputSource] = useState<"text" | "confirmed_asr_transcript">("text");
-  const [summary, setSummary] = useState("");
-  const [score, setScore] = useState<SpeakingScore | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [recording, setRecording] = useState(false);
@@ -100,7 +77,7 @@ export default function SpeakingAIPage() {
   const [listening, setListening] = useState(false);
   const recognitionRef = useRef<{ stop: () => void; abort: () => void } | null>(null);
   const [transcribing, setTranscribing] = useState(false);
-  const [readAloud, setReadAloud] = useState(() => localStorage.getItem("speaking-ai:read-aloud") !== "false");
+  const [readAloud, setReadAloud] = useState(() => localStorage.getItem("speaking-ai:read-aloud") === "true");
   const [ttsStatus, setTtsStatus] = useState("");
   const [audioUrl, setAudioUrl] = useState("");
   const recorderRef = useRef<MediaRecorder | null>(null);
@@ -114,11 +91,13 @@ export default function SpeakingAIPage() {
   const discardRecordingRef = useRef(false);
 
   useEffect(() => {
+    window.scrollTo(0, 0);
     discardRecordingRef.current = false;
     return () => {
       if (timerRef.current) window.clearInterval(timerRef.current);
       discardRecordingRef.current = true;
       ttsControllerRef.current?.abort();
+      recognitionRef.current?.abort();
       if (recorderRef.current?.state === "recording") recorderRef.current.stop();
       mediaStreamRef.current?.getTracks().forEach((track) => track.stop());
       audioRef.current?.pause();
@@ -260,7 +239,7 @@ export default function SpeakingAIPage() {
   };
 
   const speak = async (markdown: string) => {
-    const text = englishResponse(markdown);
+    const text = speechableResponse(markdown);
     if (!readAloud || !text) return;
     setTtsStatus("正在朗读英文回应…");
     const controller = new AbortController();
@@ -287,9 +266,9 @@ export default function SpeakingAIPage() {
     }
   };
 
-  const send = async (override?: string, requestedMode: ResponseMode = mode, regenerate = false) => {
+  const send = async (override?: string, regenerate = false) => {
     const message = (override ?? draft).trim();
-    if (!message || busy || summary) return;
+    if (!message || busy) return;
     setBusy(true);
     setError("");
     setDraft("");
@@ -301,10 +280,10 @@ export default function SpeakingAIPage() {
     try {
       if (!sessionNo) {
         const created = await api.post<Session>("/api/speaking/sessions", {
-          scenario_code: scenario,
-          topic: topic.trim() || null,
-          exam_track: track,
-          difficulty,
+          scenario_code: "free",
+          topic: null,
+          exam_track: null,
+          difficulty: "intermediate",
         });
         sessionNo = created.session_no;
         setSession(created);
@@ -315,12 +294,9 @@ export default function SpeakingAIPage() {
         const snapshot = responseText;
         setTurns((items) => items.map((turn, index) => index === items.length - 1 ? { ...turn, content: snapshot } : turn));
       };
-      await streamPost(`/api/speaking/sessions/${sessionNo}/turns`, { content: message, input_source: submittedSource, response_mode: requestedMode, chinese_help: chineseHelp, regenerate }, (chunk) => {
+      await streamPost(`/api/speaking/sessions/${sessionNo}/turns`, { content: message, input_source: submittedSource, response_mode: "agent", regenerate }, (chunk) => {
         responseText += chunk;
         if (Date.now() - lastPaint >= 50) { paint(); lastPaint = Date.now(); }
-      }, (event) => {
-        const cacheHit = (event.result as { cache_hit?: boolean } | undefined)?.cache_hit === true;
-        setTurns((items) => items.map((turn, index) => index === items.length - 1 ? { ...turn, cacheHit } : turn));
       });
       setTurns((items) => items.map((turn, index) => index === items.length - 1 ? { ...turn, content: cleanMarkdown(responseText) } : turn));
       void speak(responseText);
@@ -333,144 +309,94 @@ export default function SpeakingAIPage() {
     }
   };
 
-  const finish = async () => {
-    if (!session || busy || !turns.some((turn) => turn.speaker === "learner")) return;
-    setBusy(true);
+  const startNewConversation = () => {
+    if (busy || recording || listening || transcribing) return;
+    stopSpeaking();
+    if (audioUrlRef.current) URL.revokeObjectURL(audioUrlRef.current);
+    audioUrlRef.current = "";
+    setSession(null);
+    setTurns([]);
+    setDraft("");
     setError("");
-    setSummary("");
-    try {
-      await streamPost(`/api/speaking/sessions/${session.session_no}/summary`, {}, (chunk) => {
-        setSummary((value) => value + chunk);
-      });
-      setSession({ ...session, status: "completed" });
-    } catch (reason) {
-      setSummary("");
-      setError(reason instanceof Error ? reason.message : "生成总结失败，请重试");
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const grade = async () => {
-    if (!session || session.status !== "completed" || busy) return;
-    setBusy(true);
-    setError("");
-    let raw = "";
-    try {
-      await streamPost(`/api/speaking/sessions/${session.session_no}/score`, {}, (chunk) => { raw += chunk; });
-      const parsed = parseSpeakingScore(raw);
-      if (!parsed) throw new Error("评分结果格式异常，未保存，请重新生成");
-      setScore(parsed);
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "生成口语评分失败，请重试");
-    } finally {
-      setBusy(false);
-    }
+    setTtsStatus("");
+    setAudioUrl("");
+    setInputSource("text");
   };
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">AI 口语陪练</h1>
-          <p className="mt-1 text-sm text-slate-600">默认只给译文，需要时再查看学习讲解。</p>
+    <div className="ai-assistant-page mx-auto flex min-h-[calc(100dvh-9rem)] max-w-4xl flex-col gap-4">
+      <header className="flex flex-wrap items-center justify-between gap-3 px-1">
+        <div className="flex min-w-0 items-center gap-3">
+          <AiAssistantAvatar />
+          <div className="min-w-0">
+            <h1 className="mb-0 text-xl font-bold sm:text-2xl">AI 助手</h1>
+            <p className="ai-assistant-muted mb-0 mt-0.5 text-sm">你的英语学习搭子，想到什么都可以聊</p>
+          </div>
         </div>
-        <Link className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700" to="/practice/speaking/ai/history">练习历史</Link>
+        <div className="flex items-center gap-2">
+          <Link aria-label="聊天记录" className="inline-flex items-center gap-2 rounded-xl border border-[var(--assistant-line)] px-3 py-2 text-sm font-medium hover:bg-black/5" to="/practice/speaking/ai/history"><Clock3 className="h-4 w-4" /><span className="hidden sm:inline">聊天记录</span></Link>
+          <button type="button" className="inline-flex items-center gap-2 rounded-xl bg-[#66875e] px-3 py-2 text-sm font-semibold text-white hover:bg-[#55744e] disabled:opacity-50" onClick={startNewConversation} disabled={busy || recording || listening || transcribing || (turns.length === 0 && !session)}><MessageSquarePlus className="h-4 w-4" /><span>新对话</span></button>
+        </div>
       </header>
 
-      <section className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-4">
-        <label htmlFor="ai-response-mode">回答模式</label>
-        <select id="ai-response-mode" className="rounded-lg border border-slate-300 p-2" value={mode} disabled={busy} onChange={(event) => setMode(event.target.value as ResponseMode)}>
-          <option value="concise">简洁翻译</option><option value="learning">学习讲解</option>
-        </select>
-        {mode === "learning" && <label className="flex items-center gap-2"><input type="checkbox" checked={chineseHelp} disabled={busy} onChange={(event) => setChineseHelp(event.target.checked)} />中文辅助（关闭后正文为纯英文）</label>}
-        <p className="mb-0 w-full text-xs text-slate-500">简洁翻译独立处理每次输入；重复短语可复用本人已有译文。学习讲解会结合上下文。</p>
-      </section>
-
-      {!session && (
-        <section className="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-2">
-          <label className="text-sm font-medium">练习场景
-            <select className="mt-1 block w-full rounded-lg border border-slate-300 p-2" value={scenario} onChange={(event) => setScenario(event.target.value as Scenario)}>
-              {SCENARIOS.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
-            </select>
-          </label>
-          <label className="text-sm font-medium">考试方向
-            <select className="mt-1 block w-full rounded-lg border border-slate-300 p-2" value={track} onChange={(event) => setTrack(event.target.value as ExamTrack)}>
-              <option value="CET4">大学英语四级</option><option value="CET6">大学英语六级</option><option value="IELTS">雅思</option>
-            </select>
-          </label>
-          <label className="text-sm font-medium">练习难度
-            <select className="mt-1 block w-full rounded-lg border border-slate-300 p-2" value={difficulty} onChange={(event) => setDifficulty(event.target.value)}>
-              <option value="beginner">入门</option><option value="intermediate">进阶</option><option value="advanced">挑战</option>
-            </select>
-          </label>
-          <label className="text-sm font-medium">具体话题（可选）
-            <input className="mt-1 block w-full rounded-lg border border-slate-300 p-2" maxLength={200} value={topic} onChange={(event) => setTopic(event.target.value)} placeholder="例如：介绍一次难忘的旅行" />
-          </label>
-        </section>
-      )}
-
-      <section className="min-h-64 space-y-3 rounded-xl border border-slate-200 bg-white p-4" aria-live="polite">
-        {turns.length === 0 && <p className="py-12 text-center text-sm text-slate-500">输入中文或英文开始翻译，例如：改革开放。</p>}
-        {turns.map((turn, index) => (
-          <article key={`${turn.speaker}-${index}`} className={`max-w-[92%] rounded-xl p-3 ${turn.speaker === "learner" ? "ml-auto bg-blue-50" : "bg-slate-50"}`}>
-            <p className="mb-1 text-xs font-semibold text-slate-500">{turn.speaker === "learner" ? "我" : "AI 陪练"}</p>
-            {turn.content ? <MarkdownContent content={showChinese || turn.speaker === "learner" ? turn.content : withoutChineseHelp(turn.content)} /> : <p className="mb-0 text-sm text-slate-500">正在生成… ▍</p>}
-            {turn.speaker === "assistant" && turn.content.includes("### 中文释义") && <button type="button" className="text-sm text-blue-700" onClick={() => setShowChinese((value) => !value)}>{showChinese ? "收起中文释义" : "展开中文释义"}</button>}
-            {turn.speaker === "assistant" && turn.content && <p className="mb-0 text-xs text-slate-500">{turn.cacheHit ? "已复用本人已有译文，未调用生成 API" : "AI 生成内容"}</p>}
-          </article>
-        ))}
-      </section>
-
-      {!busy && !summary && turns[turns.length - 1]?.speaker === "assistant" && <div className="flex flex-wrap gap-2">
-        <button type="button" className="rounded-lg border border-slate-300 px-3 py-2 text-sm" onClick={() => { const question = [...turns].reverse().find((turn) => turn.speaker === "learner")?.content; if (question) { setMode("learning"); void send(question, "learning"); } }}>生成学习讲解</button>
-        <button type="button" className="rounded-lg border border-slate-300 px-3 py-2 text-sm" onClick={() => { const question = [...turns].reverse().find((turn) => turn.speaker === "learner")?.content; if (question) void send(question, mode, true); }}>重新生成</button>
-      </div>}
-
-      {error && <div className="rounded-lg bg-red-50 p-3 text-sm text-red-700" role="alert">{error}</div>}
-      {summary && (
-        <section className="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
-          <h2 className="font-semibold text-emerald-900">本次练习小结</h2>
-          <MarkdownContent content={summary} />
-          {session?.status === "completed" && <p className="mb-0 text-xs text-emerald-800">已保存到练习历史</p>}
-        </section>
-      )}
-      {session?.status === "completed" && <button type="button" className="rounded-lg border border-violet-300 bg-white px-4 py-2 text-sm font-medium text-violet-800 disabled:opacity-60" disabled={busy} onClick={() => void grade()}>{busy ? "正在评分…" : score ? "重新生成评分" : "生成口语评分"}</button>}
-      {score && <SpeakingScoreCard score={score} />}
-      <p className="text-xs text-slate-500">AI 反馈仅作学习建议，不是正式考试评分。</p>
-      {!summary && (
-        <div className="space-y-2">
-          <label className="flex items-center gap-2 text-sm text-slate-700">
-            <input type="checkbox" checked={readAloud} onChange={(event) => changeReadAloud(event.target.checked)} />
-            默认朗读 AI 英文回应
-          </label>
-          {ttsStatus && <div className="flex items-center gap-2"><p className="mb-0 text-sm text-slate-600" aria-live="polite">{ttsStatus}</p>{ttsStatus.startsWith("正在朗读") && <button type="button" className="rounded-lg border border-slate-300 px-3 py-1 text-sm" onClick={stopSpeaking}>停止朗读</button>}</div>}
-          {audioUrl && <div className="flex flex-wrap items-center gap-2"><audio ref={audioRef} controls src={audioUrl} aria-label="AI 英文回应朗读" onEnded={() => setTtsStatus("朗读完成")} /><button type="button" className="rounded-lg border border-slate-300 px-3 py-2 text-sm" onClick={stopSpeaking}>停止朗读</button></div>}
-          <label className="sr-only" htmlFor="speaking-ai-message">输入中文或英文（输入英文表达亦可）</label>
-          <textarea id="speaking-ai-message" className="block w-full rounded-xl border border-slate-300 p-3" rows={3} maxLength={4000} value={draft} disabled={busy} onChange={(event) => { setDraft(event.target.value); setInputSource("text"); }} placeholder={mode === "concise" ? "输入要翻译的中文或英文…" : "用英语交流，也可以询问中文表达…"} />
-          <p className="mb-0 text-xs text-slate-500">开始录音前请知悉：录音会发送给 DeepSeek 进行语音识别；音频仅临时处理，不保存。识别文本会先放入输入框，检查并确认后再点击“发送”。</p>
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              aria-label={listening ? "停止语音识别" : "打开话筒开始说话"}
-              className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-white ${listening ? "bg-red-600" : "bg-emerald-700"}`}
-              onClick={toggleListening}
-              disabled={busy || transcribing || recording}
-            >
-              <span aria-hidden="true">{listening ? "■" : "🎤"}</span>
-              {listening ? "正在听，点此停止" : "话筒说话"}
-            </button>
-            <button type="button" aria-label={recording ? "停止录音" : "开始录音并发送音频用于转写"} className={`rounded-lg px-4 py-2 text-sm font-semibold text-white ${recording ? "bg-red-600" : "bg-violet-700"}`} onClick={recording ? stopRecording : () => void startRecording()} disabled={busy || transcribing || listening}>
-              {recording ? `停止录音（${(recordingMs / 1000).toFixed(1)} 秒）` : "开始录音"}
-            </button>
-            {transcribing && <span className="text-xs text-slate-500" role="status">正在临时处理音频并识别语音…</span>}
-          </div>
-          <div className="flex flex-wrap justify-end gap-2">
-            {session && turns.some((turn) => turn.speaker === "learner") && <button type="button" className="rounded-lg border border-slate-300 px-4 py-2 text-sm" disabled={busy} onClick={() => void finish()}>{busy ? "正在生成…" : "结束并生成小结"}</button>}
-            <button type="button" className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50" disabled={busy || !draft.trim()} onClick={() => void send()}>{busy ? "生成中…" : "发送"}</button>
-          </div>
+      <section className="ai-assistant-surface flex min-h-[520px] flex-1 flex-col overflow-hidden rounded-3xl sm:min-h-[580px]" aria-label="AI 助手聊天">
+        <div className="flex-1 space-y-5 overflow-y-auto px-4 py-5 sm:px-7 sm:py-7" aria-live="polite" aria-relevant="additions text">
+          {turns.length === 0 && (
+            <div className="mx-auto flex max-w-xl flex-col items-center py-6 text-center sm:py-11">
+              <AiAssistantAvatar size="large" />
+              <h2 className="mb-0 mt-4 text-xl font-semibold">你好，我是你的 AI 助手</h2>
+              <p className="ai-assistant-muted mb-0 mt-2 max-w-md text-sm leading-6">可以用中文或英文和我聊聊，也可以让我帮你翻译、讲解语法词汇，或一起练习表达。</p>
+              <div className="mt-6 grid w-full gap-2 text-left sm:grid-cols-2">
+                {["我们用英语聊聊周末计划吧", "帮我解释现在完成时", "这句话用英语怎么说：我正在学习", "帮我把这段英文说得更自然"].map((question) => (
+                  <button key={question} type="button" onClick={() => setDraft(question)} className="rounded-2xl border border-[var(--assistant-line)] px-4 py-3 text-sm transition hover:border-[#94ae87] hover:bg-[#f4f6ef] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#66875e]">
+                    {question}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+          {turns.map((turn, index) => (
+            <article key={`${turn.speaker}-${index}`} className={`flex items-start gap-3 ${turn.speaker === "learner" ? "justify-end" : "justify-start"}`}>
+              {turn.speaker === "assistant" && <AiAssistantAvatar />}
+              <div className={`ai-assistant-message ${turn.speaker === "learner" ? "ai-assistant-message--learner" : ""} max-w-[88%] rounded-2xl px-4 py-3 sm:max-w-[78%]`}>
+                <p className="ai-assistant-muted mb-1 text-xs font-semibold">{turn.speaker === "learner" ? "我" : "AI 助手"}</p>
+                {turn.content ? <MarkdownContent content={turn.content} /> : <p className="ai-assistant-muted mb-0 text-sm" role="status">正在思考并生成回复… ▍</p>}
+              </div>
+            </article>
+          ))}
         </div>
-      )}
+
+        {!busy && turns[turns.length - 1]?.speaker === "assistant" && <div className="px-5 pb-3 text-right"><button type="button" className="ai-assistant-muted rounded-lg border border-[var(--assistant-line)] px-3 py-1.5 text-xs" onClick={() => { const question = [...turns].reverse().find((turn) => turn.speaker === "learner")?.content; if (question) void send(question, true); }}>重新生成</button></div>}
+        {error && <div className="mx-4 mb-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800 sm:mx-7" role="alert">{error}</div>}
+        {ttsStatus && <p className="ai-assistant-muted mx-5 mb-2 text-xs" aria-live="polite">{ttsStatus}</p>}
+        {audioUrl && <audio ref={audioRef} controls src={audioUrl} aria-label="AI 助手回复朗读" className="mx-5 mb-2 max-w-[calc(100%-2.5rem)]" onEnded={() => setTtsStatus("朗读完成")} />}
+
+        <div className="border-t border-[var(--assistant-line)] p-3 sm:p-5">
+          <div className="ai-assistant-composer rounded-2xl p-2">
+            <label className="sr-only" htmlFor="ai-assistant-message">输入中文或英文消息</label>
+            <textarea id="ai-assistant-message" className="block max-h-40 min-h-[52px] w-full border-0 bg-transparent px-3 py-2 text-sm outline-none" rows={2} maxLength={4000} value={draft} disabled={busy} onChange={(event) => { setDraft(event.target.value); setInputSource("text"); }} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); void send(); } }} placeholder="输入消息，Enter 发送，Shift + Enter 换行…" />
+            <div className="flex flex-wrap items-center justify-between gap-2 px-2 pb-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <button type="button" aria-label={listening ? "停止语音识别" : "打开话筒开始说话"} className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium ${listening ? "bg-red-100 text-red-700" : "text-[#587650] hover:bg-[#edf2e9]"}`} onClick={toggleListening} disabled={busy || transcribing || recording}>
+                  <Mic className="h-4 w-4" />{listening ? "正在听，点此停止" : "话筒输入"}
+                </button>
+                <button type="button" aria-label={recording ? "停止录音" : "开始录音并发送音频用于转写"} className={`rounded-xl px-3 py-2 text-xs font-medium ${recording ? "bg-red-100 text-red-700" : "text-[#587650] hover:bg-[#edf2e9]"}`} onClick={recording ? stopRecording : () => void startRecording()} disabled={busy || transcribing || listening}>
+                  {recording ? `停止录音（${(recordingMs / 1000).toFixed(1)} 秒）` : "录音转文字"}
+                </button>
+                <label className="ai-assistant-muted inline-flex items-center gap-1.5 px-1 text-xs" title="生成回复后自动播放朗读">
+                  <input type="checkbox" checked={readAloud} onChange={(event) => changeReadAloud(event.target.checked)} />
+                  <Volume2 className="h-3.5 w-3.5" />朗读
+                </label>
+                {transcribing && <span className="ai-assistant-muted text-xs" role="status">正在临时处理音频…</span>}
+              </div>
+              <button type="button" aria-label="发送消息" className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#66875e] text-white transition hover:bg-[#55744e] disabled:cursor-not-allowed disabled:opacity-40" disabled={busy || !draft.trim()} onClick={() => void send()}>
+                {busy ? <span aria-hidden="true" className="text-sm">…</span> : <ArrowUp className="h-5 w-5" />}
+              </button>
+            </div>
+          </div>
+          <p className="ai-assistant-muted mb-0 mt-2 px-2 text-[11px] leading-5">开始录音前请知悉：录音会发送给 DeepSeek 进行识别，音频仅临时处理、不保存；识别文字会先回填，确认后才发送。</p>
+        </div>
+      </section>
     </div>
   );
 }
