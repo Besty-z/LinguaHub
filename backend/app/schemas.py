@@ -369,6 +369,8 @@ class VocabularyOut(BaseModel):
     definitions: list[str]
     examples: list[str]
     source: str
+    exam_tracks: list[str] = []
+    frequency: Literal["high", "medium", "low"] = "medium"
     saved: bool = False
     status: str | None = None
 

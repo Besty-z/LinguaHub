@@ -103,6 +103,10 @@ export interface VocabularyWord {
   definitions: string[];
   examples: string[];
   source: string;
+  /** 适用考试方向，例如 ["CET4", "CET6"] */
+  exam_tracks: ("CET4" | "CET6" | "IELTS")[];
+  /** 词频：高频 / 中频 / 低频 */
+  frequency: "high" | "medium" | "low";
   saved: boolean;
   status: "new" | "reviewing" | "mastered" | null;
 }

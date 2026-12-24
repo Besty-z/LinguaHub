@@ -1,3 +1,5 @@
+from typing import Literal
+
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import String, case, cast, or_, select
 from sqlalchemy.orm import Session
@@ -21,6 +23,8 @@ def _vocabulary_payload(
         "definitions": entry.definitions or [],
         "examples": entry.examples or [],
         "source": entry.source,
+        "exam_tracks": [item for item in (entry.exam_tracks or "").split(",") if item],
+        "frequency": entry.frequency,
         "saved": link is not None,
         "status": link.status if link else None,
     }
@@ -49,10 +53,19 @@ def _get_link(
 @router.get("/search", response_model=list[VocabularyOut], summary="单词查询")
 def search_vocabulary(
     q: str | None = Query(default=None, max_length=60),
+    exam: Literal["CET4", "CET6", "IELTS"] | None = Query(default=None),
+    frequency: Literal["high", "medium", "low"] | None = Query(default=None),
     db: Session = Depends(get_db),
     learner: Learner = Depends(get_learner),
 ) -> list[dict]:
     stmt = select(VocabularyEntry)
+    if exam:
+        stmt = stmt.where(VocabularyEntry.exam_tracks.ilike(f"%{exam}%"))
+    if frequency:
+        # 词频只对考试词库有意义：未指定考试方向时也只返回带考试标签的词
+        stmt = stmt.where(
+            VocabularyEntry.exam_tracks != "", VocabularyEntry.frequency == frequency
+        )
     keyword = (q or "").strip().lower()
     if keyword:
         like = f"%{keyword}%"

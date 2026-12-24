@@ -159,6 +159,35 @@ def _strip_pos_prefix(line: str) -> str:
     return s
 
 
+def _classify_meta(tag: str | None, bnc: str | None, frq: str | None) -> tuple[str, str]:
+    """按 ECDICT 的 tag 与 bnc/frq 排名归类考试方向与词频。
+
+    tag 形如 "cet4 cet6 ky ielts"；bnc/frq 是语料库排名（越小越高频，0 表示未知）。
+    """
+    tokens = set((tag or "").lower().split())
+    tracks = [
+        name
+        for name, key in (("CET4", "cet4"), ("CET6", "cet6"), ("IELTS", "ielts"))
+        if key in tokens
+    ]
+    ranks: list[int] = []
+    for value in (bnc, frq):
+        try:
+            rank = int(value or 0)
+        except ValueError:
+            rank = 0
+        if rank > 0:
+            ranks.append(rank)
+    rank = min(ranks) if ranks else 0
+    if rank and rank <= 3000:
+        frequency = "high"
+    elif rank and rank <= 9000:
+        frequency = "medium"
+    else:
+        frequency = "low"
+    return ",".join(tracks), frequency
+
+
 def _iter_rows(csv_path: Path, frq_min: int = 0, bnc_min: int = 0, limit: int = 0):
     """逐行读 CSV，过滤低频词，yield 清洗后的 dict"""
     with open(csv_path, encoding="utf-8") as f:
@@ -178,6 +207,7 @@ def _iter_rows(csv_path: Path, frq_min: int = 0, bnc_min: int = 0, limit: int = 
             word = (row.get("word") or "").strip()
             if not word:
                 continue
+            meta = _classify_meta(row.get("tag"), row.get("bnc"), row.get("frq"))
             definitions = _clean_list(row.get("translation"))
             pos = _extract_main_pos(definitions)
             # 无英文词性（n./v./a. 等）的短语/词条 → definition 里也不带词性前缀，显示干净
@@ -193,6 +223,8 @@ def _iter_rows(csv_path: Path, frq_min: int = 0, bnc_min: int = 0, limit: int = 
                 "definitions": definitions,
                 "examples": [],
                 "source": "ECDICT",
+                "exam_tracks": meta[0],
+                "frequency": meta[1],
             }
 
 

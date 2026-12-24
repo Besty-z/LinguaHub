@@ -42,6 +42,35 @@ def test_favorite_unknown_word_returns_404(client):
     assert response.json()["detail"] == "单词不存在"
 
 
+def test_search_filters_by_exam_and_frequency(client):
+    cet6_high = client.get(
+        "/api/vocabulary/search", params={"exam": "CET6", "frequency": "high"}
+    ).json()
+    assert cet6_high
+    assert all("CET6" in item["exam_tracks"] for item in cet6_high)
+    assert all(item["frequency"] == "high" for item in cet6_high)
+
+    ielts_low = client.get(
+        "/api/vocabulary/search", params={"exam": "IELTS", "frequency": "low"}
+    ).json()
+    assert ielts_low
+    assert all(
+        "IELTS" in item["exam_tracks"] and item["frequency"] == "low"
+        for item in ielts_low
+    )
+
+    cet4 = client.get("/api/vocabulary/search", params={"exam": "CET4"}).json()
+    assert {item["frequency"] for item in cet4} == {"high", "medium", "low"}
+
+    keyword_filtered = client.get(
+        "/api/vocabulary/search", params={"q": "a", "exam": "IELTS", "frequency": "high"}
+    ).json()
+    assert keyword_filtered
+    assert all("IELTS" in item["exam_tracks"] for item in keyword_filtered)
+
+    assert client.get("/api/vocabulary/search", params={"exam": "TOEFL"}).status_code == 422
+
+
 def test_search_by_chinese_definition(client):
     results = client.get("/api/vocabulary/search", params={"q": "可持续"}).json()
     assert any(item["lemma"] == "sustainable" for item in results)

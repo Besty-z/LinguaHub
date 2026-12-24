@@ -208,17 +208,49 @@ RESOURCES = [
     },
 ]
 
+# (单词, 音标, 词性, 释义, 例句, 适用考试, 词频)
 VOCABULARY = [
-    ("mitigate", "/ˈmɪtɪɡeɪt/", "v.", ["减轻，缓解（不良影响）"], ["The new policy aims to mitigate the impact of rising costs."]),
-    ("coherent", "/kəʊˈhɪərənt/", "adj.", ["连贯的，条理清楚的"], ["She gave a coherent explanation of the research design."]),
-    ("inevitable", "/ɪnˈevɪtəbl/", "adj.", ["不可避免的"], ["Some delay is inevitable when a project is this complex."]),
-    ("substantial", "/səbˈstænʃl/", "adj.", ["大量的；实质性的"], ["The team received substantial support from the university."]),
-    ("deteriorate", "/dɪˈtɪəriəreɪt/", "v.", ["恶化，变坏"], ["Air quality can deteriorate quickly in winter."]),
-    ("ambiguous", "/æmˈbɪɡjuəs/", "adj.", ["模棱两可的，含糊的"], ["The instructions were ambiguous, so students asked for clarification."]),
-    ("sustainable", "/səˈsteɪnəbl/", "adj.", ["可持续的"], ["The city is investing in sustainable transport."]),
-    ("reluctant", "/rɪˈlʌktənt/", "adj.", ["不情愿的，勉强的"], ["He was reluctant to speak in front of the class."]),
-    ("fluctuate", "/ˈflʌktʃueɪt/", "v.", ["波动，起伏"], ["Prices fluctuate with demand during the holiday season."]),
-    ("allocate", "/ˈæləkeɪt/", "v.", ["分配，拨给"], ["The school will allocate more time to listening practice."]),
+    ("abandon", "/əˈbændən/", "v.", ["放弃；抛弃"], ["They had to abandon the plan because of the storm."], "CET4,CET6", "high"),
+    ("benefit", "/ˈbenɪfɪt/", "n./v.", ["益处；受益"], ["Regular reading brings long-term benefits."], "CET4,CET6,IELTS", "high"),
+    ("challenge", "/ˈtʃælɪndʒ/", "n./v.", ["挑战；质疑"], ["Learning to write under time pressure is a real challenge."], "CET4,IELTS", "high"),
+    ("environment", "/ɪnˈvaɪrənmənt/", "n.", ["环境"], ["Protecting the environment requires shared effort."], "CET4,IELTS", "high"),
+    ("improve", "/ɪmˈpruːv/", "v.", ["改善，提高"], ["Daily practice will improve your listening accuracy."], "CET4,CET6", "high"),
+    ("knowledge", "/ˈnɒlɪdʒ/", "n.", ["知识"], ["Reading widely builds background knowledge."], "CET4", "high"),
+    ("opportunity", "/ˌɒpəˈtjuːnəti/", "n.", ["机会"], ["The exchange programme offers a rare opportunity."], "CET4,IELTS", "high"),
+    ("require", "/rɪˈkwaɪə/", "v.", ["需要；要求"], ["The task requires careful planning."], "CET4,CET6", "high"),
+    ("solution", "/səˈluːʃn/", "n.", ["解决办法"], ["We need a practical solution to the traffic problem."], "CET4", "high"),
+    ("participate", "/pɑːˈtɪsɪpeɪt/", "v.", ["参与"], ["All students are encouraged to participate in the debate."], "CET4", "medium"),
+    ("efficient", "/ɪˈfɪʃnt/", "adj.", ["高效的"], ["A clear schedule makes revision more efficient."], "CET4,CET6", "medium"),
+    ("purchase", "/ˈpɜːtʃəs/", "v./n.", ["购买"], ["She decided to purchase the digital edition."], "CET4", "medium"),
+    ("schedule", "/ˈʃedjuːl/", "n./v.", ["日程；安排"], ["Keep a weekly schedule for vocabulary review."], "CET4", "medium"),
+    ("dramatic", "/drəˈmætɪk/", "adj.", ["急剧的；戏剧性的"], ["There was a dramatic drop in paper sales."], "CET4,IELTS", "medium"),
+    ("compensate", "/ˈkɒmpenseɪt/", "v.", ["补偿，弥补"], ["Extra practice can compensate for a late start."], "CET4", "low"),
+    ("accommodate", "/əˈkɒmədeɪt/", "v.", ["容纳；适应"], ["The library can accommodate 300 readers."], "CET4", "low"),
+    ("mitigate", "/ˈmɪtɪɡeɪt/", "v.", ["减轻，缓解（不良影响）"], ["The new policy aims to mitigate the impact of rising costs."], "CET6,IELTS", "medium"),
+    ("coherent", "/kəʊˈhɪərənt/", "adj.", ["连贯的，条理清楚的"], ["She gave a coherent explanation of the research design."], "CET6,IELTS", "medium"),
+    ("inevitable", "/ɪnˈevɪtəbl/", "adj.", ["不可避免的"], ["Some delay is inevitable when a project is this complex."], "CET6", "high"),
+    ("substantial", "/səbˈstænʃl/", "adj.", ["大量的；实质性的"], ["The team received substantial support from the university."], "CET6,IELTS", "medium"),
+    ("deteriorate", "/dɪˈtɪəriəreɪt/", "v.", ["恶化，变坏"], ["Air quality can deteriorate quickly in winter."], "CET6,IELTS", "low"),
+    ("ambiguous", "/æmˈbɪɡjuəs/", "adj.", ["模棱两可的，含糊的"], ["The instructions were ambiguous, so students asked for clarification."], "CET6", "medium"),
+    ("sustainable", "/səˈsteɪnəbl/", "adj.", ["可持续的"], ["The city is investing in sustainable transport."], "CET6,IELTS", "high"),
+    ("reluctant", "/rɪˈlʌktənt/", "adj.", ["不情愿的，勉强的"], ["He was reluctant to speak in front of the class."], "CET6", "medium"),
+    ("fluctuate", "/ˈflʌktʃueɪt/", "v.", ["波动，起伏"], ["Prices fluctuate with demand during the holiday season."], "CET6", "medium"),
+    ("allocate", "/ˈæləkeɪt/", "v.", ["分配，拨给"], ["The school will allocate more time to listening practice."], "CET6,IELTS", "medium"),
+    ("comprehensive", "/ˌkɒmprɪˈhensɪv/", "adj.", ["全面的"], ["The report gives a comprehensive review of the data."], "CET6", "high"),
+    ("undermine", "/ˌʌndəˈmaɪn/", "v.", ["削弱，损害"], ["Constant noise can undermine concentration."], "CET6", "high"),
+    ("integrate", "/ˈɪntɪɡreɪt/", "v.", ["整合，融入"], ["Good notes integrate ideas from several sources."], "CET6", "high"),
+    ("perspective", "/pəˈspektɪv/", "n.", ["视角，观点"], ["The article offers a fresh perspective on urban life."], "CET6,IELTS", "high"),
+    ("controversy", "/ˈkɒntrəvɜːsi/", "n.", ["争议"], ["The new policy sparked controversy among parents."], "CET6", "medium"),
+    ("diminish", "/dɪˈmɪnɪʃ/", "v.", ["减少，减弱"], ["Interest in the topic did not diminish over time."], "CET6", "medium"),
+    ("ubiquitous", "/juːˈbɪkwɪtəs/", "adj.", ["无处不在的"], ["Smartphones are ubiquitous in modern classrooms."], "CET6,IELTS", "low"),
+    ("pragmatic", "/præɡˈmætɪk/", "adj.", ["务实的"], ["She took a pragmatic approach to the problem."], "CET6,IELTS", "low"),
+    ("reconcile", "/ˈrekənsaɪl/", "v.", ["调和；使和解"], ["It is hard to reconcile work and study."], "CET6,IELTS", "low"),
+    ("inherent", "/ɪnˈhɪərənt/", "adj.", ["固有的，内在的"], ["Every method has its inherent limitations."], "CET6,IELTS", "low"),
+    ("significant", "/sɪɡˈnɪfɪkənt/", "adj.", ["显著的；重要的"], ["There was a significant rise in online learning."], "CET6,IELTS", "high"),
+    ("trend", "/trend/", "n.", ["趋势"], ["The chart shows an upward trend in spending."], "CET6,IELTS", "high"),
+    ("impact", "/ˈɪmpækt/", "n./v.", ["影响；冲击"], ["Social media has a strong impact on teenagers."], "CET6,IELTS", "high"),
+    ("consume", "/kənˈsjuːm/", "v.", ["消耗；消费"], ["Older appliances consume more electricity."], "CET6,IELTS", "high"),
+    ("approach", "/əˈprəʊtʃ/", "n./v.", ["方法；接近"], ["This approach works well for exam writing."], "CET4,CET6,IELTS", "high"),
 ]
 
 
@@ -1319,7 +1351,7 @@ def seed(db: Session, media_dir: Path | None = None, reset: bool = False) -> dic
     for key, data in zip(keys, RESOURCES):
         resources[key] = _add_resource(db, data)
 
-    for lemma, phonetic, part_of_speech, definitions, examples in VOCABULARY:
+    for lemma, phonetic, part_of_speech, definitions, examples, exam_tracks, frequency in VOCABULARY:
         db.add(
             VocabularyEntry(
                 vocabulary_no=next_business_no(db, "VOC"),
@@ -1329,6 +1361,8 @@ def seed(db: Session, media_dir: Path | None = None, reset: bool = False) -> dic
                 definitions=definitions,
                 examples=examples,
                 source="LinguaHub 自编示例词条",
+                exam_tracks=exam_tracks,
+                frequency=frequency,
             )
         )
     db.flush()

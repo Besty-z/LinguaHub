@@ -355,6 +355,10 @@ class VocabularyEntry(TimestampMixin, Base):
     definitions: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
     examples: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
     source: Mapped[str] = mapped_column(String(120), nullable=False)
+    # 适用考试方向，逗号分隔：CET4,CET6,IELTS
+    exam_tracks: Mapped[str] = mapped_column(String(40), nullable=False, default="")
+    # 词频：high / medium / low
+    frequency: Mapped[str] = mapped_column(String(8), nullable=False, default="medium")
 
 
 class LearnerVocabulary(TimestampMixin, Base):
