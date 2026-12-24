@@ -1,18 +1,24 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
-import { Pencil } from 'lucide-react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Pencil, Trash2 } from 'lucide-react'
 import Card from '../components/Card'
 import { t } from '../i18n'
 import { getPlanApi } from '../plans/api'
+import { usePlanContext } from '../plans/context'
 import { examLabel, skillLabel } from '../plans/mapper'
 import type { Plan, TodayTask } from '../plans/types'
 
 export default function PlanDetailPage() {
   const { planNo } = useParams<{ planNo: string }>()
+  const navigate = useNavigate()
+  const { deletePlan } = usePlanContext()
   const [plan, setPlan] = useState<Plan | null>(null)
   const [activities, setActivities] = useState<TodayTask[]>([])
   const [loading, setLoading] = useState(true)
   const [notFound, setNotFound] = useState(false)
+  const [confirming, setConfirming] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
 
   useEffect(() => {
     let active = true
@@ -66,6 +72,19 @@ export default function PlanDetailPage() {
     return [...grouped.entries()].sort((a, b) => a[0] - b[0])
   }, [activities])
 
+  const handleDelete = useCallback(async () => {
+    if (!planNo) return
+    setDeleting(true)
+    setDeleteError(null)
+    try {
+      await deletePlan(planNo)
+      navigate('/')
+    } catch {
+      setDeleteError(t('plan.deleteError'))
+      setDeleting(false)
+    }
+  }, [deletePlan, navigate, planNo])
+
   if (loading) {
     return (
       <div className="py-20 text-center text-gray-500">
@@ -94,16 +113,63 @@ export default function PlanDetailPage() {
 
   return (
     <div className="space-y-6">
-      <header className="flex items-center justify-between">
+      <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold text-gray-900">{t('plan.detail.title')}</h1>
-        <Link
-          to={`/plans/${plan.planNo}/edit`}
-          className="btn-ghost inline-flex items-center gap-1"
-        >
-          <Pencil size={14} />
-          {t('plan.editLabel')}
-        </Link>
+        <div className="flex items-center gap-2">
+          <Link
+            to={`/plans/${plan.planNo}/edit`}
+            className="btn-ghost inline-flex items-center gap-1"
+          >
+            <Pencil size={14} />
+            {t('plan.editLabel')}
+          </Link>
+          <button
+            type="button"
+            className="btn-ghost inline-flex items-center gap-1 hover:border-red-400 hover:text-red-600"
+            onClick={() => {
+              setConfirming(true)
+              setDeleteError(null)
+            }}
+          >
+            <Trash2 size={14} />
+            {t('plan.delete')}
+          </button>
+        </div>
       </header>
+
+      {confirming && (
+        <div
+          role="alertdialog"
+          aria-label={t('plan.delete')}
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+        >
+          <span>{t('plan.deleteConfirm')}</span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              className="btn-ghost border-red-300 bg-white text-red-600 hover:border-red-400 hover:text-red-700"
+              onClick={() => void handleDelete()}
+              disabled={deleting}
+            >
+              {t('plan.deleteConfirmYes')}
+            </button>
+            <button
+              type="button"
+              className="btn-ghost"
+              onClick={() => setConfirming(false)}
+              disabled={deleting}
+            >
+              {t('plan.deleteCancel')}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {deleteError && (
+        <p role="alert" className="text-sm text-red-600">
+          {deleteError}
+        </p>
+      )}
 
       <Card title={t('plan.overview')}>
         <dl className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">

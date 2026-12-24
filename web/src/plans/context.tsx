@@ -8,6 +8,8 @@ interface PlanContextValue {
   refresh: () => Promise<void>
   createPlan: (input: PlanInput) => Promise<Plan>
   updatePlan: (planNo: string, patch: Partial<PlanInput>) => Promise<Plan | null>
+  /** 删除计划及其排期 */
+  deletePlan: (planNo: string) => Promise<void>
   completeTask: (task: TodayTask) => Promise<void>
   /** 跳过任务并记录原因 */
   skipTask: (task: TodayTask, reason: string) => Promise<void>
@@ -56,6 +58,14 @@ export function PlanProvider({ children }: { children: ReactNode }) {
       const plan = await api.update(planNo, patch)
       await refresh()
       return plan
+    },
+    [api, refresh],
+  )
+
+  const deletePlan = useCallback(
+    async (planNo: string): Promise<void> => {
+      await api.remove(planNo)
+      await refresh()
     },
     [api, refresh],
   )
@@ -117,6 +127,7 @@ export function PlanProvider({ children }: { children: ReactNode }) {
       refresh,
       createPlan,
       updatePlan,
+      deletePlan,
       completeTask,
       skipTask,
       postponeTask,
@@ -128,6 +139,7 @@ export function PlanProvider({ children }: { children: ReactNode }) {
       refresh,
       createPlan,
       updatePlan,
+      deletePlan,
       completeTask,
       skipTask,
       postponeTask,

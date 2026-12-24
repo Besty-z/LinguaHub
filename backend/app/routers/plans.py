@@ -1,7 +1,7 @@
 from datetime import date, timedelta
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session, selectinload
 
@@ -201,6 +201,24 @@ def update_plan(
     db.commit()
     db.refresh(plan)
     return _plan_payload(plan)
+
+
+@router.delete(
+    "/plans/{plan_no}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="删除学习计划",
+)
+def delete_plan(
+    plan_no: str,
+    db: Session = Depends(get_db),
+    learner: Learner = Depends(get_learner),
+) -> Response:
+    """删除本人计划及其排期；练习成绩等学习成果不受影响。"""
+    plan = _owned_plan(db, learner, plan_no)
+    db.execute(delete(PlanActivity).where(PlanActivity.plan_id == plan.id))
+    db.delete(plan)
+    db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.post("/plans/{plan_no}/generate", response_model=list[PlanActivityOut])

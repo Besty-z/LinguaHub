@@ -147,6 +147,12 @@ export function createFixtureApi(): PlanApi {
       return updated
     },
 
+    async remove(planNo: string): Promise<void> {
+      const plans = readPlans().filter((plan) => plan.planNo !== planNo)
+      writePlans(plans)
+      localStorage.removeItem(doneKey(planNo))
+    },
+
     async overview(): Promise<Overview> {
       return overviewFrom(readPlans())
     },

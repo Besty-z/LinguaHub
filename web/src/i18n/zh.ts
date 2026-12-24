@@ -48,6 +48,18 @@ export const zh = {
     submit: '保存计划',
     cancel: '取消',
     editLabel: '修改设置',
+    delete: '删除计划',
+    deleteConfirm: '删除后不可恢复（练习记录仍会保留），确定删除这个计划吗？',
+    deleteConfirmYes: '确定删除',
+    deleteCancel: '先不删',
+    deleteError: '删除失败，请稍后重试',
+    newHint: '可以手动填写，也可以点「语音输入」直接说出考试方向、目标分、每天时长和周期。',
+    voiceInput: '语音输入',
+    voiceListening: '正在听，请说出计划…',
+    voiceHint: '例如：雅思，目标六点五分，每天一小时，八周',
+    voiceHeard: '听到',
+    voiceUnsupported: '当前浏览器不支持语音输入，请手动填写',
+    voiceError: '没听清，请再说一次',
     createdAt: '创建时间',
     planNo: '计划编号',
     overview: '计划概览',
@@ -110,6 +122,18 @@ export type ZhKey =
   | 'plan.submit'
   | 'plan.cancel'
   | 'plan.editLabel'
+  | 'plan.delete'
+  | 'plan.deleteConfirm'
+  | 'plan.deleteConfirmYes'
+  | 'plan.deleteCancel'
+  | 'plan.deleteError'
+  | 'plan.newHint'
+  | 'plan.voiceInput'
+  | 'plan.voiceListening'
+  | 'plan.voiceHint'
+  | 'plan.voiceHeard'
+  | 'plan.voiceUnsupported'
+  | 'plan.voiceError'
   | 'plan.createdAt'
   | 'plan.planNo'
   | 'plan.overview'

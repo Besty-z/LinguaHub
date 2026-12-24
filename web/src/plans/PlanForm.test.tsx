@@ -38,4 +38,13 @@ describe('PlanForm 基础组件接入', () => {
       dailyMinutes: 60,
     })
   })
+
+  test('浏览器不支持语音输入时给出降级提示', async () => {
+    const user = userEvent.setup()
+    render(<PlanForm submitLabel="保存计划" onSubmit={vi.fn()} />)
+
+    await user.click(screen.getByRole('button', { name: '语音输入' }))
+
+    expect(await screen.findByRole('status')).toHaveTextContent('当前浏览器不支持语音输入')
+  })
 })

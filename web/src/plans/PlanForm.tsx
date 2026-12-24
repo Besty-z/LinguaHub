@@ -1,8 +1,10 @@
 import { useState } from 'react'
+import { Mic } from 'lucide-react'
 import { t } from '../i18n'
 import { EXAM_TRACKS, examLabel, examScoreRange } from './mapper'
 import type { ExamTrack, PlanInput } from './types'
 import { hasErrors, validatePlanInput, type PlanErrors } from './validation'
+import { listenPlanSpeech, parsePlanSpeech } from './voice'
 import { Button } from '../components/ui/button'
 import { Input } from '../components/ui/input'
 import { Label } from '../components/ui/label'
@@ -25,12 +27,35 @@ export default function PlanForm({ initial, submitLabel, onSubmit }: PlanFormPro
   const [form, setForm] = useState<PlanInput>({ ...defaultInput, ...initial })
   const [errors, setErrors] = useState<PlanErrors>({})
   const [submitting, setSubmitting] = useState(false)
+  const [listening, setListening] = useState(false)
+  const [heard, setHeard] = useState('')
+  const [voiceMsg, setVoiceMsg] = useState('')
 
   const range = examScoreRange(form.exam)
 
   function setField<K extends keyof PlanInput>(key: K, value: PlanInput[K]): void {
     setForm((prev) => ({ ...prev, [key]: value }))
     setErrors((prev) => ({ ...prev, [key]: undefined }))
+  }
+
+  function startVoice(): void {
+    setVoiceMsg('')
+    setHeard('')
+    setListening(true)
+    const started = listenPlanSpeech({
+      onResult: (transcript) => {
+        setHeard(transcript)
+        const parsed = parsePlanSpeech(transcript)
+        setForm((prev) => ({ ...prev, ...parsed }))
+        setErrors({})
+      },
+      onError: () => setVoiceMsg(t('plan.voiceError')),
+      onEnd: () => setListening(false),
+    })
+    if (!started) {
+      setListening(false)
+      setVoiceMsg(t('plan.voiceUnsupported'))
+    }
   }
 
   async function handleSubmit(e: React.FormEvent): Promise<void> {
@@ -50,6 +75,32 @@ export default function PlanForm({ initial, submitLabel, onSubmit }: PlanFormPro
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
+      <div className="rounded-xl border border-dashed border-brand-300 bg-brand-50/40 p-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={startVoice}
+            disabled={listening}
+            aria-pressed={listening}
+          >
+            <Mic size={14} />
+            {listening ? t('plan.voiceListening') : t('plan.voiceInput')}
+          </Button>
+          <span className="text-xs text-gray-500">{t('plan.voiceHint')}</span>
+        </div>
+        {heard && (
+          <p className="mt-2 text-xs text-gray-600">
+            {t('plan.voiceHeard')}「{heard}」
+          </p>
+        )}
+        {voiceMsg && (
+          <p role="status" className="mt-2 text-xs text-amber-600">
+            {voiceMsg}
+          </p>
+        )}
+      </div>
+
       <div>
         <Label className="mb-2 block">{t('plan.exam')}</Label>
         <div className="grid grid-cols-3 gap-3">

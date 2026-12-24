@@ -25,6 +25,7 @@ export default function PlanNewPage() {
     <div className="space-y-6">
       <header>
         <h1 className="text-2xl font-bold text-gray-900">{t('plan.new.title')}</h1>
+        <p className="mt-2 text-sm text-gray-500">{t('plan.newHint')}</p>
       </header>
       <Card>
         <PlanForm initial={{}} submitLabel={t('plan.submit')} onSubmit={handleSubmit} />

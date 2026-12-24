@@ -198,6 +198,41 @@ def test_overdue_tasks_can_be_postponed_or_skipped(client, db_session):
     assert rows[1].activity_no in {item["id"] for item in overview_after["todayTasks"]}
 
 
+def test_delete_plan_removes_activities(client, db_session):
+    from app.models import LearningPlan, PlanActivity
+
+    created = client.post(
+        "/api/plans",
+        json={
+            "exam": "CET6",
+            "startLevel": "四级基础",
+            "targetScore": 500,
+            "weeks": 1,
+            "dailyMinutes": 45,
+        },
+    )
+    assert created.status_code == 201
+    plan_no = created.json()["planNo"]
+
+    plan = db_session.query(LearningPlan).filter(LearningPlan.plan_no == plan_no).one()
+    plan_id = plan.id
+    assert (
+        db_session.query(PlanActivity).filter(PlanActivity.plan_id == plan_id).count() > 0
+    )
+
+    removed = client.delete(f"/api/plans/{plan_no}")
+    assert removed.status_code == 204
+
+    assert client.get(f"/api/plans/{plan_no}").status_code == 404
+    assert client.get(f"/api/plans/{plan_no}/activities").status_code == 404
+    assert plan_no not in {item["planNo"] for item in client.get("/api/plans").json()}
+    db_session.expire_all()
+    assert (
+        db_session.query(PlanActivity).filter(PlanActivity.plan_id == plan_id).count() == 0
+    )
+    assert client.delete(f"/api/plans/{plan_no}").status_code == 404
+
+
 def test_plan_score_validation_returns_chinese_error(client):
     response = client.post(
         "/api/plans",

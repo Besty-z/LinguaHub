@@ -62,6 +62,14 @@ export function createHttpApi(baseUrl: string): PlanApi {
       return parseBody<Plan>(res)
     },
 
+    async remove(planNo: string): Promise<void> {
+      const res = await fetch(url(`/api/plans/${encodeURIComponent(planNo)}`), {
+        method: 'DELETE',
+        headers: headers(),
+      })
+      if (!res.ok && res.status !== 404) throw new Error(`HTTP ${res.status}`)
+    },
+
     async overview(): Promise<Overview> {
       const res = await fetch(url('/api/overview'), { headers: headers() })
       return parseBody<Overview>(res)

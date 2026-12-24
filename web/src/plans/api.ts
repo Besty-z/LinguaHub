@@ -7,6 +7,8 @@ export interface PlanApi {
   get(planNo: string): Promise<Plan | null>
   create(input: PlanInput): Promise<Plan>
   update(planNo: string, patch: Partial<PlanInput>): Promise<Plan | null>
+  /** 删除计划及其排期 */
+  remove(planNo: string): Promise<void>
   overview(): Promise<Overview>
   activities(planNo: string): Promise<TodayTask[]>
   completeActivity(planNo: string, activityNo: string): Promise<void>
