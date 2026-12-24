@@ -123,9 +123,9 @@ body {
 }
 
 
-/* 树图使用透明背景 PNG，浅色纸底已抠除；夜间不再叠加整体发光 */
+/* 树图使用透明背景 PNG，浅色纸底已抠除；夜间压暗去饱和，避免纸色晕染发亮像自发光 */
 :root[data-theme='dark'] .home-tree-art {
-  filter: none;
+  filter: brightness(0.38) saturate(0.72);
   mix-blend-mode: normal;
 }
 
