@@ -61,6 +61,15 @@ export interface ActivityPatch {
   status?: ActivityStatus
   reason?: string
   scheduledDate?: string
+  /** 自定义学习内容：改标题或换技能 */
+  title?: string
+  skill?: SkillType
+}
+
+export interface ActivityInput {
+  title: string
+  skill: SkillType
+  scheduledDate?: string | null
 }
 
 export interface Overview {

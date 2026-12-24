@@ -1,4 +1,13 @@
-import type { ActivityPatch, Overview, Plan, PlanInput, SkillProgress, TodayTask, TrimSummary } from './types'
+import type {
+  ActivityInput,
+  ActivityPatch,
+  Overview,
+  Plan,
+  PlanInput,
+  SkillProgress,
+  TodayTask,
+  TrimSummary,
+} from './types'
 import { planStorageKey, nextPlanNo } from './planNo'
 import { SKILL_TYPES } from './mapper'
 import { buildWeekSchedule } from './schedule'
@@ -51,6 +60,53 @@ function readDone(planNo: string): string[] {
 
 function writeDone(planNo: string, ids: string[]): void {
   localStorage.setItem(doneKey(planNo), JSON.stringify(ids))
+}
+
+// 离线模式下自定义/修改/删除的学习内容
+interface ActivityOverride {
+  custom: TodayTask[]
+  removed: string[]
+  patches: Record<string, Partial<TodayTask>>
+}
+
+function overrideKey(planNo: string): string {
+  return `${planStorageKey()}:acts:${planNo}`
+}
+
+function readOverride(planNo: string): ActivityOverride {
+  try {
+    const raw = localStorage.getItem(overrideKey(planNo))
+    const parsed = raw ? JSON.parse(raw) : null
+    if (!parsed || typeof parsed !== 'object') {
+      return { custom: [], removed: [], patches: {} }
+    }
+    return {
+      custom: Array.isArray(parsed.custom) ? parsed.custom : [],
+      removed: Array.isArray(parsed.removed) ? parsed.removed : [],
+      patches: parsed.patches ?? {},
+    }
+  } catch {
+    return { custom: [], removed: [], patches: {} }
+  }
+}
+
+function writeOverride(planNo: string, data: ActivityOverride): void {
+  localStorage.setItem(overrideKey(planNo), JSON.stringify(data))
+}
+
+function applyPatch(task: TodayTask, patch: ActivityPatch): TodayTask {
+  const next: TodayTask = { ...task }
+  if (patch.title !== undefined) next.title = patch.title
+  if (patch.skill !== undefined) next.skill = patch.skill
+  if (patch.scheduledDate !== undefined) next.scheduledDate = patch.scheduledDate
+  if (patch.reason !== undefined) next.skipReason = patch.reason
+  if (patch.status !== undefined) {
+    next.status = patch.status
+    next.done = patch.status === 'completed' ? true : task.done
+    next.completionSource = patch.status === 'completed' ? 'manual' : null
+    if (patch.status === 'completed') next.achieved = false
+  }
+  return next
 }
 
 function fixtureActivities(plan: Plan): TodayTask[] {
@@ -151,6 +207,7 @@ export function createFixtureApi(): PlanApi {
       const plans = readPlans().filter((plan) => plan.planNo !== planNo)
       writePlans(plans)
       localStorage.removeItem(doneKey(planNo))
+      localStorage.removeItem(overrideKey(planNo))
     },
 
     async overview(): Promise<Overview> {
@@ -159,7 +216,12 @@ export function createFixtureApi(): PlanApi {
 
     async activities(planNo: string): Promise<TodayTask[]> {
       const plan = readPlans().find((p) => p.planNo === planNo)
-      return plan ? fixtureActivities(plan) : []
+      if (!plan) return []
+      const override = readOverride(planNo)
+      const base = fixtureActivities(plan)
+        .filter((task) => !override.removed.includes(task.id))
+        .map((task) => (override.patches[task.id] ? { ...task, ...override.patches[task.id] } : task))
+      return [...base, ...override.custom]
     },
 
     async completeActivity(planNo: string, activityNo: string): Promise<void> {
@@ -177,17 +239,68 @@ export function createFixtureApi(): PlanApi {
         if (!finished.includes(activityNo)) writeDone(planNo, [...finished, activityNo])
       }
       const plan = readPlans().find((item) => item.planNo === planNo)
-      const task = plan
-        ? fixtureActivities(plan).find((item) => item.id === activityNo)
-        : undefined
-      return {
-        ...(task ?? { id: activityNo, title: '计划任务', skill: 'READING' as const, done: false }),
-        done: patch.status === 'completed' ? true : task?.done ?? false,
-        status: patch.status ?? task?.status ?? 'pending',
-        completionSource: patch.status === 'completed' ? 'manual' : task?.completionSource ?? null,
-        achieved: patch.status === 'completed' ? false : task?.achieved ?? false,
-        scheduledDate: patch.scheduledDate ?? task?.scheduledDate ?? null,
+      const override = readOverride(planNo)
+      const customIndex = override.custom.findIndex((item) => item.id === activityNo)
+      if (customIndex >= 0) {
+        override.custom[customIndex] = applyPatch(override.custom[customIndex], patch)
+      } else if (Object.keys(patch).length > 0) {
+        const baseTask = plan
+          ? fixtureActivities(plan).find((item) => item.id === activityNo)
+          : undefined
+        const current = {
+          ...(baseTask ?? { id: activityNo, title: '计划任务', skill: 'READING' as const, done: false }),
+          ...override.patches[activityNo],
+        }
+        override.patches[activityNo] = applyPatch(current, patch)
       }
+      writeOverride(planNo, override)
+
+      const merged: TodayTask[] = plan
+        ? [
+            ...fixtureActivities(plan)
+              .filter((task) => !override.removed.includes(task.id))
+              .map((task) =>
+                override.patches[task.id] ? { ...task, ...override.patches[task.id] } : task,
+              ),
+            ...override.custom,
+          ]
+        : override.custom
+      return (
+        merged.find((item) => item.id === activityNo) ?? {
+          id: activityNo,
+          title: '计划任务',
+          skill: 'READING' as const,
+          done: patch.status === 'completed',
+          status: patch.status ?? 'pending',
+          scheduledDate: patch.scheduledDate ?? null,
+        }
+      )
+    },
+
+    async createActivity(planNo: string, input: ActivityInput): Promise<TodayTask> {
+      const plan = readPlans().find((item) => item.planNo === planNo)
+      const override = readOverride(planNo)
+      const task = guideTask(
+        {
+          id: `C-${Date.now()}`,
+          title: input.title.trim(),
+          skill: input.skill,
+          done: false,
+        },
+        plan?.exam ?? 'CET4',
+        { scheduledDate: input.scheduledDate ?? todayKey() },
+      )
+      override.custom.push(task)
+      writeOverride(planNo, override)
+      return task
+    },
+
+    async removeActivity(planNo: string, activityNo: string): Promise<void> {
+      const override = readOverride(planNo)
+      override.custom = override.custom.filter((item) => item.id !== activityNo)
+      if (!override.removed.includes(activityNo)) override.removed.push(activityNo)
+      delete override.patches[activityNo]
+      writeOverride(planNo, override)
     },
 
     async trimToday(_planNo: string, minutes: number): Promise<TrimSummary> {

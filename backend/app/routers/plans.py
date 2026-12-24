@@ -308,10 +308,19 @@ def update_activity(
             # 重新打开 / 跳过时清除完成与达标状态
             activity.completion_source = None
             activity.achieved = False
+    if payload.title is not None:
+        title = payload.title.strip()
+        if not title:
+            raise HTTPException(status_code=422, detail="学习内容标题不能为空")
+        activity.title = title
+    if payload.skill is not None:
+        activity.skill_type = SKILL_FROM_API[payload.skill]
     if payload.scheduledDate is not None:
         # 顺延只要求不早于计划起始日，允许把逾期任务挪回今天
         if payload.scheduledDate < plan.start_date:
             raise HTTPException(status_code=422, detail="活动日期不能早于计划开始日期")
+        if payload.scheduledDate > plan.end_date:
+            raise HTTPException(status_code=422, detail="活动日期必须位于学习计划周期内")
         activity.scheduled_date = payload.scheduledDate
         if activity.status == "skipped":
             activity.status = "pending"
@@ -327,6 +336,30 @@ def update_activity(
     db.commit()
     db.refresh(activity)
     return _activity_payload(activity, db, learner, plan)
+
+
+@router.delete(
+    "/plans/{plan_no}/activities/{activity_no}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="删除计划中的学习内容",
+)
+def delete_activity(
+    plan_no: str,
+    activity_no: str,
+    db: Session = Depends(get_db),
+    learner: Learner = Depends(get_learner),
+) -> Response:
+    plan = _owned_plan(db, learner, plan_no)
+    activity = db.execute(
+        select(PlanActivity).where(
+            PlanActivity.plan_id == plan.id, PlanActivity.activity_no == activity_no
+        )
+    ).scalar_one_or_none()
+    if activity is None:
+        raise HTTPException(status_code=404, detail="计划活动不存在")
+    db.delete(activity)
+    db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.post(

@@ -147,6 +147,42 @@ describe('Fixture PlanApi', () => {
     expect(after.filter((item) => item.done)).toHaveLength(1)
   })
 
+  test('fixture：可以自定义、修改、删除学习内容', async () => {
+    const plan = await api.create({
+      exam: 'CET6',
+      startLevel: '500',
+      targetScore: 580,
+      weeks: 1,
+      dailyMinutes: 60,
+    })
+    const created = await api.createActivity(plan.planNo, {
+      title: '背 30 个六级高频词',
+      skill: 'VOCABULARY',
+      scheduledDate: '2026-12-24',
+    })
+    expect(created.title).toBe('背 30 个六级高频词')
+    const listed = await api.activities(plan.planNo)
+    expect(listed.some((item) => item.id === created.id)).toBe(true)
+
+    const updated = await api.updateActivity(plan.planNo, created.id, {
+      title: '背 20 个六级高频词',
+      skill: 'READING',
+    })
+    expect(updated.title).toBe('背 20 个六级高频词')
+    expect(updated.skill).toBe('READING')
+
+    const systemTask = listed.find((item) => item.id !== created.id)!
+    const editedSystem = await api.updateActivity(plan.planNo, systemTask.id, {
+      title: '我的听力练习',
+    })
+    expect(editedSystem.title).toBe('我的听力练习')
+
+    await api.removeActivity(plan.planNo, systemTask.id)
+    expect((await api.activities(plan.planNo)).some((item) => item.id === systemTask.id)).toBe(
+      false,
+    )
+  })
+
   test('同一浏览器不同登录账号的计划互相隔离', async () => {
     const setAccount = (account: string, learnerNo: string) => {
       localStorage.setItem('linguahub:session', JSON.stringify({ account, learnerNo }))

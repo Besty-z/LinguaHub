@@ -205,6 +205,9 @@ class PlanActivityStatusIn(BaseModel):
     reason: str | None = Field(default=None, max_length=200)
     # 顺延：把未完成任务改到新的日期
     scheduledDate: date | None = None
+    # 自定义学习内容：改标题或换技能
+    title: str | None = Field(default=None, max_length=120)
+    skill: Literal["LISTENING", "SPEAKING", "READING", "WRITING", "VOCABULARY"] | None = None
 
 
 class PlanTrimTodayIn(BaseModel):

@@ -64,6 +64,23 @@ export const zh = {
     planNo: '计划编号',
     overview: '计划概览',
     weekSchedule: '周安排',
+    scheduleHint: '可以直接改标题、换技能、挪日期，也能删掉系统安排，或添加自己的学习内容。',
+    addContent: '添加学习内容',
+    add: '添加',
+    saveItem: '保存',
+    contentTitle: '学习内容',
+    contentTitlePlaceholder: '例如：精听 1 篇六级听力',
+    contentDate: '日期',
+    skill: '技能',
+    editItem: '修改',
+    deleteItem: '删除',
+    itemDeleteConfirm: '删除这条？',
+    confirmDeleteItem: '确认删除',
+    itemTitleRequired: '请填写学习内容',
+    itemSaveError: '保存失败，请检查日期是否在计划周期内',
+    itemAddError: '添加失败，请检查填写内容',
+    itemDeleteError: '删除失败，请稍后重试',
+    emptySchedule: '这个计划暂时没有安排，可以点「添加学习内容」自己安排，或直接进入练习页开始。',
     back: '返回首页',
     notFound: '未找到该计划',
     loading: '加载中…',
@@ -138,6 +155,23 @@ export type ZhKey =
   | 'plan.planNo'
   | 'plan.overview'
   | 'plan.weekSchedule'
+  | 'plan.scheduleHint'
+  | 'plan.addContent'
+  | 'plan.add'
+  | 'plan.saveItem'
+  | 'plan.contentTitle'
+  | 'plan.contentTitlePlaceholder'
+  | 'plan.contentDate'
+  | 'plan.skill'
+  | 'plan.editItem'
+  | 'plan.deleteItem'
+  | 'plan.itemDeleteConfirm'
+  | 'plan.confirmDeleteItem'
+  | 'plan.itemTitleRequired'
+  | 'plan.itemSaveError'
+  | 'plan.itemAddError'
+  | 'plan.itemDeleteError'
+  | 'plan.emptySchedule'
   | 'plan.back'
   | 'plan.notFound'
   | 'plan.loading'

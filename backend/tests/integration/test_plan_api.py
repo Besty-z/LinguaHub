@@ -287,6 +287,63 @@ def test_plan_activity_must_belong_to_plan_period(client):
     assert response.json()["detail"] == "活动日期必须位于学习计划周期内"
 
 
+def test_plan_activity_can_be_customized_and_deleted(client):
+    created = client.post(
+        "/api/plans",
+        json={
+            "exam": "CET6",
+            "startLevel": "四级基础",
+            "targetScore": 500,
+            "weeks": 1,
+            "dailyMinutes": 60,
+        },
+    )
+    assert created.status_code == 201
+    plan_no = created.json()["planNo"]
+    today = date.today().isoformat()
+
+    added = client.post(
+        f"/api/plans/{plan_no}/activities",
+        json={
+            "title": "背 30 个六级高频词",
+            "skill": "VOCABULARY",
+            "scheduledDate": today,
+        },
+    )
+    assert added.status_code == 201
+    activity_no = added.json()["id"]
+    assert added.json()["title"] == "背 30 个六级高频词"
+
+    edited = client.patch(
+        f"/api/plans/{plan_no}/activities/{activity_no}",
+        json={"title": "背 20 个六级高频词", "skill": "READING"},
+    )
+    assert edited.status_code == 200
+    assert edited.json()["title"] == "背 20 个六级高频词"
+    assert edited.json()["skill"] == "READING"
+
+    blank_title = client.patch(
+        f"/api/plans/{plan_no}/activities/{activity_no}", json={"title": "   "}
+    )
+    assert blank_title.status_code == 422
+    out_of_range = client.patch(
+        f"/api/plans/{plan_no}/activities/{activity_no}",
+        json={"scheduledDate": "2099-01-01"},
+    )
+    assert out_of_range.status_code == 422
+
+    # 系统生成的安排也能单独删除，其余任务不受影响
+    generated = client.get(f"/api/plans/{plan_no}/activities").json()
+    target = next(item for item in generated if item["id"] != activity_no)
+    assert client.delete(f"/api/plans/{plan_no}/activities/{target['id']}").status_code == 204
+    remaining = {item["id"] for item in client.get(f"/api/plans/{plan_no}/activities").json()}
+    assert target["id"] not in remaining
+    assert activity_no in remaining
+
+    assert client.delete(f"/api/plans/{plan_no}/activities/{activity_no}").status_code == 204
+    assert client.delete(f"/api/plans/{plan_no}/activities/{activity_no}").status_code == 404
+
+
 def test_plan_activity_points_to_concrete_question_then_continue(client):
     created = client.post(
         "/api/plans",

@@ -1,4 +1,12 @@
-import type { ActivityPatch, Overview, Plan, PlanInput, TodayTask, TrimSummary } from './types'
+import type {
+  ActivityInput,
+  ActivityPatch,
+  Overview,
+  Plan,
+  PlanInput,
+  TodayTask,
+  TrimSummary,
+} from './types'
 import type { PlanApi } from './api'
 
 export function createHttpApi(baseUrl: string): PlanApi {
@@ -92,6 +100,25 @@ export function createHttpApi(baseUrl: string): PlanApi {
       patch: ActivityPatch,
     ): Promise<TodayTask> {
       return patchActivity(planNo, activityNo, patch)
+    },
+
+    async createActivity(planNo: string, input: ActivityInput): Promise<TodayTask> {
+      const res = await fetch(url(`/api/plans/${encodeURIComponent(planNo)}/activities`), {
+        method: 'POST',
+        headers: headers(),
+        body: JSON.stringify(input),
+      })
+      return parseBody<TodayTask>(res)
+    },
+
+    async removeActivity(planNo: string, activityNo: string): Promise<void> {
+      const res = await fetch(
+        url(
+          `/api/plans/${encodeURIComponent(planNo)}/activities/${encodeURIComponent(activityNo)}`,
+        ),
+        { method: 'DELETE', headers: headers() },
+      )
+      if (!res.ok && res.status !== 404) throw new Error(`HTTP ${res.status}`)
     },
 
     async trimToday(planNo: string, minutes: number): Promise<TrimSummary> {

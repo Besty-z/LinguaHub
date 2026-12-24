@@ -1,17 +1,45 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Pencil, Trash2 } from 'lucide-react'
+import { Pencil, Plus, Trash2 } from 'lucide-react'
 import Card from '../components/Card'
+import { Input } from '../components/ui/input'
 import { t } from '../i18n'
 import { getPlanApi } from '../plans/api'
 import { usePlanContext } from '../plans/context'
-import { examLabel, skillLabel } from '../plans/mapper'
-import type { Plan, TodayTask } from '../plans/types'
+import { SKILL_TYPES, examLabel, skillLabel } from '../plans/mapper'
+import type { Plan, SkillType, TodayTask } from '../plans/types'
+
+interface Draft {
+  title: string
+  skill: SkillType
+  scheduledDate: string
+}
+
+function todayIso(): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date())
+}
+
+function isoDate(value: string): string {
+  const date = new Date(value)
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+}
+
+function planEndDate(plan: Plan): string {
+  const date = new Date(plan.createdAt)
+  date.setDate(date.getDate() + plan.weeks * 7)
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+}
 
 export default function PlanDetailPage() {
   const { planNo } = useParams<{ planNo: string }>()
   const navigate = useNavigate()
-  const { deletePlan } = usePlanContext()
+  const { deletePlan, refresh: refreshOverview } = usePlanContext()
   const [plan, setPlan] = useState<Plan | null>(null)
   const [activities, setActivities] = useState<TodayTask[]>([])
   const [loading, setLoading] = useState(true)
@@ -19,6 +47,18 @@ export default function PlanDetailPage() {
   const [confirming, setConfirming] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState<string | null>(null)
+
+  const [editingId, setEditingId] = useState<string | null>(null)
+  const [deletingId, setDeletingId] = useState<string | null>(null)
+  const [draft, setDraft] = useState<Draft>({ title: '', skill: 'READING', scheduledDate: todayIso() })
+  const [adding, setAdding] = useState(false)
+  const [addDraft, setAddDraft] = useState<Draft>({
+    title: '',
+    skill: 'READING',
+    scheduledDate: todayIso(),
+  })
+  const [itemBusy, setItemBusy] = useState(false)
+  const [itemError, setItemError] = useState<string | null>(null)
 
   useEffect(() => {
     let active = true
@@ -47,6 +87,15 @@ export default function PlanDetailPage() {
     run()
     return () => {
       active = false
+    }
+  }, [planNo])
+
+  const reloadActivities = useCallback(async () => {
+    if (!planNo) return
+    try {
+      setActivities(await getPlanApi().activities(planNo))
+    } catch {
+      setItemError(t('plan.itemSaveError'))
     }
   }, [planNo])
 
@@ -85,6 +134,85 @@ export default function PlanDetailPage() {
     }
   }, [deletePlan, navigate, planNo])
 
+  function startEdit(task: TodayTask): void {
+    setEditingId(task.id)
+    setDeletingId(null)
+    setItemError(null)
+    setDraft({
+      title: task.title,
+      skill: task.skill,
+      scheduledDate: task.scheduledDate ?? todayIso(),
+    })
+  }
+
+  async function saveEdit(): Promise<void> {
+    if (!planNo || !editingId) return
+    const title = draft.title.trim()
+    if (!title) {
+      setItemError(t('plan.itemTitleRequired'))
+      return
+    }
+    setItemBusy(true)
+    setItemError(null)
+    try {
+      await getPlanApi().updateActivity(planNo, editingId, {
+        title,
+        skill: draft.skill,
+        scheduledDate: draft.scheduledDate,
+      })
+      setEditingId(null)
+      await reloadActivities()
+      await refreshOverview()
+    } catch {
+      setItemError(t('plan.itemSaveError'))
+    } finally {
+      setItemBusy(false)
+    }
+  }
+
+  async function removeItem(activityNo: string): Promise<void> {
+    if (!planNo) return
+    setItemBusy(true)
+    setItemError(null)
+    try {
+      await getPlanApi().removeActivity(planNo, activityNo)
+      setDeletingId(null)
+      if (editingId === activityNo) setEditingId(null)
+      await reloadActivities()
+      await refreshOverview()
+    } catch {
+      setItemError(t('plan.itemDeleteError'))
+    } finally {
+      setItemBusy(false)
+    }
+  }
+
+  async function addItem(): Promise<void> {
+    if (!planNo) return
+    const title = addDraft.title.trim()
+    if (!title) {
+      setItemError(t('plan.itemTitleRequired'))
+      return
+    }
+    setItemBusy(true)
+    setItemError(null)
+    try {
+      await getPlanApi().createActivity(planNo, {
+        title,
+        skill: addDraft.skill,
+        scheduledDate: addDraft.scheduledDate,
+      })
+      setAddDraft({ title: '', skill: addDraft.skill, scheduledDate: addDraft.scheduledDate })
+      setAdding(false)
+      await reloadActivities()
+      await refreshOverview()
+    } catch {
+      setItemError(t('plan.itemAddError'))
+    } finally {
+      setItemBusy(false)
+    }
+  }
+
   if (loading) {
     return (
       <div className="py-20 text-center text-gray-500">
@@ -110,6 +238,8 @@ export default function PlanDetailPage() {
     month: '2-digit',
     day: '2-digit',
   }).format(new Date(plan.createdAt))
+  const minDate = isoDate(plan.createdAt)
+  const maxDate = planEndDate(plan)
 
   return (
     <div className="space-y-6">
@@ -184,6 +314,59 @@ export default function PlanDetailPage() {
       </Card>
 
       <Card title={t('plan.weekSchedule')}>
+        <div className="mb-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs text-gray-500">{t('plan.scheduleHint')}</p>
+            <button
+              type="button"
+              className="btn-ghost inline-flex items-center gap-1 text-xs"
+              onClick={() => {
+                setAdding((prev) => !prev)
+                setItemError(null)
+                setAddDraft((prev) => ({ ...prev, scheduledDate: prev.scheduledDate || todayIso() }))
+              }}
+            >
+              <Plus size={14} />
+              {t('plan.addContent')}
+            </button>
+          </div>
+
+          {adding && (
+            <div className="space-y-3 rounded-lg border border-brand-200 bg-brand-50/40 p-3">
+              <ScheduleFields
+                value={addDraft}
+                onChange={setAddDraft}
+                minDate={minDate}
+                maxDate={maxDate}
+              />
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  className="btn-primary text-xs"
+                  onClick={() => void addItem()}
+                  disabled={itemBusy}
+                >
+                  {t('plan.add')}
+                </button>
+                <button
+                  type="button"
+                  className="btn-ghost text-xs"
+                  onClick={() => setAdding(false)}
+                  disabled={itemBusy}
+                >
+                  {t('plan.cancel')}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {itemError && (
+            <p role="alert" className="text-sm text-red-600">
+              {itemError}
+            </p>
+          )}
+        </div>
+
         {weeks.length > 0 ? (
           <div className="space-y-5">
             {weeks.map(([week, items]) => (
@@ -199,7 +382,27 @@ export default function PlanDetailPage() {
                 <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {items.map((item) => (
                     <li key={item.id}>
-                      <TaskCard task={item} onComplete={markDone} />
+                      <TaskCard
+                        task={item}
+                        today={todayIso()}
+                        editing={editingId === item.id}
+                        deleting={deletingId === item.id}
+                        busy={itemBusy}
+                        draft={draft}
+                        minDate={minDate}
+                        maxDate={maxDate}
+                        onDraftChange={setDraft}
+                        onStartEdit={() => startEdit(item)}
+                        onCancelEdit={() => setEditingId(null)}
+                        onSaveEdit={() => void saveEdit()}
+                        onAskDelete={() => {
+                          setDeletingId(item.id)
+                          setEditingId(null)
+                        }}
+                        onCancelDelete={() => setDeletingId(null)}
+                        onDelete={() => void removeItem(item.id)}
+                        onComplete={markDone}
+                      />
                     </li>
                   ))}
                 </ul>
@@ -208,9 +411,7 @@ export default function PlanDetailPage() {
           </div>
         ) : (
           <div className="space-y-4">
-            <p className="text-sm text-gray-600">
-              暂时读不到任务详情，请稍后刷新；也可以直接进入对应练习页开始。
-            </p>
+            <p className="text-sm text-gray-600">{t('plan.emptySchedule')}</p>
             <div className="flex flex-wrap gap-2">
               <Link to="/practice/reading" className="btn-ghost text-xs">
                 阅读练习
@@ -241,13 +442,113 @@ export default function PlanDetailPage() {
   )
 }
 
+function ScheduleFields({
+  value,
+  onChange,
+  minDate,
+  maxDate,
+}: {
+  value: Draft
+  onChange: (value: Draft) => void
+  minDate: string
+  maxDate: string
+}) {
+  return (
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <label className="text-xs text-gray-600">
+        <span className="mb-1 block">{t('plan.contentTitle')}</span>
+        <Input
+          type="text"
+          value={value.title}
+          placeholder={t('plan.contentTitlePlaceholder')}
+          maxLength={120}
+          onChange={(e) => onChange({ ...value, title: e.target.value })}
+        />
+      </label>
+      <label className="text-xs text-gray-600">
+        <span className="mb-1 block">{t('plan.skill')}</span>
+        <select
+          className="input"
+          value={value.skill}
+          onChange={(e) => onChange({ ...value, skill: e.target.value as SkillType })}
+        >
+          {SKILL_TYPES.map((skill) => (
+            <option key={skill} value={skill}>
+              {skillLabel(skill)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="text-xs text-gray-600">
+        <span className="mb-1 block">{t('plan.contentDate')}</span>
+        <Input
+          type="date"
+          value={value.scheduledDate}
+          min={minDate}
+          max={maxDate}
+          onChange={(e) => onChange({ ...value, scheduledDate: e.target.value })}
+        />
+      </label>
+    </div>
+  )
+}
+
 function TaskCard({
   task,
+  today,
+  editing,
+  deleting,
+  busy,
+  draft,
+  minDate,
+  maxDate,
+  onDraftChange,
+  onStartEdit,
+  onCancelEdit,
+  onSaveEdit,
+  onAskDelete,
+  onCancelDelete,
+  onDelete,
   onComplete,
 }: {
   task: TodayTask
+  today: string
+  editing: boolean
+  deleting: boolean
+  busy: boolean
+  draft: Draft
+  minDate: string
+  maxDate: string
+  onDraftChange: (draft: Draft) => void
+  onStartEdit: () => void
+  onCancelEdit: () => void
+  onSaveEdit: () => void
+  onAskDelete: () => void
+  onCancelDelete: () => void
+  onDelete: () => void
   onComplete: (activityNo: string) => Promise<void>
 }) {
+  if (editing) {
+    return (
+      <div className="flex h-full flex-col rounded-lg border border-brand-300 p-3">
+        <ScheduleFields
+          value={draft}
+          onChange={onDraftChange}
+          minDate={minDate}
+          maxDate={maxDate}
+        />
+        <div className="mt-auto flex items-center gap-2 pt-3">
+          <button type="button" className="btn-primary text-xs" onClick={onSaveEdit} disabled={busy}>
+            {t('plan.saveItem')}
+          </button>
+          <button type="button" className="btn-ghost text-xs" onClick={onCancelEdit} disabled={busy}>
+            {t('plan.cancel')}
+          </button>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="flex h-full flex-col rounded-lg border border-gray-100 p-3">
       <div className="flex items-start justify-between gap-2">
@@ -260,7 +561,12 @@ function TaskCard({
           </p>
           {task.detail && <p className="mt-1 text-sm text-gray-600">{task.detail}</p>}
           {task.title && task.title !== task.detail && (
-            <p className="mt-0.5 text-xs text-gray-400">计划任务：{task.title}</p>
+            <p className="mt-0.5 text-xs text-gray-400">
+              {task.scheduledDate
+                ? `${task.scheduledDate}${task.scheduledDate === today ? ' · 今天' : ''} · `
+                : ''}
+              计划任务：{task.title}
+            </p>
           )}
         </div>
         {task.done ? (
@@ -309,6 +615,39 @@ function TaskCard({
             aria-label={`标记完成：${task.focus ?? task.title}`}
           >
             标记完成
+          </button>
+        )}
+        <button
+          type="button"
+          className="btn-ghost text-xs"
+          onClick={onStartEdit}
+          aria-label={`修改学习内容：${task.title}`}
+        >
+          {t('plan.editItem')}
+        </button>
+        {deleting ? (
+          <span className="inline-flex flex-wrap items-center gap-2 text-xs text-red-600">
+            {t('plan.itemDeleteConfirm')}
+            <button
+              type="button"
+              className="btn-ghost border-red-300 bg-white text-xs text-red-600 hover:border-red-400 hover:text-red-700"
+              onClick={onDelete}
+              disabled={busy}
+            >
+              {t('plan.confirmDeleteItem')}
+            </button>
+            <button type="button" className="btn-ghost text-xs" onClick={onCancelDelete} disabled={busy}>
+              {t('plan.cancel')}
+            </button>
+          </span>
+        ) : (
+          <button
+            type="button"
+            className="btn-ghost text-xs text-gray-500 hover:border-red-400 hover:text-red-600"
+            onClick={onAskDelete}
+            aria-label={`删除学习内容：${task.title}`}
+          >
+            {t('plan.deleteItem')}
           </button>
         )}
       </div>
