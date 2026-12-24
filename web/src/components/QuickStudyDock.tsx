@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { ArrowLeft, ClipboardList } from 'lucide-react'
+import { ArrowLeft, ClipboardList, Home } from 'lucide-react'
 import { usePlanContext } from '../plans/context'
 
 // 登录/注册类页面不作为「返回学习」的回退目标
@@ -39,6 +39,10 @@ export default function QuickStudyDock() {
 
   return (
     <div className="lh-quick-dock">
+      <button type="button" className="lh-quick-btn" onClick={() => navigate('/')}>
+        <Home className="lh-quick-icon" />
+        返回首页
+      </button>
       <button type="button" className="lh-quick-btn" onClick={backToLearning}>
         <ArrowLeft className="lh-quick-icon" />
         返回学习
