@@ -767,3 +767,81 @@ body {
     height: 2.2rem;
   }
 }
+
+/* 左下角固定快捷操作：返回学习 / 查看计划，浅色与夜间通用 */
+.lh-quick-dock {
+  position: fixed;
+  left: 16px;
+  bottom: 18px;
+  z-index: 30;
+  display: flex;
+  gap: 8px;
+}
+
+.lh-quick-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  font-family: Georgia, 'Songti SC', serif;
+  font-size: 13px;
+  line-height: 1.2;
+  color: #4a3b22;
+  background: rgba(251, 246, 233, 0.95);
+  border: 1px solid #d8c9a2;
+  border-radius: 999px;
+  box-shadow: 0 2px 8px rgba(80, 62, 30, 0.16);
+  backdrop-filter: blur(6px);
+  cursor: pointer;
+  transition: border-color 0.2s ease, transform 0.2s ease, background 0.2s ease;
+}
+
+.lh-quick-btn:hover {
+  border-color: #a8945f;
+  transform: translateY(-1px);
+}
+
+.lh-quick-btn--primary {
+  color: #f6ecd2;
+  background: linear-gradient(145deg, #8a6a2f, #6d5222);
+  border-color: #a8945f;
+}
+
+.lh-quick-btn--primary:hover {
+  background: linear-gradient(145deg, #9a7736, #7a5d27);
+}
+
+.lh-quick-icon {
+  width: 14px;
+  height: 14px;
+}
+
+:root[data-theme='dark'] .lh-quick-btn {
+  color: #ecdcb4;
+  background: rgba(6, 12, 28, 0.8);
+  border-color: #2a3f63;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+}
+
+:root[data-theme='dark'] .lh-quick-btn:hover {
+  border-color: #d8b267;
+}
+
+:root[data-theme='dark'] .lh-quick-btn--primary {
+  color: #14161f;
+  background: linear-gradient(145deg, #f0cf85, #d8a94f);
+  border-color: #f0cf85;
+}
+
+@media (max-width: 640px) {
+  .lh-quick-dock {
+    left: 10px;
+    bottom: 10px;
+    gap: 6px;
+  }
+
+  .lh-quick-btn {
+    padding: 7px 11px;
+    font-size: 12px;
+  }
+}

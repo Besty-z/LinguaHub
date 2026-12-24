@@ -22,6 +22,7 @@ import {
 import { t } from '../i18n'
 import PetalBackdrop from './PetalBackdrop'
 import PracticeSidebar, { type PracticeSkill } from './PracticeSidebar'
+import QuickStudyDock from './QuickStudyDock'
 import { useTheme } from '../theme/context'
 
 // 我们负责（TASK-EL-001）
@@ -220,6 +221,7 @@ export default function Layout() {
         <Outlet />
       </main>
       {practiceSkill && <PracticeSidebar skill={practiceSkill} />}
+      <QuickStudyDock />
       {!onHome && (
         <footer className="relative z-10 border-t border-slate-200 py-4 text-center text-xs text-slate-400">
           LinguaHub · 资料仅登记来源与链接，不复制未授权原文
