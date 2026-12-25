@@ -36,13 +36,17 @@ export default function QuickStudyDock() {
   }
 
   const openPlan = () => navigate(planNo ? `/plans/${planNo}` : '/plans/new')
+  // 已在首页时无需「返回首页」
+  const isHome = location.pathname === '/'
 
   return (
     <div className="lh-quick-dock">
-      <button type="button" className="lh-quick-btn" onClick={() => navigate('/')}>
-        <Home className="lh-quick-icon" />
-        返回首页
-      </button>
+      {!isHome && (
+        <button type="button" className="lh-quick-btn" onClick={() => navigate('/')}>
+          <Home className="lh-quick-icon" />
+          返回首页
+        </button>
+      )}
       <button type="button" className="lh-quick-btn" onClick={backToLearning}>
         <ArrowLeft className="lh-quick-icon" />
         返回学习
