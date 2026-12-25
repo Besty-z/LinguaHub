@@ -1,4 +1,4 @@
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { resolve, join, relative } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -25,7 +25,7 @@ function copy(dir) {
     else if (/\.(json|wxml|wxss)$/.test(item.name)) {
       const dest = join(root, 'dist', relative(join(root, 'src'), path));
       mkdirSync(resolve(dest, '..'), { recursive: true });
-      cpSync(path, dest);
+      copyFileSync(path, dest);
     }
   }
 }

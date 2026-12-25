@@ -1,5 +1,6 @@
 <view class="screen {{theme==='dark'?'night':''}}"><view class="eyebrow">积累，终会带来改变</view><view class="title">{{name}}，今天好。</view><view class="subtitle">给自己一点专注的时间。</view>
 <app-status loading="{{loading}}" error="{{error}}" bind:retry="load"/>
+<view class="card"><view class="row between"><view><view class="card-title">每日打卡</view><view class="muted">连续 {{engagement?engagement.current_streak:0}} 天 · 累计 {{engagement?engagement.total_days:0}} 天 · {{engagement?engagement.points:0}} 积分</view></view><button class="small" bindtap="checkIn" disabled="{{busy||!engagement||engagement.checked_in_today}}">{{engagement&&engagement.checked_in_today?'今日已打卡':'打卡'}}</button></view></view>
 <view class="hero" bindtap="plans"><view class="muted">我的备考目标</view><view class="title">{{overview.currentPlan?'向 '+overview.currentPlan.targetScore+' 分前进':'从一个小目标开始'}}</view><view>{{overview.currentPlan?overview.currentPlan.weeks+' 周学习计划':'创建你的个性化学习计划'}} →</view></view>
 <view class="row between"><view class="section">今日安排</view><text class="badge">待复习 {{overview.reviewCount||0}}</text></view>
 <view class="card" wx:for="{{overview.todayTasks}}" wx:key="id" bindtap="plans"><view class="row between"><text>{{item.title}}</text><text class="badge">{{item.done?'已完成':'去学习'}}</text></view></view>
