@@ -7,7 +7,7 @@ const modules=[
   ['阅读练习','读懂文章的线索','/pages/practice/index?skill=reading'],
   ['写作练习','让表达更有条理','/pages/practice/index?skill=writing'],
   ['AI 口语','开口练习，从现在开始','/pages/speaking/index'],
-  ['AI 助手','翻译、语法、随时问一句','/pages/speaking/index?assistant=1'],
+  ['AI 助手','翻译、语法、随时问一句','/pages/assistant/index'],
   ['情境闯关','记得住，也用得上','/pages/journey/index'],
   ['错题复习','把薄弱点变成进步','/pages/mistakes/index'],
   ['学习资料','好内容，集中找','/pages/resources/index'],

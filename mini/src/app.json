@@ -3,7 +3,7 @@
     "pages/home/index", "pages/auth/index", "pages/plans/index", "pages/practice/index", "pages/journey/index",
     "pages/vocabulary/index", "pages/resources/index", "pages/mistakes/index",
     "pages/assessment/index", "pages/progress/index", "pages/results/index",
-    "pages/engagement/index", "pages/speaking/index", "pages/profile/index"
+    "pages/engagement/index", "pages/speaking/index", "pages/assistant/index", "pages/profile/index"
   ],
   "window": {
     "navigationBarTitleText": "英语学习助手", "navigationBarBackgroundColor": "#f6f8f5",
