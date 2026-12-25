@@ -16,9 +16,9 @@ const difficulties=['beginner','intermediate','advanced'];
 let recorderOwner: object|null=null;
 Page({
  data:{...initial,scenarioLabels:scenarios.map(lbl),scenarioIndex:0,difficultyLabels:difficulties.map(lbl),difficultyIndex:1,topic:'',input:'',sessions:[] as Session[],session:null as Session|null,turns:[] as Turn[],feedback:[] as Feedback[],history:false,generating:false,streamHtml:'',streamLabel:'',recording:false,transcribing:false,asr:false,tts:true},
- visible:false,disposed:false,recordIntent:false,recordGeneration:0,stream:null as ReturnType<typeof streamPost>|null,recorder:null as WechatMiniprogram.RecorderManager|null,speech:null as SpeechPlayer|null,partial:'',flush:0 as number,
- onLoad(options:Record<string,string>){this.setData({history:options.history==='1'});this.speech=new SpeechPlayer();},
- onShow(){this.visible=true;if(enter(this))void this.load();},onPullDownRefresh(){void this.load();},
+ visible:false,disposed:false,recordIntent:false,recordGeneration:0,assistantMode:false,autoStarted:false,stream:null as ReturnType<typeof streamPost>|null,recorder:null as WechatMiniprogram.RecorderManager|null,speech:null as SpeechPlayer|null,partial:'',flush:0 as number,
+ onLoad(options:Record<string,string>){this.setData({history:options.history==='1'});if(options.assistant==='1'){this.assistantMode=true;this.setData({scenarioIndex:scenarios.indexOf('free')});wx.setNavigationBarTitle({title:'AI 助手'});}this.speech=new SpeechPlayer();},
+ onShow(){this.visible=true;if(enter(this))void this.load().then(()=>{if(this.assistantMode&&!this.autoStarted&&!this.data.session){this.autoStarted=true;void this.start();}});},onPullDownRefresh(){void this.load();},
  onHide(){this.cleanup();},onUnload(){this.disposed=true;this.cleanup();},
  cleanup(){this.visible=false;this.recordIntent=false;this.recordGeneration++;if(recorderOwner===this)this.recorder?.stop();this.speech?.stop();this.stream?.cancel();this.stream=null;clearTimeout(this.flush);this.flush=0;this.setData({generating:false,recording:false,transcribing:false});},
  async fetchHistory(){const rows=await request<Session[]>('/api/speaking/sessions');this.setData({sessions:rows.map(s=>({...s,label:lbl(s.scenario_code),statusLabel:lbl(s.status)}))});},
