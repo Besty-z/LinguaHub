@@ -4,22 +4,19 @@
   <view class="subtitle">不打断节奏，想到就问。</view>
   <app-status loading="{{loading}}" busy="{{busy}}" error="{{error}}" notice="{{notice}}" bind:retry="reset"/>
   <view class="notice">AI 回复仅作学习参考，重要信息请自行核对。</view>
-  <scroll-view scroll-y class="assistant-log" scroll-into-view="assistant-bottom" scroll-with-animation>
-    <view wx:if="{{!turns.length}}" class="card">
-      <view class="card-title">可以这样问我</view>
-      <view wx:for="{{suggestions}}" wx:key="*this" class="assistant-suggestion" data-text="{{item}}" bindtap="pick">{{item}}</view>
-    </view>
-    <view wx:for="{{turns}}" wx:key="key" class="card">
-      <view class="card-title">{{item.label}}</view>
-      <text wx:if="{{item.role==='learner'}}">{{item.text}}</text>
-      <rich-text wx:else nodes="{{item.html}}"/>
-    </view>
-    <view wx:if="{{generating}}" class="card stream">
-      <view class="muted">AI 正在回应…</view>
-      <rich-text nodes="{{streamHtml}}"/>
-    </view>
-    <view id="assistant-bottom" style="height:1px"></view>
-  </scroll-view>
+  <view wx:if="{{!turns.length}}" class="card">
+    <view class="card-title">可以这样问我</view>
+    <view wx:for="{{suggestions}}" wx:key="*this" class="assistant-suggestion" data-text="{{item}}" bindtap="pick">{{item}}</view>
+  </view>
+  <view wx:for="{{turns}}" wx:key="key" class="card">
+    <view class="card-title">{{item.label}}</view>
+    <text wx:if="{{item.role==='learner'}}">{{item.text}}</text>
+    <rich-text wx:else nodes="{{item.html}}"/>
+  </view>
+  <view wx:if="{{generating}}" class="card stream">
+    <view class="muted">AI 正在回应…</view>
+    <rich-text nodes="{{streamHtml}}"/>
+  </view>
   <view class="card">
     <label class="label" for="assistant-input">想问点什么</label>
     <textarea id="assistant-input" value="{{input}}" bindinput="input" maxlength="800" placeholder="例如：帮我看看这句话的语法对不对" disabled="{{generating}}"/>

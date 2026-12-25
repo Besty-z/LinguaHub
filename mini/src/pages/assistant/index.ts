@@ -7,7 +7,7 @@ function clean(source:string){return source.replace(/^```(?:markdown|md)?\s*|\s*
 Page({
   data:{...initial,turns:[] as Turn[],input:'',generating:false,streamHtml:'',sessionNo:'',suggestions},
   stream:null as ReturnType<typeof streamPost>|null,
-  onShow(){this.visible=true;enter(this);},
+  onShow(){this.visible=true;if(!enter(this))return;},
   onHide(){this.stream?.cancel();this.stream=null;},
   onUnload(){this.stream?.cancel();this.stream=null;},
   pick(e:WechatMiniprogram.BaseEvent){this.setData({input:(e.currentTarget.dataset.text as string)||''});},
