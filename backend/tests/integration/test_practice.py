@@ -82,7 +82,13 @@ def test_wrong_answer_creates_mistake_and_retry_clears(client, db_session):
         f"/api/mistakes/{result['mistake_no']}/retry", json={"answer": correct}
     ).json()
     assert retry["is_correct"] is True
-    assert retry["status"] == "cleared"
+    # 答对后不再自动移出，等学习者自行决定
+    assert retry["status"] == "reviewing"
+
+    cleared = client.patch(
+        f"/api/mistakes/{result['mistake_no']}", json={"status": "cleared"}
+    ).json()
+    assert cleared["status"] == "cleared"
 
 
 def test_correct_answer_scores_without_mistake(client, db_session):

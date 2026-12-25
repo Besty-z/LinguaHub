@@ -360,3 +360,78 @@ def toggle_listening_mark(
         db.delete(existing)
     db.commit()
     return {"question_no": question.question_no, **_marks_payload(db, learner, question.id)}
+
+
+@router.get("/attempts/{attempt_no}/question", summary="查看某次作答对应的原题")
+def attempt_question(
+    attempt_no: str,
+    db: Session = Depends(get_db),
+    learner: Learner = Depends(get_learner),
+) -> dict:
+    row = db.execute(
+        select(PracticeAttempt, ExerciseQuestion)
+        .join(ExerciseQuestion, PracticeAttempt.question_id == ExerciseQuestion.id)
+        .where(
+            PracticeAttempt.attempt_no == attempt_no,
+            PracticeAttempt.learner_id == learner.id,
+        )
+    ).first()
+    if row is None:
+        raise HTTPException(status_code=404, detail="作答记录不存在")
+    attempt, question = row
+    payload = question_payload(question, include_answer=True)
+    payload.update(
+        {
+            "attempt_no": attempt.attempt_no,
+            "answer": attempt.answer,
+            "is_correct": attempt.is_correct,
+            "submitted_at": attempt.submitted_at.isoformat(),
+        }
+    )
+    return payload
+
+
+@router.get("/attempts", summary="读取本人作答历史（含错题重练记录）")
+def list_attempts(
+    limit: int = Query(50, ge=1, le=200),
+    skill_type: str | None = Query(None, description="按技能筛选，如 reading/writing/listening"),
+    cleared_mistakes_only: bool = Query(
+        False, description="只看已移出错题复习的题目"
+    ),
+    db: Session = Depends(get_db),
+    learner: Learner = Depends(get_learner),
+) -> list[dict]:
+    query = (
+        select(PracticeAttempt, ExerciseQuestion)
+        .join(ExerciseQuestion, PracticeAttempt.question_id == ExerciseQuestion.id)
+        .where(PracticeAttempt.learner_id == learner.id)
+    )
+    if skill_type:
+        query = query.where(ExerciseQuestion.skill_type == skill_type)
+    if cleared_mistakes_only:
+        query = query.where(
+            ExerciseQuestion.id.in_(
+                select(MistakeRecord.question_id).where(
+                    MistakeRecord.learner_id == learner.id,
+                    MistakeRecord.status == "cleared",
+                )
+            )
+        )
+    rows = db.execute(
+        query.order_by(PracticeAttempt.submitted_at.desc(), PracticeAttempt.id.desc()).limit(limit)
+    ).all()
+    return [
+        {
+            "attempt_no": attempt.attempt_no,
+            "question_no": question.question_no,
+            "skill_type": question.skill_type,
+            "exam_track": question.exam_track,
+            "prompt": question.prompt,
+            "answer": attempt.answer,
+            "is_correct": attempt.is_correct,
+            "score": float(attempt.score) if attempt.score is not None else None,
+            "status": attempt.status,
+            "submitted_at": attempt.submitted_at.isoformat(),
+        }
+        for attempt, question in rows
+    ]

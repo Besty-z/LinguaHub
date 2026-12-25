@@ -89,18 +89,26 @@ export default function ReadingPage() {
         title="阅读练习"
         subtitle="左侧「设置题型」可切换难度与阅读类型；点击原文中的单词可查词义、读音并收藏"
         actions={
-          <select
-            className="form-select form-select-sm"
-            value={track}
-            aria-label="选择考试方向"
-            onChange={(event) => setTrack(event.target.value as ExamTrack)}
-          >
-            {EXAM_TRACKS.map((item) => (
-              <option key={item} value={item}>
-                {lbl("examTrack", item)}
-              </option>
-            ))}
-          </select>
+          <div className="d-flex align-items-center gap-2">
+            <Link
+              className="btn btn-outline-secondary btn-sm text-nowrap"
+              to="/review/mistakes/history?skill=reading"
+            >
+              作答历史
+            </Link>
+            <select
+              className="form-select form-select-sm"
+              value={track}
+              aria-label="选择考试方向"
+              onChange={(event) => setTrack(event.target.value as ExamTrack)}
+            >
+              {EXAM_TRACKS.map((item) => (
+                <option key={item} value={item}>
+                  {lbl("examTrack", item)}
+                </option>
+              ))}
+            </select>
+          </div>
         }
       />
 

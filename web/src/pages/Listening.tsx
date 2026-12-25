@@ -93,18 +93,26 @@ export default function ListeningPage() {
         title="听力精听"
         subtitle="左侧「设置题型」可切换难度与听力类型；逐句回放、查看原文、标记问题句"
         actions={
-          <select
-            className="form-select form-select-sm"
-            value={track}
-            aria-label="选择考试方向"
-            onChange={(event) => setTrack(event.target.value as ExamTrack)}
-          >
-            {EXAM_TRACKS.map((item) => (
-              <option key={item} value={item}>
-                {lbl("examTrack", item)}
-              </option>
-            ))}
-          </select>
+          <div className="d-flex align-items-center gap-2">
+            <Link
+              className="btn btn-outline-secondary btn-sm text-nowrap"
+              to="/review/mistakes/history?skill=listening"
+            >
+              作答历史
+            </Link>
+            <select
+              className="form-select form-select-sm"
+              value={track}
+              aria-label="选择考试方向"
+              onChange={(event) => setTrack(event.target.value as ExamTrack)}
+            >
+              {EXAM_TRACKS.map((item) => (
+                <option key={item} value={item}>
+                  {lbl("examTrack", item)}
+                </option>
+              ))}
+            </select>
+          </div>
         }
       />
 

@@ -71,11 +71,19 @@ test("错题查看解析并重练移出", async ({ page }) => {
 
   await page.goto("/review/mistakes");
   const card = page.locator("article.lh-card").first();
-  await expect(card).toContainText("标准答案");
-  await expect(card).toContainText("解析");
+  // 未作答前不展示答案与解析
+  await expect(card).not.toContainText("标准答案");
+  await expect(card).not.toContainText("解析：");
   await card.locator(".lh-option").nth(1).click();
   await card.getByRole("button", { name: "重练提交" }).click();
-  await expect(card.getByText(/已移出错题待复习/)).toBeVisible();
+  await expect(card.getByText(/回答正确/)).toBeVisible();
+  // 提交后才给出正确答案与解析
+  await expect(card).toContainText("正确答案");
+  await expect(card).toContainText("解析");
+  // 答对后由学习者决定是否移出；移出后卡片离开复习列表（历史记录里可见）
+  const before = await page.locator("article.lh-card").count();
+  await card.getByRole("button", { name: "移出错题复习" }).click();
+  await expect(page.locator("article.lh-card")).toHaveCount(before - 1);
   await shot(page, "08-mistakes.png");
 });
 

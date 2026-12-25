@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 
 import { api } from "../api/client";
 import type { ExamTrack, PracticeResult, Question, WritingAiScore } from "../api/types";
@@ -19,6 +19,8 @@ interface Props {
   icon: string;
   subtitle: string;
   placeholder: string;
+  /** 传入后页头显示「作答历史」入口 */
+  historyHref?: string;
 }
 
 /** 写作/口语共用：提交后进入待评分，不展示任何自动得分。 */
@@ -28,6 +30,7 @@ export default function SubjectivePractice({
   icon,
   subtitle,
   placeholder,
+  historyHref,
 }: Props) {
   const [searchParams] = useSearchParams();
   // 计划任务带 ?question=...&track=... 直达指定作文/口语题
@@ -147,18 +150,25 @@ export default function SubjectivePractice({
         title={title}
         subtitle={subtitle}
         actions={
-          <select
-            className="form-select form-select-sm"
-            value={track}
-            aria-label="选择考试方向"
-            onChange={(event) => setTrack(event.target.value as ExamTrack)}
-          >
-            {EXAM_TRACKS.map((item) => (
-              <option key={item} value={item}>
-                {lbl("examTrack", item)}
-              </option>
-            ))}
-          </select>
+          <div className="d-flex align-items-center gap-2">
+            {historyHref && (
+              <Link className="btn btn-outline-secondary btn-sm text-nowrap" to={historyHref}>
+                作答历史
+              </Link>
+            )}
+            <select
+              className="form-select form-select-sm"
+              value={track}
+              aria-label="选择考试方向"
+              onChange={(event) => setTrack(event.target.value as ExamTrack)}
+            >
+              {EXAM_TRACKS.map((item) => (
+                <option key={item} value={item}>
+                  {lbl("examTrack", item)}
+                </option>
+              ))}
+            </select>
+          </div>
         }
       />
 

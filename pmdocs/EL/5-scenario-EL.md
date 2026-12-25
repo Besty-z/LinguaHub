@@ -133,7 +133,8 @@
 **断言与实测**
 - 提交错答返回 `is_correct=false`、`mistake_no` 非空，错题记录状态为 `new`。
 - 错题详情返回 `question.answer_key=B` 且 `explanation` 非空。
-- 重练返回 `is_correct=true`、`status=cleared`，提示「回答正确，已移出错题待复习」。
+- 重练返回 `is_correct=true`、`status=reviewing`，提示「回答正确，可选择移出错题复习或继续保留」。
+- 选择「移出错题复习」调用 `PATCH /api/mistakes/{no}`（`status=cleared`）后状态变为 `cleared`；作答历史保留在 `practice_attempts`。
 - 截图：`08-mistakes.png`。
 
 ## 场景 4：六级前测 / 后测与分项进展

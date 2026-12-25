@@ -96,7 +96,10 @@ def retry_mistake(
     db.add(attempt)
     mistake.last_reviewed_at = datetime.now(timezone.utc)
     if is_correct:
-        mistake.status = "cleared"
+        # 答对后不自动移出：由学习者自行决定是否从错题复习移除，
+        # 本次作答已写入 practice_attempts，历史记录保留。
+        if mistake.status != "cleared":
+            mistake.status = "reviewing"
     else:
         mistake.status = "reviewing"
         mistake.wrong_count += 1
@@ -107,7 +110,7 @@ def retry_mistake(
         "is_correct": is_correct,
         "answer_key": question.answer_key,
         "explanation": question.explanation,
-        "message": "回答正确，已移出错题待复习" if is_correct else "仍未答对，继续保留在错题复习",
+        "message": "回答正确，可选择移出错题复习或继续保留" if is_correct else "仍未答对，继续保留在错题复习",
     }
 
 

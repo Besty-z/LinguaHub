@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 
 import { api } from "../api/client";
 import type { Mistake, MistakeRetryResult } from "../api/types";
@@ -10,7 +11,6 @@ const FILTERS: { value: string; label: string }[] = [
   { value: "", label: "全部" },
   { value: "new", label: "待复习" },
   { value: "reviewing", label: "复习中" },
-  { value: "cleared", label: "已掌握" },
 ];
 
 export default function MistakesPage() {
@@ -20,6 +20,8 @@ export default function MistakesPage() {
   const [error, setError] = useState("");
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [retryResults, setRetryResults] = useState<Record<string, MistakeRetryResult>>({});
+  // 答对后选择「继续保留」的题目，隐藏选择栏以便下次再练
+  const [keepInReview, setKeepInReview] = useState<Record<string, boolean>>({});
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -28,7 +30,9 @@ export default function MistakesPage() {
     setRetryResults({});
     try {
       const suffix = status ? `?status=${status}` : "";
-      setMistakes(await api.get<Mistake[]>(`/api/mistakes${suffix}`));
+      const rows = await api.get<Mistake[]>(`/api/mistakes${suffix}`);
+      // 已移出错题复习的题目进入历史记录，不再在本页展示
+      setMistakes(rows.filter((item) => item.status !== "cleared"));
     } catch (err) {
       setError(err instanceof Error ? err.message : "加载错题失败");
     } finally {
@@ -61,12 +65,10 @@ export default function MistakesPage() {
 
   const clear = async (mistake: Mistake) => {
     try {
-      const updated = await api.patch<Mistake>(`/api/mistakes/${mistake.mistake_no}`, {
-        status: "cleared",
-      });
-      setMistakes((current) =>
-        current.map((item) => (item.mistake_no === updated.mistake_no ? updated : item)),
-      );
+      await api.patch<Mistake>(`/api/mistakes/${mistake.mistake_no}`, { status: "cleared" });
+      // 移出后即进入历史记录，从复习列表移除
+      setMistakes((current) => current.filter((item) => item.mistake_no !== mistake.mistake_no));
+      setKeepInReview((current) => ({ ...current, [mistake.mistake_no]: false }));
     } catch (err) {
       setError(err instanceof Error ? err.message : "更新状态失败");
     }
@@ -77,20 +79,25 @@ export default function MistakesPage() {
       <PageHeader
         icon="fa-circle-exclamation"
         title="错题复习"
-        subtitle="查看正确答案与解析，重练答对后自动移出待复习"
+        subtitle="查看正确答案与解析，重练答对后可自行决定是否移出错题复习"
         actions={
-          <select
-            className="form-select form-select-sm"
-            value={status}
-            aria-label="筛选错题状态"
-            onChange={(event) => setStatus(event.target.value)}
-          >
-            {FILTERS.map((item) => (
-              <option key={item.value} value={item.value}>
-                {item.label}
-              </option>
-            ))}
-          </select>
+          <div className="d-flex align-items-center gap-2">
+            <Link className="btn btn-outline-secondary btn-sm text-nowrap" to="/review/mistakes/history">
+              历史记录
+            </Link>
+            <select
+              className="form-select form-select-sm"
+              value={status}
+              aria-label="筛选错题状态"
+              onChange={(event) => setStatus(event.target.value)}
+            >
+              {FILTERS.map((item) => (
+                <option key={item.value} value={item.value}>
+                  {item.label}
+                </option>
+              ))}
+            </select>
+          </div>
         }
       />
 
@@ -142,12 +149,15 @@ export default function MistakesPage() {
                   </button>
                 ))}
               </div>
-              <div className="bg-light rounded p-3 small mb-2">
-                <p className="mb-1">
-                  标准答案：<strong>{mistake.question.answer_key ?? "无"}</strong>
-                </p>
-                <p className="mb-0">解析：{mistake.question.explanation ?? "暂无解析"}</p>
-              </div>
+              {/* 未提交前不出示答案，避免直接看解析 */}
+              {!result && mistake.status === "cleared" && (
+                <div className="bg-light rounded p-3 small mb-2">
+                  <p className="mb-1">
+                    标准答案：<strong>{mistake.question.answer_key ?? "无"}</strong>
+                  </p>
+                  <p className="mb-0">解析：{mistake.question.explanation ?? "暂无解析"}</p>
+                </div>
+              )}
               <div className="d-flex flex-wrap gap-2">
                 <button
                   type="button"
@@ -178,6 +188,33 @@ export default function MistakesPage() {
                   </p>
                 </div>
               )}
+              {result?.is_correct &&
+                mistake.status !== "cleared" &&
+                !keepInReview[mistake.mistake_no] && (
+                  <div className="d-flex flex-wrap gap-2 mt-2">
+                    <button
+                      type="button"
+                      className="btn btn-success btn-sm"
+                      onClick={() => void clear(mistake)}
+                    >
+                      移出错题复习
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-outline-secondary btn-sm"
+                      onClick={() => {
+                        setKeepInReview((current) => ({ ...current, [mistake.mistake_no]: true }));
+                        setRetryResults((current) => {
+                          const next = { ...current };
+                          delete next[mistake.mistake_no];
+                          return next;
+                        });
+                      }}
+                    >
+                      继续保留
+                    </button>
+                  </div>
+                )}
             </article>
           );
         })}
