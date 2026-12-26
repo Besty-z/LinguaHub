@@ -16,7 +16,7 @@ Page({
   async send(){
     const content=this.data.input.trim();
     if(!content||this.data.generating)return;
-    this.setData({generating:true,error:'',input:'',streamHtml:'',turns:[...this.data.turns,{key:'u'+Date.now(),role:'learner',label:'我',text:content}]});
+    this.setData({generating:true,error:'',input:'',streamHtml:'',turns:this.data.turns.concat([{key:'u'+Date.now(),role:'learner',label:'我',text:content}])});
     let partial='';
     let flushed=0;
     let sessionNo=this.data.sessionNo;
@@ -31,7 +31,7 @@ Page({
       });
       this.stream=stream;
       await stream.done;
-      this.setData({generating:false,streamHtml:'',turns:[...this.data.turns,{key:'a'+Date.now(),role:'assistant',label:'AI 助手',html:markdown(clean(partial))}]});
+      this.setData({generating:false,streamHtml:'',turns:this.data.turns.concat([{key:'a'+Date.now(),role:'assistant',label:'AI 助手',html:markdown(clean(partial))}])});
     }catch(err){
       this.setData({generating:false,streamHtml:'',error:err instanceof Error?err.message:'发送失败，请稍后重试'});
     }

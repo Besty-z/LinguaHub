@@ -4,7 +4,7 @@ import {Event,initial,enter,work,id,textValue,query,navigate} from '../../lib/pa
 import {Resource} from '../../types';
 const map=(r:Resource)=>({...r,examLabel:r.exam_tracks.map(lbl).join(' · '),skillLabel:r.skill_types.map(lbl).join(' · '),permissionLabel:lbl(r.permission_status),formatLabel:lbl(r.format)});
 Page({
- data:{...initial,q:'',level:'',skillIndex:0,skillLabels:['全部技能',...skillLabels],resources:[] as ReturnType<typeof map>[],selected:null as ReturnType<typeof map>|null},
+ data:{...initial,q:'',level:'',skillIndex:0,skillLabels:['全部技能'].concat(skillLabels),resources:[] as ReturnType<typeof map>[],selected:null as ReturnType<typeof map>|null},
  onShow(){if(enter(this))void this.load();},onPullDownRefresh(){void this.load();},
  input(e:Event){this.setData({q:textValue(e)});},level(e:Event){this.setData({level:textValue(e)});},
  exam(e:Event){this.setData({examIndex:Number(e.detail.value),selected:null});void this.load();},skill(e:Event){this.setData({skillIndex:Number(e.detail.value),selected:null});void this.load();},

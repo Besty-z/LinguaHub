@@ -14,7 +14,7 @@ export function validatePlan(p:{exam:string;startLevel:string;targetScore:number
   if(!Number.isInteger(p.weeks)||p.weeks<1||p.weeks>52)throw new Error('备考周期需为 1–52 周');
   if(!Number.isInteger(p.dailyMinutes)||p.dailyMinutes<15||p.dailyMinutes>600)throw new Error('每日学习时间需为 15–600 分钟');
 }
-const decorate=(items:Activity[])=>items.map(item=>({...item,skillLabel:activityLabel(item.skill)}));
+const decorate=(items:Activity[])=>items.map(item=>Object.assign({},item,{skillLabel:activityLabel(item.skill)}));
 const dayLabel=(iso:string):string=>{
   const now=new Date();const day=new Date(now.getFullYear(),now.getMonth(),now.getDate());
   const target=new Date(`${iso}T00:00:00`);const diff=Math.round((target.getTime()-day.getTime())/86400000);
@@ -23,16 +23,16 @@ const dayLabel=(iso:string):string=>{
 };
 const groupDays=(items:Activity[]):DayGroup[]=>{
   const map=new Map<string,Activity[]>();
-  items.forEach(item=>{const key=item.scheduledDate||'';map.set(key,[...(map.get(key)||[]),item]);});
-  const keys=[...map.keys()].filter(key=>key).sort();
+  items.forEach(item=>{const key=item.scheduledDate||'';const list=map.get(key)||[];list.push(item);map.set(key,list);});
+  const keys=Array.from(map.keys()).filter(key=>key).sort();
   if(map.has(''))keys.push('');
   return keys.map(key=>({key:key||'unscheduled',label:key?dayLabel(key):'未排期',items:map.get(key)||[]}));
 };
 Page({
- data:{...initial,plans:[] as Plan[],selected:null as Plan|null,activities:[] as Activity[],days:[] as DayGroup[],editing:false,startLevel:'',targetScore:'550',weeks:'8',dailyMinutes:'30',activityLabels,title:'',skillIndex:2,activityDate:'',composing:false,editingActivity:null as Activity|null,recording:false,transcribing:false},
+ data:Object.assign({},initial,{plans:[] as Plan[],selected:null as Plan|null,activities:[] as Activity[],days:[] as DayGroup[],editing:false,startLevel:'',targetScore:'550',weeks:'8',dailyMinutes:'30',activityLabels,title:'',skillIndex:2,activityDate:'',composing:false,editingActivity:null as Activity|null,recording:false,transcribing:false}),
  visible:false,recordIntent:false,recorder:null as WechatMiniprogram.RecorderManager|null,
  onShow(){this.visible=true;if(enter(this))void this.load();},onHide(){this.stopRecord();},onPullDownRefresh(){void this.load();},
- load(){return work(this,async()=>{const plans=await request<Plan[]>('/api/plans');this.setData({plans:plans.map(p=>({...p,examLabel:lbl(p.exam),statusLabel:lbl(p.status)}))});},true);},
+ load(){return work(this,async()=>{const plans=await request<Plan[]>('/api/plans');this.setData({plans:plans.map(p=>Object.assign({},p,{examLabel:lbl(p.exam),statusLabel:lbl(p.status)}))});},true);},
  field(e:Event){const field=e.currentTarget.dataset.field;if(['startLevel','targetScore','weeks','dailyMinutes'].includes(field))this.setData({[field]:textValue(e)});},
  exam(e:Event){const index=Number(e.detail.value);this.setData({examIndex:index,targetScore:index===2?'6.5':'550'});},
  create(){this.setData({selected:null,activities:[],editing:true,startLevel:'',targetScore:'550',weeks:'8',dailyMinutes:'30',examIndex:1,error:''});},
@@ -44,7 +44,7 @@ Page({
    const no=this.data.selected?.planNo;
    const plan=await request<Plan>(no?`/api/plans/${id(no)}`:'/api/plans',no?'PATCH':'POST',payload);
    const items=await request<Activity[]>(`/api/plans/${id(plan.planNo)}/activities`);
-   this.setData({editing:false,selected:{...plan,examLabel:lbl(plan.exam),statusLabel:lbl(plan.status)},notice:'计划已保存',plans:(await request<Plan[]>('/api/plans')).map(p=>({...p,examLabel:lbl(p.exam),statusLabel:lbl(p.status)}))});
+   this.setData({editing:false,selected:Object.assign({},plan,{examLabel:lbl(plan.exam),statusLabel:lbl(plan.status)}),notice:'计划已保存',plans:(await request<Plan[]>('/api/plans')).map(p=>Object.assign({},p,{examLabel:lbl(p.exam),statusLabel:lbl(p.status)}))});
    this.apply(items);
  });},
  apply(items:Activity[]){const activities=decorate(items);this.setData({activities,days:groupDays(activities)});},

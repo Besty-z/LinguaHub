@@ -45,7 +45,7 @@ Page({
     const index=Number(e.currentTarget.dataset.index),tokens:string[]=this.data.run?.question?.tokens||[];
     if(index<0||index>=tokens.length)return;
     const current:number[]=this.data.selected;
-    const selected:number[]=current.includes(index)?current.filter(i=>i!==index):[...current,index];
+    const selected:number[]=current.includes(index)?current.filter(i=>i!==index):current.concat([index]);
     this.setData({selected,selectedTokens:selected.map(i=>({index:i,token:tokens[i]})),answer:selected.map(i=>tokens[i]).join(' '),tokens:tokens.map((token,i)=>({token,index:i,selected:selected.includes(i)}))});
   },
   submit(){return work(this,async()=>{
