@@ -712,6 +712,19 @@ body {
 
 .lh-word-active {
   background: #dfe6c8;
+  color: var(--lh-ink);
+}
+
+/* 夜间模式下高亮改用深色底，避免浅底配浅字导致单词看不清 */
+:root[data-theme='dark'] .lh-word:hover,
+:root[data-theme='dark'] .lh-word:focus-visible {
+  background: #2d3a26;
+  color: var(--lh-ink);
+}
+
+:root[data-theme='dark'] .lh-word-active {
+  background: #43542f;
+  color: #fdf2d6;
 }
 
 .lh-word-dock {
