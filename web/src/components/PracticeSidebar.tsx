@@ -5,7 +5,6 @@ import { BookMarked, Clock3, Search, SlidersHorizontal, Sparkles, Star, X } from
 import { api } from '../api/client'
 import type { VocabularyWord } from '../api/types'
 import { lbl } from '../labels'
-import { formatHistoryTime, readHistory, type HistoryItem } from '../lib/practiceHistory'
 import {
   DIFFICULTY_VALUES,
   LISTENING_TYPE_VALUES,
@@ -30,7 +29,7 @@ const STOP_WORDS = new Set([
   'into', 'than', 'then', 'also', 'such', 'more', 'most', 'some', 'because', 'however', 'been',
 ])
 
-type Panel = 'history' | 'settings' | 'origin' | 'words' | null
+type Panel = 'settings' | 'origin' | 'words' | null
 
 type ResourceItem = {
   resource_no: string
@@ -50,7 +49,6 @@ type WordCard = {
 export default function PracticeSidebar({ skill }: { skill: PracticeSkill }) {
   const [panel, setPanel] = useState<Panel>(null)
   const [searchParams, setSearchParams] = useSearchParams()
-  const [history, setHistory] = useState<HistoryItem[]>([])
   const [keyword, setKeyword] = useState('')
   const [resources, setResources] = useState<ResourceItem[]>([])
   const [resourceLoading, setResourceLoading] = useState(false)
@@ -59,10 +57,6 @@ export default function PracticeSidebar({ skill }: { skill: PracticeSkill }) {
   const [words, setWords] = useState<WordCard[]>([])
   const [wordLoading, setWordLoading] = useState(false)
   const [wordError, setWordError] = useState('')
-
-  useEffect(() => {
-    if (panel === 'history') setHistory(readHistory(skill))
-  }, [panel, skill])
 
   const searchOrigin = useCallback(async () => {
     setResourceLoading(true)
@@ -140,7 +134,6 @@ export default function PracticeSidebar({ skill }: { skill: PracticeSkill }) {
   }
 
   const tools: Array<{ key: Exclude<Panel, null>; label: string; icon: typeof Clock3 }> = [
-    { key: 'history', label: '历史记录', icon: Clock3 },
     ...(skill === 'vocabulary'
       ? []
       : [{ key: 'settings' as const, label: '设置题型', icon: SlidersHorizontal }]),
@@ -288,29 +281,6 @@ export default function PracticeSidebar({ skill }: { skill: PracticeSkill }) {
                 <p className="text-[11px] leading-5 text-[#8a7f66]">
                   修改后题目会立即刷新。切换练习或打开计划任务时仍会按新条件取题。
                 </p>
-              </div>
-            )}
-
-            {panel === 'history' && (
-              <div className="space-y-2">
-                {history.length === 0 ? (
-                  <p className="text-xs text-[#8a7f66]">还没有{SKILL_LABEL[skill]}练习记录，完成一次练习后会自动记录。</p>
-                ) : (
-                  history.map((item, index) => (
-                    <div key={`${item.at}-${index}`} className="rounded border border-[#e3d7ba] bg-white/70 px-2 py-1.5">
-                      <div className="flex items-center justify-between text-[11px] text-[#8a7f66]">
-                        <span>{formatHistoryTime(item.at)}</span>
-                        {item.detail && <span>{item.detail}</span>}
-                      </div>
-                      <div className="mt-0.5 line-clamp-2 text-[13px] text-[#4a3b22]">{item.title}</div>
-                    </div>
-                  ))
-                )}
-                {skill === 'speaking' && (
-                  <Link to="/practice/speaking/ai/history" className="inline-block text-xs text-[#6b7a3a] underline">
-                    查看口语陪练历史 →
-                  </Link>
-                )}
               </div>
             )}
 
