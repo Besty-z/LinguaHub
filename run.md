@@ -229,7 +229,7 @@ npm test
 npm run build
 ```
 
-微信开发者工具导入 **mini/dist**（不是mini根目录），其中project.config.json由构建生成。开发构建优先读取 `MINI_APP_ID` 环境变量，其次读取被Git忽略的 `mini/project.local.config.json`，最后才使用touristappid。本机已配置用户提供的测试AppID `wx3706de0b1ddb9972` 并成功导入、运行模拟器。首次运行需确认“信任并运行”。工具登录、测试号创建、CLI安全端口设置由用户决定，不会自动修改这些设置。无需为运行脚本开启CLI端口。
+微信开发者工具导入 **mini/dist**（不是mini根目录），其中project.config.json由构建生成。开发构建优先读取 `MINI_APP_ID` 环境变量，其次读取被Git忽略的 `mini/project.local.config.json`，最后才使用touristappid。本机已配置用户提供的测试AppID `wx3706de0b1ddb9972`。首次运行需确认“信任并运行”。开发构建在 `project.config.json` 与 `project.private.config.json` 同步关闭 `urlCheck`，仅供本地模拟器访问本机 HTTP API；正式构建两份配置都强制开启 `urlCheck: true`，且仍要求合法 HTTPS 域名。工具登录、测试号创建、CLI安全端口设置由用户决定，不会自动修改这些设置。无需为运行脚本开启CLI端口。
 
 后端按原运行章节启动并先执行alembic upgrade head；当前默认开发库55432未运行，必须先准备可用开发库或显式设置DATABASE_URL，不能连接测试用例正在销毁重建的数据库。本轮未重置用户开发库。微信登录在服务端安全配置 `WECHAT_APP_ID` / `WECHAT_APP_SECRET`，缺失时邮箱仍可用、微信接口503；AppSecret不得发聊天或进入小程序包。必须先邮箱登录，再在“我的”显式绑定；未绑定微信返回409，不创建重复Learner。
 

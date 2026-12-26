@@ -36,7 +36,19 @@ if (production) writeFileSync(join(root, 'dist/demo.js'), '"use strict";exports.
 const project = JSON.parse(readFileSync(join(root, 'project.config.json'), 'utf8'));
 project.appid = appid;
 project.miniprogramRoot = './';
+// Local simulator may call the developer's localhost API; production artifacts
+// must keep WeChat's legal-domain validation enabled.
+project.setting.urlCheck = production;
 writeFileSync(join(root, 'dist/project.config.json'), JSON.stringify(project, null, 2));
+// The developer tool's ignored project.private.config.json overrides the
+// tracked project config. Keep its local simulator setting in sync too.
+const privateProjectPath = join(root, 'project.private.config.json');
+if (existsSync(privateProjectPath)) {
+  const privateProject = JSON.parse(readFileSync(privateProjectPath, 'utf8'));
+  privateProject.setting ??= {};
+  privateProject.setting.urlCheck = production;
+  writeFileSync(join(root, 'dist/project.private.config.json'), JSON.stringify(privateProject, null, 2));
+}
 const app = JSON.parse(readFileSync(join(root, 'dist/app.json'), 'utf8'));
 for (const page of app.pages) {
   for (const ext of ['js', 'json', 'wxml']) {

@@ -1,10 +1,37 @@
 {
-  "appid": "touristappid",
+  "appid": "wx3706de0b1ddb9972",
   "projectname": "英语学习助手",
   "description": "EnglishLearn 微信小程序",
   "miniprogramRoot": "dist/",
   "compileType": "miniprogram",
   "libVersion": "3.7.8",
-  "setting": { "es6": true, "minified": true, "urlCheck": true },
-  "packOptions": { "ignore": [] }
+  "setting": {
+    "es6": true,
+    "minified": true,
+    "urlCheck": false,
+    "postcss": false,
+    "compileWorklet": false,
+    "uglifyFileName": false,
+    "uploadWithSourceMap": true,
+    "enhance": false,
+    "packNpmManually": false,
+    "packNpmRelationList": [],
+    "minifyWXSS": true,
+    "minifyWXML": true,
+    "localPlugins": false,
+    "disableUseStrict": false,
+    "useCompilerPlugins": false,
+    "condition": false,
+    "babelSetting": {
+      "ignore": [],
+      "disablePlugins": [],
+      "outputPath": ""
+    }
+  },
+  "packOptions": {
+    "ignore": [],
+    "include": []
+  },
+  "simulatorPluginLibVersion": {},
+  "editorSetting": {}
 }
