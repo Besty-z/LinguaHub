@@ -49,6 +49,10 @@ export const LBL: Record<string, Record<string, string>> = {
     reviewing: "复习中",
     cleared: "已掌握",
   },
+  mistakeSource: {
+    online: "线上错题",
+    offline: "线下错题",
+  },
   vocabStatus: {
     new: "新词",
     reviewing: "复习中",

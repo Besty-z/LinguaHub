@@ -332,16 +332,23 @@ class MistakeRecord(TimestampMixin, Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     mistake_no: Mapped[str] = mapped_column(String(24), unique=True, nullable=False)
     learner_id: Mapped[int] = mapped_column(ForeignKey("learners.id"), nullable=False)
-    question_id: Mapped[int] = mapped_column(
-        ForeignKey("exercise_questions.id"), nullable=False
+    # 线上错题挂在题库题目上；线下错题（拍照上传的纸面错题）没有题库题目
+    question_id: Mapped[int | None] = mapped_column(
+        ForeignKey("exercise_questions.id"), nullable=True
     )
+    # 错题来源：online（练习/测评答错自动收录）/ offline（手动记录线下错题）
+    source: Mapped[str] = mapped_column(String(8), nullable=False, default="online")
+    title: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    skill_type: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    photo_url: Mapped[str | None] = mapped_column(String(255), nullable=True)
     status: Mapped[str] = mapped_column(String(16), nullable=False, default="new")
     wrong_count: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
     last_reviewed_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
 
-    question: Mapped[ExerciseQuestion] = relationship()
+    question: Mapped[ExerciseQuestion | None] = relationship()
 
 
 class VocabularyEntry(TimestampMixin, Base):

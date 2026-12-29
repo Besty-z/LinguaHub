@@ -116,13 +116,35 @@ export interface MistakeQuestion extends Question {
   explanation: string | null;
 }
 
+export type MistakeSource = "online" | "offline";
+export type MistakeStatus = "new" | "reviewing" | "cleared";
+
 export interface Mistake {
   mistake_no: string;
-  status: "new" | "reviewing" | "cleared";
+  /** online（练习/测评答错自动收录）/ offline（手动记录纸面错题） */
+  source: MistakeSource;
+  status: MistakeStatus;
   wrong_count: number;
   last_reviewed_at: string | null;
   created_at: string;
-  question: MistakeQuestion;
+  /** 以下字段仅线下错题有值 */
+  title: string | null;
+  skill_type: SkillType | null;
+  note: string | null;
+  photo_url: string | null;
+  /** 线上错题带题库题目；线下错题没有题目 */
+  question: MistakeQuestion | null;
+}
+
+export interface OfflineMistakeInput {
+  title: string;
+  skill_type: string;
+  note?: string | null;
+  photo_url?: string | null;
+}
+
+export interface PhotoUploadResult {
+  photo_url: string;
 }
 
 export interface MistakeRetryResult {

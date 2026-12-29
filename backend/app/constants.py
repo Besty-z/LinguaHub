@@ -24,6 +24,8 @@ RESOURCE_PERMISSION_STATUSES = ("draft", "verified", "published", "rejected", "w
 CONTENT_TYPES = ("objective", "subjective", "listening")
 ATTEMPT_STATUSES = ("graded", "pending_review")
 MISTAKE_STATUSES = ("new", "reviewing", "cleared")
+# 错题来源：线上（练习/测评自动收录）与线下（手动记录纸面错题）
+MISTAKE_SOURCES = ("online", "offline")
 VOCAB_STATUSES = ("new", "reviewing", "mastered")
 TEST_PHASES = ("pre", "post")
 FORM_VARIANTS = ("A", "B")

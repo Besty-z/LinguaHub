@@ -24,11 +24,13 @@ export function mediaUrl(path: string | null | undefined): string | undefined {
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
+  // multipart 上传时不能手工设置 Content-Type，否则会丢掉 boundary
+  const isFormData = typeof FormData !== "undefined" && init?.body instanceof FormData;
   try {
     const token = localStorage.getItem("linguahub:token");
     response = await fetch(`${BASE}${path}`, {
       headers: {
-        "Content-Type": "application/json",
+        ...(isFormData ? {} : { "Content-Type": "application/json" }),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...init?.headers,
       },
@@ -61,6 +63,9 @@ export const api = {
   get: <T>(path: string) => request<T>(path),
   post: <T>(path: string, body?: unknown) =>
     request<T>(path, { method: "POST", body: body === undefined ? undefined : JSON.stringify(body) }),
+  // 文件上传：multipart/form-data，仍带 Authorization 并返回 JSON
+  postForm: <T>(path: string, form: FormData) =>
+    request<T>(path, { method: "POST", body: form }),
   patch: <T>(path: string, body: unknown) =>
     request<T>(path, { method: "PATCH", body: JSON.stringify(body) }),
   del: <T>(path: string) => request<T>(path, { method: "DELETE" }),

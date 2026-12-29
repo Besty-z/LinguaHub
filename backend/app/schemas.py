@@ -381,11 +381,19 @@ class VocabularyStatusIn(BaseModel):
 
 class MistakeOut(BaseModel):
     mistake_no: str
+    # 错题来源：online（练习/测评自动收录）/ offline（手动记录线下错题）
+    source: Literal["online", "offline"]
     status: str
     wrong_count: int
     last_reviewed_at: datetime | None
     created_at: datetime
-    question: MistakeQuestionOut
+    # 以下字段仅线下错题有值
+    title: str | None = None
+    skill_type: str | None = None
+    note: str | None = None
+    photo_url: str | None = None
+    # 线上错题带题库题目；线下错题没有题目
+    question: MistakeQuestionOut | None = None
 
 
 class MistakeRetryIn(BaseModel):
@@ -401,8 +409,23 @@ class MistakeRetryOut(BaseModel):
     message: str
 
 
-class MistakeStatusIn(BaseModel):
-    status: Literal["new", "reviewing", "cleared"]
+class MistakeUpdateIn(BaseModel):
+    status: Literal["new", "reviewing", "cleared"] | None = None
+    # 线下错题可补充维护的字段；线上错题只认 status
+    title: str | None = Field(default=None, max_length=120)
+    skill_type: str | None = Field(default=None, max_length=16)
+    note: str | None = Field(default=None, max_length=4000)
+
+
+class MistakeOfflineIn(BaseModel):
+    title: str = Field(min_length=1, max_length=120)
+    skill_type: str = Field(min_length=1, max_length=16)
+    note: str | None = Field(default=None, max_length=4000)
+    photo_url: str | None = Field(default=None, max_length=255)
+
+
+class MistakePhotoOut(BaseModel):
+    photo_url: str
 
 
 class BlueprintOut(ORMModel):
