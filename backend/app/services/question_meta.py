@@ -15,6 +15,7 @@ LONG_LECTURE = "long_lecture"
 ARGUMENTATIVE = "argumentative"
 EXPOSITORY = "expository"
 APPLIED_WRITING = "applied_writing"
+TRANSLATION = "translation"
 
 
 def infer_question_type(
@@ -36,6 +37,14 @@ def infer_question_type(
             return LONG_LECTURE
         return SHORT_DIALOGUE
     if skill_type == "writing":
+        # 只有明确标为翻译的题干才算翻译题，避免把英文作文题误判成翻译
+        if (
+            "翻译" in tags
+            or text.startswith("翻译")
+            or "翻译成英文" in text
+            or "translate the following" in text
+        ):
+            return TRANSLATION
         if "应用文" in tags:
             return APPLIED_WRITING
         if "议论文" in tags:

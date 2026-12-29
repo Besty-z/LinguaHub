@@ -420,7 +420,7 @@ export default function PlanDetailPage() {
                 听力练习
               </Link>
               <Link to="/practice/writing" className="btn-ghost text-xs">
-                写作练习
+                写译练习
               </Link>
               <Link to="/practice/speaking" className="btn-ghost text-xs">
                 口语练习

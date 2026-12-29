@@ -165,15 +165,18 @@ def list_questions(
         raise HTTPException(status_code=400, detail="考试方向无效")
     if difficulty and difficulty not in DIFFICULTIES:
         raise HTTPException(status_code=400, detail="难度无效")
-    if question_type and question_type not in QUESTION_TYPES_BY_SKILL.get(skill, ()):
+    # 题型支持逗号分隔多值（如作文类的三种题型一起取）
+    question_types = [item.strip() for item in (question_type or "").split(",") if item.strip()]
+    allowed_types = QUESTION_TYPES_BY_SKILL.get(skill, ())
+    if any(item not in allowed_types for item in question_types):
         raise HTTPException(status_code=400, detail="题型无效")
     stmt = select(ExerciseQuestion).where(ExerciseQuestion.skill_type == skill)
     if exam_track:
         stmt = stmt.where(ExerciseQuestion.exam_track == exam_track)
     if difficulty:
         stmt = stmt.where(ExerciseQuestion.difficulty == difficulty)
-    if question_type:
-        stmt = stmt.where(ExerciseQuestion.question_type == question_type)
+    if question_types:
+        stmt = stmt.where(ExerciseQuestion.question_type.in_(question_types))
     questions = list(db.execute(stmt.order_by(ExerciseQuestion.question_no)).scalars())
     for question in questions:
         if question.segments:

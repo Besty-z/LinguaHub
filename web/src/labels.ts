@@ -30,6 +30,8 @@ export const LBL: Record<string, Record<string, string>> = {
     argumentative: "议论文",
     expository: "说明文",
     applied_writing: "应用文",
+    composition: "作文",
+    translation: "翻译",
   },
   accessMethod: {
     link: "外部链接",

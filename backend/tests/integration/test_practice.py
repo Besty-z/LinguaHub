@@ -161,6 +161,53 @@ def test_question_list_rejects_unknown_filters(client):
     assert bad_type.json()["detail"] == "题型无效"
 
 
+def test_writing_question_list_filters_translation(client):
+    questions = client.get(
+        "/api/practice/questions",
+        params={"skill": "writing", "question_type": "translation"},
+    ).json()
+    assert questions
+    assert {question["question_type"] for question in questions} == {"translation"}
+    for question in questions:
+        assert question["skill_type"] == "writing"
+        assert question["content_type"] == "subjective"
+        assert "翻译" in question["knowledge_tags"]
+        assert question["guiding_points"]
+        assert question["score_value"] == 10.0
+        assert "answer_key" not in question
+    assert {question["exam_track"] for question in questions} == {"CET4", "CET6", "IELTS"}
+
+
+def test_writing_question_list_accepts_comma_separated_types(client):
+    questions = client.get(
+        "/api/practice/questions",
+        params={
+            "skill": "writing",
+            "exam_track": "CET6",
+            "question_type": "argumentative,expository,applied_writing",
+        },
+    ).json()
+    assert questions
+    types = {question["question_type"] for question in questions}
+    assert types <= {"argumentative", "expository", "applied_writing"}
+    assert "translation" not in types
+
+    mixed = client.get(
+        "/api/practice/questions",
+        params={"skill": "writing", "question_type": "translation,applied_writing"},
+    ).json()
+    assert {question["question_type"] for question in mixed} == {"translation", "applied_writing"}
+
+
+def test_question_list_rejects_invalid_type_in_comma_list(client):
+    response = client.get(
+        "/api/practice/questions",
+        params={"skill": "writing", "question_type": "argumentative,poetry"},
+    )
+    assert response.status_code == 400
+    assert response.json()["detail"] == "题型无效"
+
+
 def test_subjective_practice_is_pending_review_and_writing_can_be_scored(client):
     questions = client.get(
         "/api/practice/questions", params={"skill": "writing", "exam_track": "CET6"}

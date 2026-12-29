@@ -15,7 +15,7 @@ QUESTION_TYPES_BY_SKILL = {
     "reading": ("long_reading", "paragraph_matching"),
     "vocabulary": ("banked_cloze",),
     "listening": ("short_dialogue", "long_lecture"),
-    "writing": ("argumentative", "expository", "applied_writing"),
+    "writing": ("argumentative", "expository", "applied_writing", "translation"),
 }
 PLAN_STATUSES = ("draft", "active", "paused", "completed", "cancelled")
 ACTIVITY_STATUSES = ("pending", "in_progress", "completed", "skipped")

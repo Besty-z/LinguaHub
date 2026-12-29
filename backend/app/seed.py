@@ -748,6 +748,91 @@ def _seed_questions(db: Session, media_dir: Path, resources: dict[str, Resource]
         guiding=["说明问题出现的时间与影响", "提出希望的解决方式", "语气礼貌、结构清晰"],
         tags=["应用文", "IELTS Task 1"],
     )
+    # —— 写译练习：汉译英翻译题 ——
+    _add_question(
+        db,
+        media_dir,
+        track="CET4",
+        skill="writing",
+        resource=r4w,
+        prompt="把下面这句话翻译成英文：随着手机支付的普及，越来越多的人出门不再携带现金。（约 30 词）",
+        guiding=[
+            "先定主句：手机支付普及、携带现金的人减少",
+            "可用 with the popularity of... 或 more and more people... 组织结构",
+            "检查时态与主谓一致，全句用现在时",
+        ],
+        tags=["翻译"],
+    )
+    _add_question(
+        db,
+        media_dir,
+        track="CET4",
+        skill="writing",
+        resource=r4w,
+        prompt="把下面这句话翻译成英文：学校图书馆将在考试周延长开放时间，方便学生复习。（约 30 词）",
+        guiding=[
+            "明确主语是图书馆，谓语用将来时",
+            "后半句表目的，可用 so that 或 to make it easier for students to...",
+            "不要漏译“考试周”这一时间状语",
+        ],
+        tags=["翻译"],
+    )
+    _add_question(
+        db,
+        media_dir,
+        track="CET6",
+        skill="writing",
+        resource=r6w,
+        prompt="把下面这句话翻译成英文：尽管远程办公提高了工作效率，但它也削弱了团队成员之间的日常交流。（约 35 词）",
+        guiding=[
+            "用 Although / While 引导让步状语从句，主句写负面影响",
+            "“提高效率”“削弱交流”宜用名词化结构，如 improve efficiency / weaken communication",
+            "注意转折处不重复使用 but",
+        ],
+        tags=["翻译"],
+    )
+    _add_question(
+        db,
+        media_dir,
+        track="CET6",
+        skill="writing",
+        resource=r6w,
+        prompt="把下面这句话翻译成英文：只有把学到的知识用于实践，我们才能真正理解它的价值。（约 35 词）",
+        guiding=[
+            "“只有……才……”用 Only by doing... can we... 的倒装结构",
+            "“学到的知识”可译为 the knowledge we have learned 或 what we have learned",
+            "检查倒装后助动词与主语的位置",
+        ],
+        tags=["翻译"],
+    )
+    _add_question(
+        db,
+        media_dir,
+        track="IELTS",
+        skill="writing",
+        resource=riw,
+        prompt="把下面这句话翻译成英文：越来越多的人意识到，城市绿地对身心健康的重要性远远超出人们的想象。（约 40 词）",
+        guiding=[
+            "主句用 More and more people are aware that... 结构",
+            "“远远超出想象”可用 go far beyond what people expect",
+            "并列的两个名词（身体健康与心理健康）不要漏译",
+        ],
+        tags=["翻译"],
+    )
+    _add_question(
+        db,
+        media_dir,
+        track="IELTS",
+        skill="writing",
+        resource=riw,
+        prompt="把下面这句话翻译成英文：与其抱怨交通拥堵，不如支持政府发展公共交通系统。（约 40 词）",
+        guiding=[
+            "用 Rather than... 或 Instead of complaining..., we should... 表达“与其……不如……”",
+            "“发展公共交通系统”可用 develop the public transport system",
+            "保证比较对象一致：抱怨与支持并列",
+        ],
+        tags=["翻译"],
+    )
 
     _add_question(
         db,

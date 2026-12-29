@@ -11,6 +11,8 @@ describe("中文标签映射", () => {
     expect(lbl("questionType", "paragraph_matching")).toBe("段落匹配");
     expect(lbl("questionType", "long_lecture")).toBe("长篇讲座");
     expect(lbl("questionType", "applied_writing")).toBe("应用文");
+    expect(lbl("questionType", "composition")).toBe("作文");
+    expect(lbl("questionType", "translation")).toBe("翻译");
   });
 
   it("未知 code 不直接回显英文", () => {

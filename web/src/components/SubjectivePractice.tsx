@@ -9,7 +9,7 @@ import { EmptyState, ErrorBox, Loading, PageHeader, Tag } from "../components/St
 import { lbl } from "../labels";
 import { EXAM_TRACKS, useExamTrack } from "../lib/examTrack";
 import { addHistory } from "../lib/practiceHistory";
-import { DIFFICULTY_VALUES, pickOption, WRITING_TOPIC_VALUES } from "../lib/practiceFilters";
+import { DIFFICULTY_VALUES, pickOption, WRITING_KIND_QUESTION_TYPE, WRITING_KIND_VALUES } from "../lib/practiceFilters";
 
 
 
@@ -39,7 +39,8 @@ export default function SubjectivePractice({
   const [track, setTrack] = useExamTrack(targetTrack);
   const [questions, setQuestions] = useState<Question[]>([]);
   const difficulty = pickOption(searchParams.get("difficulty"), DIFFICULTY_VALUES);
-  const topic = skill === "writing" ? pickOption(searchParams.get("type"), WRITING_TOPIC_VALUES) : "";
+  // 写译练习按「作文 / 翻译」分类取题，缺省为作文
+  const writingKind = pickOption(searchParams.get("type"), WRITING_KIND_VALUES) || "composition";
   const [selected, setSelected] = useState<Question | null>(null);
   const [text, setText] = useState("");
   const [result, setResult] = useState<PracticeResult | null>(null);
@@ -62,7 +63,7 @@ export default function SubjectivePractice({
     try {
       const params = new URLSearchParams({ skill, exam_track: track });
       if (difficulty) params.set("difficulty", difficulty);
-      if (skill === "writing" && topic) params.set("question_type", topic);
+      if (skill === "writing") params.set("question_type", WRITING_KIND_QUESTION_TYPE[writingKind]);
       const data = await api.get<Question[]>(`/api/practice/questions?${params.toString()}`);
       setQuestions(data);
       const savedQuestionNo = skill === "writing" ? sessionStorage.getItem("linguahub:writing-question") : null;
@@ -85,7 +86,7 @@ export default function SubjectivePractice({
     } finally {
       setLoading(false);
     }
-  }, [skill, track, difficulty, topic, targetQuestion]);
+  }, [skill, track, difficulty, writingKind, targetQuestion]);
 
   useEffect(() => {
     void load();
@@ -230,7 +231,7 @@ export default function SubjectivePractice({
                 </div>
               )}
               <label className="form-label small" htmlFor="subjective-answer">
-                {skill === "writing" ? "作文草稿" : "作答记录（可先写提纲或自评要点）"}
+                {skill === "writing" ? (writingKind === "translation" ? "翻译草稿" : "作文草稿") : "作答记录（可先写提纲或自评要点）"}
               </label>
               <textarea
                 id="subjective-answer"

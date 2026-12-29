@@ -38,7 +38,7 @@ const LEARNING_NAV = [
   { to: '/journey', label: '情境闯关', icon: Layers },
   { to: '/practice/listening', label: '听力精听', icon: Headphones },
   { to: '/practice/reading', label: '阅读练习', icon: BookMarked },
-  { to: '/practice/writing', label: '写作练习', icon: PenTool },
+  { to: '/practice/writing', label: '写译练习', icon: PenTool },
   { to: '/vocabulary/search', label: '单词查询', icon: BookOpen },
   { to: '/vocabulary/review', label: '生词复习', icon: Layers },
   { to: '/review/mistakes', label: '错题复习', icon: CircleAlert },

@@ -8,8 +8,9 @@ import { lbl } from '../labels'
 import {
   DIFFICULTY_VALUES,
   LISTENING_TYPE_VALUES,
+  pickOption,
   READING_TYPE_VALUES,
-  WRITING_TOPIC_VALUES,
+  WRITING_KIND_VALUES,
 } from '../lib/practiceFilters'
 
 export type PracticeSkill = 'listening' | 'reading' | 'writing' | 'speaking' | 'vocabulary'
@@ -263,15 +264,14 @@ export default function PracticeSidebar({ skill }: { skill: PracticeSkill }) {
 
                 {skill === 'writing' && (
                   <label className="block text-[12px] text-[#4a3b22]">
-                    作文题材
+                    写译类型
                     <select
-                      value={questionType}
+                      value={pickOption(questionType, WRITING_KIND_VALUES) || 'composition'}
                       onChange={(event) => setFilter('type', event.target.value)}
                       className="mt-1 w-full rounded border border-[#d8c9a2] bg-white px-2 py-1 text-sm"
-                      aria-label="设置作文题材"
+                      aria-label="设置写译类型"
                     >
-                      <option value="">全部题材</option>
-                      {WRITING_TOPIC_VALUES.map((value) => (
+                      {WRITING_KIND_VALUES.map((value) => (
                         <option key={value} value={value}>{lbl('questionType', value)}</option>
                       ))}
                     </select>
