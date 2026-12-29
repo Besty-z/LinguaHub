@@ -858,3 +858,214 @@ body {
     font-size: 12px;
   }
 }
+
+/* 登录进入首页后居中弹出的计划浮层 */
+.lh-dialog-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(28, 23, 12, 0.45);
+}
+
+.lh-dialog {
+  width: min(560px, 100%);
+  max-height: min(86vh, 780px);
+  overflow: auto;
+  padding: 20px 22px 22px;
+  background: var(--lh-surface);
+  color: var(--lh-ink);
+  border: 1px solid var(--lh-border);
+  border-radius: 14px;
+  box-shadow: 0 24px 60px rgba(18, 24, 40, 0.28);
+}
+
+.lh-dialog-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lh-dialog-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.lh-dialog-sub {
+  margin: 4px 0 0;
+  color: #8a7a4e;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.lh-dialog-block {
+  margin-top: 14px;
+}
+
+.lh-dialog-close {
+  flex: 0 0 auto;
+  padding: 3px;
+  color: #8a7a4e;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.lh-dialog-close:hover,
+.lh-dialog-close:focus-visible {
+  background: rgba(120, 96, 46, 0.12);
+  color: #4a3b22;
+}
+
+.lh-dialog-error {
+  margin-top: 10px;
+  color: #b4472f;
+  font-size: 0.78rem;
+}
+
+.lh-dialog-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+  margin: 14px 0 0;
+}
+
+.lh-dialog-item {
+  padding: 8px 10px;
+  background: #f8f2e3;
+  border: 1px solid #e6dabd;
+  border-radius: 8px;
+}
+
+.lh-dialog-item dt {
+  color: #8a7a4e;
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+}
+
+.lh-dialog-item dd {
+  margin: 2px 0 0;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.lh-dialog-section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16px;
+  color: #6f6244;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+}
+
+.lh-dialog-tasks {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lh-dialog-task {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 10px;
+  background: #fbf6e9;
+  border: 1px solid #e6dabd;
+  border-radius: 8px;
+  font-size: 0.82rem;
+}
+
+.lh-dialog-task-done {
+  color: #a39a86;
+  text-decoration: line-through;
+}
+
+.lh-dialog-task-meta {
+  flex: 0 0 auto;
+  color: #8a7a4e;
+  font-size: 0.74rem;
+}
+
+.lh-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.lh-dialog-primary,
+.lh-dialog-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: 8px;
+  font-size: 0.84rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.lh-dialog-primary {
+  color: #fdf8ec;
+  background: #2f6b4f;
+  border: 1px solid #2f6b4f;
+}
+
+.lh-dialog-primary:hover {
+  background: #255741;
+  border-color: #255741;
+}
+
+.lh-dialog-secondary {
+  color: #4a3b22;
+  background: transparent;
+  border: 1px solid #cbb894;
+}
+
+.lh-dialog-secondary:hover {
+  background: rgba(120, 96, 46, 0.1);
+}
+
+:root[data-theme='dark'] .lh-dialog-mask {
+  background: rgba(4, 8, 18, 0.62);
+}
+
+:root[data-theme='dark'] .lh-dialog-sub,
+:root[data-theme='dark'] .lh-dialog-item dt,
+:root[data-theme='dark'] .lh-dialog-task-meta,
+:root[data-theme='dark'] .lh-dialog-section {
+  color: #a9b6cf;
+}
+
+:root[data-theme='dark'] .lh-dialog-item,
+:root[data-theme='dark'] .lh-dialog-task {
+  background: #16233f;
+  border-color: #2a3a5c;
+}
+
+:root[data-theme='dark'] .lh-dialog-close {
+  color: #a9b6cf;
+}
+
+:root[data-theme='dark'] .lh-dialog-close:hover,
+:root[data-theme='dark'] .lh-dialog-close:focus-visible {
+  color: var(--lh-ink);
+  background: rgba(236, 227, 207, 0.12);
+}
+
+:root[data-theme='dark'] .lh-dialog-secondary {
+  color: var(--lh-ink);
+  border-color: #45557a;
+}

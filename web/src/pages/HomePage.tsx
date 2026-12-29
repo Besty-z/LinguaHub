@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { examLabel } from '../plans/mapper'
 import { usePlanContext } from '../plans/context'
 import HomeEngagementWidget from '../components/HomeEngagementWidget'
+import PlanStartDialog from '../components/PlanStartDialog'
 import PetalBackdrop from '../components/PetalBackdrop'
 import Fireflies from '../components/Fireflies'
 import { useTheme } from '../theme/context'
@@ -39,6 +40,7 @@ export default function HomePage() {
   const { theme } = useTheme()
   const night = theme === 'dark'
   const [trimMsg, setTrimMsg] = useState('')
+  const [planDialogOpen, setPlanDialogOpen] = useState(false)
   const plan = overview?.currentPlan ?? null
   const tasks = overview?.todayTasks ?? []
   const overdue = overview?.overdueTasks ?? []
@@ -55,6 +57,21 @@ export default function HomePage() {
   useEffect(() => {
     void refresh()
   }, [refresh])
+
+  // 每次打开（同一标签页会话首次进入首页）都先居中展示计划：没有计划则先设置
+  useEffect(() => {
+    if (loading || !overview) return
+    let account = ''
+    try {
+      account = (JSON.parse(localStorage.getItem('linguahub:session') || '{}') as { account?: string }).account ?? ''
+    } catch {
+      account = ''
+    }
+    const key = `linguahub:planDialog:${account || 'guest'}`
+    if (sessionStorage.getItem(key)) return
+    sessionStorage.setItem(key, '1')
+    setPlanDialogOpen(true)
+  }, [loading, overview])
 
   async function handleTrim() {
     const summary = await trimToday(10)
@@ -671,6 +688,7 @@ export default function HomePage() {
           ))}
         </div>
       </div>
+      {planDialogOpen && <PlanStartDialog onClose={() => setPlanDialogOpen(false)} />}
       <HomeEngagementWidget />
     </>
   )
