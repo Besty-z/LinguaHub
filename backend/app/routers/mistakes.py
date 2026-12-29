@@ -59,6 +59,7 @@ def _payload(mistake: MistakeRecord) -> dict:
         "skill_type": mistake.skill_type,
         "note": mistake.note,
         "photo_url": mistake.photo_url,
+        "pinned": bool(mistake.pinned),
         "question": (
             question_payload(mistake.question, include_answer=True)
             if mistake.question is not None
@@ -96,7 +97,14 @@ def list_mistakes(
             raise HTTPException(status_code=400, detail="错题来源无效")
         stmt = stmt.where(MistakeRecord.source == source)
     mistakes = list(
-        db.execute(stmt.order_by(MistakeRecord.created_at.desc())).scalars()
+        db.execute(
+            # 置顶优先，其次按创建时间倒序
+            stmt.order_by(
+                MistakeRecord.pinned.desc(),
+                MistakeRecord.created_at.desc(),
+                MistakeRecord.id.desc(),
+            )
+        ).scalars()
     )
     return [_payload(item) for item in mistakes]
 
@@ -230,6 +238,10 @@ def update_mistake(
             mistake.skill_type = _check_skill_type(payload.skill_type)
         if payload.note is not None:
             mistake.note = payload.note.strip() or None
+        if payload.pinned is not None:
+            mistake.pinned = payload.pinned
+    elif payload.pinned is not None:
+        raise HTTPException(status_code=400, detail="线上错题不能置顶")
     db.commit()
     db.refresh(mistake)
     return _payload(mistake)

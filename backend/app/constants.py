@@ -21,6 +21,8 @@ PLAN_STATUSES = ("draft", "active", "paused", "completed", "cancelled")
 ACTIVITY_STATUSES = ("pending", "in_progress", "completed", "skipped")
 RESOURCE_ACCESS_METHODS = ("link", "hosted")
 RESOURCE_PERMISSION_STATUSES = ("draft", "verified", "published", "rejected", "withdrawn")
+# 资料来源：线上（全局资料目录）与线下（学习者自己上传的文档/照片）
+RESOURCE_SOURCES = ("online", "offline")
 CONTENT_TYPES = ("objective", "subjective", "listening")
 ATTEMPT_STATUSES = ("graded", "pending_review")
 MISTAKE_STATUSES = ("new", "reviewing", "cleared")

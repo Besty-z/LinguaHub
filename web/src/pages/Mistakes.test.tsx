@@ -23,6 +23,7 @@ const onlineMistake: Mistake = {
   skill_type: null,
   note: null,
   photo_url: null,
+  pinned: false,
   question: {
     question_no: "QST-2026-0001",
     exam_track: "CET6",
@@ -57,6 +58,7 @@ const offlineMistake: Mistake = {
   skill_type: "writing",
   note: "中文句式直译",
   photo_url: "/media/mistakes/abc.png",
+  pinned: false,
   question: null,
 };
 
@@ -115,4 +117,46 @@ test("记录线下错题先校验标题，再调用创建接口", async () => {
       photo_url: null,
     }),
   );
+});
+
+test("线下错题可以置顶，置顶后重新拉取列表", async () => {
+  vi.mocked(api.patch).mockResolvedValue({ ...offlineMistake, pinned: true });
+  renderPage();
+  fireEvent.click(await screen.findByRole("button", { name: "线下错题" }));
+  await screen.findByText("六级翻译：被动语态错用");
+
+  fireEvent.click(screen.getByRole("button", { name: "置顶" }));
+
+  await waitFor(() =>
+    expect(api.patch).toHaveBeenCalledWith("/api/mistakes/MIS-2026-0002", { pinned: true }),
+  );
+  await waitFor(() => expect(api.get).toHaveBeenCalledTimes(3));
+});
+
+test("线下错题可以就地编辑标题、错因与技能", async () => {
+  vi.mocked(api.patch).mockResolvedValue({
+    ...offlineMistake,
+    title: "阅读：长难句断句",
+    note: "从句切分错误",
+    skill_type: "reading",
+  });
+  renderPage();
+  fireEvent.click(await screen.findByRole("button", { name: "线下错题" }));
+  await screen.findByText("六级翻译：被动语态错用");
+
+  fireEvent.click(screen.getByRole("button", { name: "编辑" }));
+  fireEvent.change(screen.getByLabelText("错题标题"), { target: { value: "阅读：长难句断句" } });
+  fireEvent.change(screen.getByLabelText("错因备注"), { target: { value: "从句切分错误" } });
+  fireEvent.change(screen.getByLabelText("所属技能"), { target: { value: "reading" } });
+  fireEvent.click(screen.getByRole("button", { name: "保存修改" }));
+
+  await waitFor(() =>
+    expect(api.patch).toHaveBeenCalledWith("/api/mistakes/MIS-2026-0002", {
+      title: "阅读：长难句断句",
+      note: "从句切分错误",
+      skill_type: "reading",
+    }),
+  );
+  expect(await screen.findByText("阅读：长难句断句")).toBeInTheDocument();
+  expect(screen.getByText("错因：从句切分错误")).toBeInTheDocument();
 });

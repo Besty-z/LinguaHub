@@ -45,6 +45,10 @@ export default function MistakesPage() {
   const [photoPreview, setPhotoPreview] = useState("");
   const [saving, setSaving] = useState(false);
 
+  // 线下错题就地编辑
+  const [editingNo, setEditingNo] = useState("");
+  const [editDraft, setEditDraft] = useState({ title: "", note: "", skillType: OFFLINE_SKILLS[0] });
+
   const load = useCallback(async () => {
     setLoading(true);
     setError("");
@@ -81,6 +85,7 @@ export default function MistakesPage() {
   const pickSource = (next: MistakeSource) => {
     setSource(next);
     setError("");
+    setEditingNo("");
     if (next === "online") setFormOpen(false);
   };
 
@@ -178,6 +183,47 @@ export default function MistakesPage() {
       setMistakes((current) => current.filter((item) => item.mistake_no !== mistake.mistake_no));
     } catch (err) {
       setError(err instanceof Error ? err.message : "删除线下错题失败");
+    }
+  };
+
+  const togglePin = async (mistake: Mistake) => {
+    setError("");
+    try {
+      await api.patch<Mistake>(`/api/mistakes/${mistake.mistake_no}`, { pinned: !mistake.pinned });
+      // 置顶后由后端重新排序，刷新列表拿到最新顺序
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "更新置顶状态失败");
+    }
+  };
+
+  const startEdit = (mistake: Mistake) => {
+    setEditingNo(mistake.mistake_no);
+    setEditDraft({
+      title: mistake.title ?? "",
+      note: mistake.note ?? "",
+      skillType: mistake.skill_type ?? OFFLINE_SKILLS[0],
+    });
+  };
+
+  const saveEdit = async (mistake: Mistake) => {
+    if (!editDraft.title.trim()) {
+      setError("请填写错题标题");
+      return;
+    }
+    setError("");
+    try {
+      const updated = await api.patch<Mistake>(`/api/mistakes/${mistake.mistake_no}`, {
+        title: editDraft.title.trim(),
+        note: editDraft.note.trim() || null,
+        skill_type: editDraft.skillType,
+      });
+      setMistakes((current) =>
+        current.map((item) => (item.mistake_no === updated.mistake_no ? updated : item)),
+      );
+      setEditingNo("");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "修改线下错题失败");
     }
   };
 
@@ -481,6 +527,7 @@ export default function MistakesPage() {
                   )}
                   <div className="flex-grow-1">
                     <div className="d-flex flex-wrap gap-2 mb-2">
+                      {mistake.pinned && <Tag tone="warning">置顶</Tag>}
                       <Tag>{mistake.mistake_no}</Tag>
                       <Tag tone={mistake.status === "cleared" ? "success" : "warning"}>
                         {lbl("mistakeStatus", mistake.status)}
@@ -488,35 +535,129 @@ export default function MistakesPage() {
                       <Tag>{lbl("skill", mistake.skill_type)}</Tag>
                       <Tag>{formatTime(mistake.created_at)}</Tag>
                     </div>
-                    <h2 className="h6 mb-2">{mistake.title ?? "未命名线下错题"}</h2>
-                    {mistake.note && <p className="small mb-2">错因：{mistake.note}</p>}
-                    <div className="d-flex flex-wrap gap-2">
-                      {mistake.status !== "reviewing" && (
-                        <button
-                          type="button"
-                          className="btn btn-outline-primary btn-sm"
-                          onClick={() => void changeOfflineStatus(mistake, "reviewing")}
-                        >
-                          标记已复习
-                        </button>
-                      )}
-                      {mistake.status !== "cleared" && (
-                        <button
-                          type="button"
-                          className="btn btn-success btn-sm"
-                          onClick={() => void changeOfflineStatus(mistake, "cleared")}
-                        >
-                          标记已掌握
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        className="btn btn-outline-danger btn-sm"
-                        onClick={() => void removeOffline(mistake)}
-                      >
-                        删除
-                      </button>
-                    </div>
+                    {editingNo === mistake.mistake_no ? (
+                      <div className="row g-2">
+                        <div className="col-12 col-md-6">
+                          <label
+                            className="form-label small"
+                            htmlFor={`edit-mistake-title-${mistake.mistake_no}`}
+                          >
+                            错题标题
+                          </label>
+                          <input
+                            id={`edit-mistake-title-${mistake.mistake_no}`}
+                            className="form-control form-control-sm"
+                            maxLength={120}
+                            value={editDraft.title}
+                            onChange={(event) =>
+                              setEditDraft({ ...editDraft, title: event.target.value })
+                            }
+                          />
+                        </div>
+                        <div className="col-12 col-md-6">
+                          <label
+                            className="form-label small"
+                            htmlFor={`edit-mistake-skill-${mistake.mistake_no}`}
+                          >
+                            所属技能
+                          </label>
+                          <select
+                            id={`edit-mistake-skill-${mistake.mistake_no}`}
+                            className="form-select form-select-sm"
+                            value={editDraft.skillType}
+                            onChange={(event) =>
+                              setEditDraft({ ...editDraft, skillType: event.target.value })
+                            }
+                          >
+                            {OFFLINE_SKILLS.map((skill) => (
+                              <option key={skill} value={skill}>
+                                {lbl("skill", skill)}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                        <div className="col-12">
+                          <label
+                            className="form-label small"
+                            htmlFor={`edit-mistake-note-${mistake.mistake_no}`}
+                          >
+                            错因备注
+                          </label>
+                          <textarea
+                            id={`edit-mistake-note-${mistake.mistake_no}`}
+                            className="form-control form-control-sm"
+                            rows={2}
+                            maxLength={4000}
+                            value={editDraft.note}
+                            onChange={(event) =>
+                              setEditDraft({ ...editDraft, note: event.target.value })
+                            }
+                          />
+                        </div>
+                        <div className="col-12 d-flex flex-wrap gap-2">
+                          <button
+                            type="button"
+                            className="btn btn-primary btn-sm"
+                            onClick={() => void saveEdit(mistake)}
+                          >
+                            保存修改
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-outline-secondary btn-sm"
+                            onClick={() => setEditingNo("")}
+                          >
+                            取消
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <>
+                        <h2 className="h6 mb-2">{mistake.title ?? "未命名线下错题"}</h2>
+                        {mistake.note && <p className="small mb-2">错因：{mistake.note}</p>}
+                        <div className="d-flex flex-wrap gap-2">
+                          <button
+                            type="button"
+                            className="btn btn-outline-primary btn-sm"
+                            onClick={() => void togglePin(mistake)}
+                          >
+                            {mistake.pinned ? "取消置顶" : "置顶"}
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-outline-secondary btn-sm"
+                            onClick={() => startEdit(mistake)}
+                          >
+                            编辑
+                          </button>
+                          {mistake.status !== "reviewing" && (
+                            <button
+                              type="button"
+                              className="btn btn-outline-primary btn-sm"
+                              onClick={() => void changeOfflineStatus(mistake, "reviewing")}
+                            >
+                              标记已复习
+                            </button>
+                          )}
+                          {mistake.status !== "cleared" && (
+                            <button
+                              type="button"
+                              className="btn btn-success btn-sm"
+                              onClick={() => void changeOfflineStatus(mistake, "cleared")}
+                            >
+                              标记已掌握
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            className="btn btn-outline-danger btn-sm"
+                            onClick={() => void removeOffline(mistake)}
+                          >
+                            删除
+                          </button>
+                        </div>
+                      </>
+                    )}
                   </div>
                 </div>
               </article>

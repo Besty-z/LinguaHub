@@ -286,6 +286,39 @@ class ResourceOut(BaseModel):
     permission_status: str
     permission_note: str | None
     question_count: int = 0
+    # 资料来源：online（全局目录）/ offline（学习者自己上传的线下资料）
+    source: Literal["online", "offline"] = "online"
+    pinned: bool = False
+    # 以下字段仅线下资料有值
+    note: str | None = None
+    file_url: str | None = None
+    file_name: str | None = None
+    file_kind: Literal["image", "pdf"] | None = None
+    created_at: datetime | None = None
+
+
+class ResourceOfflineIn(BaseModel):
+    title: str = Field(min_length=1, max_length=160)
+    note: str | None = Field(default=None, max_length=4000)
+    skill_types: list[str] = Field(default_factory=list, max_length=5)
+    exam_tracks: list[str] = Field(default_factory=list, max_length=3)
+    file_url: str | None = Field(default=None, max_length=255)
+    file_name: str | None = Field(default=None, max_length=160)
+    file_kind: Literal["image", "pdf"] | None = None
+
+
+class ResourceUpdateIn(BaseModel):
+    title: str | None = Field(default=None, max_length=160)
+    note: str | None = Field(default=None, max_length=4000)
+    skill_types: list[str] | None = Field(default=None, max_length=5)
+    exam_tracks: list[str] | None = Field(default=None, max_length=3)
+    pinned: bool | None = None
+
+
+class ResourceFileOut(BaseModel):
+    file_url: str
+    file_name: str
+    file_kind: Literal["image", "pdf"]
 
 
 class PracticeSubmitIn(BaseModel):
@@ -392,6 +425,7 @@ class MistakeOut(BaseModel):
     skill_type: str | None = None
     note: str | None = None
     photo_url: str | None = None
+    pinned: bool = False
     # 线上错题带题库题目；线下错题没有题目
     question: MistakeQuestionOut | None = None
 
@@ -415,6 +449,8 @@ class MistakeUpdateIn(BaseModel):
     title: str | None = Field(default=None, max_length=120)
     skill_type: str | None = Field(default=None, max_length=16)
     note: str | None = Field(default=None, max_length=4000)
+    # 置顶：仅线下错题可设置
+    pinned: bool | None = None
 
 
 class MistakeOfflineIn(BaseModel):

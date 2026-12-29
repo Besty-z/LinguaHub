@@ -187,6 +187,18 @@ class Resource(TimestampMixin, Base):
         String(16), nullable=False, default="verified"
     )
     permission_note: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    # 资料来源：online（全局目录）/ offline（学习者自己上传的线下资料）
+    source: Mapped[str] = mapped_column(String(8), nullable=False, default="online")
+    # 线下资料归属学习者；线上资料为全局目录，此字段为空
+    learner_id: Mapped[int | None] = mapped_column(
+        ForeignKey("learners.id", ondelete="CASCADE"), nullable=True, index=True
+    )
+    note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    file_url: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    file_name: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    # 附件类型：image / pdf
+    file_kind: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    pinned: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
 
 
 class ExerciseQuestion(TimestampMixin, Base):
@@ -342,6 +354,8 @@ class MistakeRecord(TimestampMixin, Base):
     skill_type: Mapped[str | None] = mapped_column(String(16), nullable=True)
     note: Mapped[str | None] = mapped_column(Text, nullable=True)
     photo_url: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    # 置顶：置顶的错题排在列表最前
+    pinned: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     status: Mapped[str] = mapped_column(String(16), nullable=False, default="new")
     wrong_count: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
     last_reviewed_at: Mapped[datetime | None] = mapped_column(

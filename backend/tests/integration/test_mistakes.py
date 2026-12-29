@@ -176,3 +176,33 @@ def test_other_learner_cannot_touch_offline_mistake(client):
     )
     assert client.delete(f"/api/mistakes/{offline_no}", headers=headers).status_code == 404
     assert client.get("/api/mistakes", params={"source": "offline"}, headers=headers).json() == []
+
+
+def test_offline_mistake_pin_sorts_first_and_online_cannot_pin(client, db_session):
+    older = _create_offline(client, title="较早期记录的线下错题")
+    newer = _create_offline(client, title="较新记录的线下错题")
+    assert older["pinned"] is False
+
+    default_order = [
+        row["mistake_no"] for row in client.get("/api/mistakes", params={"source": "offline"}).json()
+    ]
+    assert default_order == [newer["mistake_no"], older["mistake_no"]]
+
+    pinned = client.patch(f"/api/mistakes/{older['mistake_no']}", json={"pinned": True})
+    assert pinned.status_code == 200, pinned.text
+    assert pinned.json()["pinned"] is True
+
+    rows = client.get("/api/mistakes", params={"source": "offline"}).json()
+    assert [row["mistake_no"] for row in rows] == [older["mistake_no"], newer["mistake_no"]]
+    assert rows[0]["pinned"] is True
+
+    unpinned = client.patch(f"/api/mistakes/{older['mistake_no']}", json={"pinned": False})
+    assert unpinned.json()["pinned"] is False
+    assert [
+        row["mistake_no"] for row in client.get("/api/mistakes", params={"source": "offline"}).json()
+    ] == [newer["mistake_no"], older["mistake_no"]]
+
+    online_no = _online_mistake_no(client, db_session)
+    refused = client.patch(f"/api/mistakes/{online_no}", json={"pinned": True})
+    assert refused.status_code == 400
+    assert refused.json()["detail"] == "线上错题不能置顶"

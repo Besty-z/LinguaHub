@@ -68,6 +68,14 @@ def resource_payload(resource: Resource, question_count: int = 0) -> dict[str, A
         "permission_status": resource.permission_status,
         "permission_note": resource.permission_note,
         "question_count": question_count,
+        "source": resource.source or "online",
+        "pinned": bool(resource.pinned),
+        # 以下字段仅线下资料有值，线上资料为 null
+        "note": resource.note,
+        "file_url": resource.file_url,
+        "file_name": resource.file_name,
+        "file_kind": resource.file_kind,
+        "created_at": resource.created_at,
     }
 
 

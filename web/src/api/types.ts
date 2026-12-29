@@ -40,6 +40,9 @@ export interface Question {
   resource_title: string | null;
 }
 
+export type ResourceSource = "online" | "offline";
+export type ResourceFileKind = "image" | "pdf";
+
 export interface Resource {
   resource_no: string;
   title: string;
@@ -54,7 +57,32 @@ export interface Resource {
   permission_status: string;
   permission_note: string | null;
   question_count: number;
+  /** online（全局资料目录）/ offline（自己上传的线下资料） */
+  source: ResourceSource;
+  pinned: boolean;
+  /** 以下字段仅线下资料有值 */
+  note: string | null;
+  file_url: string | null;
+  file_name: string | null;
+  file_kind: ResourceFileKind | null;
+  created_at: string | null;
   questions?: Question[];
+}
+
+export interface OfflineResourceInput {
+  title: string;
+  note?: string | null;
+  skill_types?: string[];
+  exam_tracks?: string[];
+  file_url?: string | null;
+  file_name?: string | null;
+  file_kind?: ResourceFileKind | null;
+}
+
+export interface ResourceFileUploadResult {
+  file_url: string;
+  file_name: string;
+  file_kind: ResourceFileKind;
 }
 
 export interface PracticeResult {
@@ -132,6 +160,8 @@ export interface Mistake {
   skill_type: SkillType | null;
   note: string | null;
   photo_url: string | null;
+  /** 置顶的错题排在列表最前 */
+  pinned: boolean;
   /** 线上错题带题库题目；线下错题没有题目 */
   question: MistakeQuestion | null;
 }
