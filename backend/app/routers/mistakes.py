@@ -25,13 +25,14 @@ from .common import get_learner
 
 router = APIRouter(prefix="/api/mistakes", tags=["错题复习"])
 
-# 线下错题照片：只接受常见图片格式，单张不超过 5MB
+# 线下错题附件：常见图片或 PDF 文档，单个文件不超过 10MB
 PHOTO_CONTENT_TYPES = {
     "image/jpeg": ".jpg",
     "image/png": ".png",
     "image/webp": ".webp",
+    "application/pdf": ".pdf",
 }
-MAX_PHOTO_BYTES = 5 * 1024 * 1024
+MAX_PHOTO_BYTES = 10 * 1024 * 1024
 PHOTO_URL_PREFIX = "/media/"
 
 
@@ -76,7 +77,7 @@ def _check_skill_type(value: str) -> str:
 
 def _check_photo_url(value: str) -> str:
     if not value.startswith(PHOTO_URL_PREFIX) or ".." in value:
-        raise HTTPException(status_code=400, detail="照片地址必须为站内地址")
+        raise HTTPException(status_code=400, detail="附件地址必须为站内地址")
     return value
 
 
@@ -109,20 +110,22 @@ def list_mistakes(
     return [_payload(item) for item in mistakes]
 
 
-@router.post("/offline/photo", response_model=MistakePhotoOut, summary="上传线下错题照片")
+@router.post(
+    "/offline/photo", response_model=MistakePhotoOut, summary="上传线下错题附件（图片或 PDF）"
+)
 async def upload_offline_photo(
     file: UploadFile = File(...),
     learner: Learner = Depends(get_learner),
 ) -> dict:
     extension = PHOTO_CONTENT_TYPES.get((file.content_type or "").lower())
     if extension is None:
-        raise HTTPException(status_code=400, detail="只支持 JPG、PNG 或 WEBP 格式的照片")
+        raise HTTPException(status_code=400, detail="只支持 JPG、PNG、WEBP 图片或 PDF 文档")
     # 多读 1 字节用于判断是否超限，避免把超大文件全部读入内存
     content = await file.read(MAX_PHOTO_BYTES + 1)
     if len(content) > MAX_PHOTO_BYTES:
-        raise HTTPException(status_code=400, detail="照片大小不能超过 5MB")
+        raise HTTPException(status_code=400, detail="附件大小不能超过 10MB")
     if not content:
-        raise HTTPException(status_code=400, detail="照片内容为空")
+        raise HTTPException(status_code=400, detail="附件内容为空")
 
     directory = Path(settings.media_dir) / "mistakes"
     directory.mkdir(parents=True, exist_ok=True)

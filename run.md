@@ -219,6 +219,8 @@ pmdocs/EL/         项目需求、任务和验收文档
 
 原生源码 `mini/src`，生成目录 `mini/dist`，保留现有网页与同一FastAPI/PostgreSQL。不使用web-view。自动确认：用户已授权自动执行全过程；完整验收状态见 `pmdocs/EL/4-checklist-mini-EL.md`。
 
+小程序「错题复习」与「学习资料」均分「线上 / 线下」两段：线下错题与线下资料只对本人可见，支持拍照、相册、文件夹三种来源上传，附件可为 JPG/PNG/WEBP 或 PDF（≤10MB）；图片用 `wx.previewImage` 预览，PDF 用 `wx.openDocument` 打开（CHG-20261230-003）。首页「每日打卡」卡片为放大主视觉，右侧动态精灵素材位于 `mini/src/assets/cammy-spirit.jpg`；构建脚本会把 `src` 下的 jpg/jpeg/png/svg 一并拷到 `mini/dist`（CHG-20261230-004）。
+
 ```powershell
 Set-Location mini
 npm ci --registry=https://registry.npmmirror.com

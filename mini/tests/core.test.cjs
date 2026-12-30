@@ -4,9 +4,9 @@ const fs=require('node:fs');
 const path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const storage=new Map();
-let requests=[],jumps=[];
+let requests=[],jumps=[],switches=[];
 global.wx={getStorageSync:k=>storage.get(k),setStorageSync:(k,v)=>storage.set(k,v),removeStorageSync:k=>storage.delete(k),
- reLaunch:o=>jumps.push(o.url),switchTab:o=>jumps.push(o.url),navigateTo:o=>jumps.push(o.url),stopPullDownRefresh(){},
+ reLaunch:o=>jumps.push(o.url),switchTab:o=>{switches.push(o.url);jumps.push(o.url);},navigateTo:o=>jumps.push(o.url),stopPullDownRefresh(){},
  request:o=>{requests.push(o);return {onHeadersReceived(f){this.headers=f;},onChunkReceived(f){this.chunk=f;},abort(){this.aborted=true;}};}};
 let page;
 global.Page=p=>{page=p;};
@@ -89,8 +89,22 @@ test('work keeps detailed notice, recovers errors and blocks double submission',
  await work(p,async()=>{p.setData({notice:'详细成功'});});assert.equal(p.data.notice,'详细成功');assert.equal(p.data.busy,false);
  await work(p,async()=>{throw new Error('服务暂不可用');});assert.equal(p.data.error,'服务暂不可用');assert.equal(p.data.busy,false);
 });
+test('线下附件按扩展名区分图片与 PDF，并限定白名单',()=>{
+ const {attachmentKind,ATTACHMENT_EXTENSIONS}=require('../dist/lib/attachment');
+ assert.equal(attachmentKind('/media/mistakes/abc.pdf'),'pdf');
+ assert.equal(attachmentKind('http://127.0.0.1:8000/media/resources/a.PDF?x=1'),'pdf');
+ assert.equal(attachmentKind('/media/mistakes/abc.png'),'image');
+ assert.equal(attachmentKind('/media/mistakes/abc.webp'),'image');
+ for(const name of ['错题.jpg','scan.JPEG','note.png','pic.webp','整理.pdf'])assert.ok(ATTACHMENT_EXTENSIONS.test(name),name);
+ for(const name of ['notes.txt','report.docx','archive.zip','a.pdf.exe'])assert.ok(!ATTACHMENT_EXTENSIONS.test(name),name);
+});
 test('native navigation routes tab pages and ordinary pages correctly',()=>{
- jumps=[];navigate('/pages/home/index');navigate('/pages/practice/index?skill=reading');assert.deepEqual(jumps,['/pages/home/index','/pages/practice/index?skill=reading']);
+ jumps=[];switches=[];navigate('/pages/home/index');navigate('/pages/practice/index?skill=reading');assert.deepEqual(jumps,['/pages/home/index','/pages/practice/index?skill=reading']);
+ switches=[];jumps=[];navigate('/pages/assistant/index');assert.deepEqual(switches,['/pages/assistant/index']);assert.deepEqual(jumps,['/pages/assistant/index']);
+ const app=JSON.parse(fs.readFileSync(path.join(root,'dist/app.json')));
+ const tabs=app.tabBar.list.map(item=>item.pagePath);
+ assert.deepEqual(tabs,['pages/home/index','pages/plans/index','pages/assistant/index','pages/vocabulary/index','pages/profile/index']);
+ assert.ok(tabs.length<=5);
 });
 test('all registered pages have real handlers, assets and native-only tags',()=>{
  const app=JSON.parse(fs.readFileSync(path.join(root,'dist/app.json')));assert.ok(app.pages.length>=13);

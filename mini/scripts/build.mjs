@@ -22,7 +22,7 @@ function copy(dir) {
   for (const item of readdirSync(dir, { withFileTypes: true })) {
     const path = join(dir, item.name);
     if (item.isDirectory()) copy(path);
-    else if (/\.(json|wxml|wxss)$/.test(item.name)) {
+    else if (/\.(json|wxml|wxss|jpe?g|png|svg)$/i.test(item.name)) {
       const dest = join(root, 'dist', relative(join(root, 'src'), path));
       mkdirSync(resolve(dest, '..'), { recursive: true });
       copyFileSync(path, dest);

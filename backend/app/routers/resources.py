@@ -213,6 +213,7 @@ async def upload_offline_file(
 
 
 @router.patch("/{resource_no}", response_model=ResourceOut, summary="修改线下资料")
+@router.post("/{resource_no}", response_model=ResourceOut, summary="小程序修改线下资料")
 def update_resource(
     resource_no: str,
     payload: ResourceUpdateIn,
