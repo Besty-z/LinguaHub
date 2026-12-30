@@ -2,25 +2,24 @@
   <view class="eyebrow">翻译、语法、聊天，随时问一句</view>
   <view class="title">AI 助手</view>
   <view class="subtitle">不打断节奏，想到就问。</view>
-  <app-status loading="{{loading}}" busy="{{busy}}" error="{{error}}" notice="{{notice}}" bind:retry="reset"/>
+  <app-status loading="{{loading||loadingHistory}}" busy="{{busy}}" error="{{error}}" notice="{{notice}}" bind:retry="reset"/>
   <view class="notice">AI 回复仅作学习参考，重要信息请自行核对。</view>
-  <view wx:if="{{!turns.length}}" class="card">
-    <view class="card-title">可以这样问我</view>
-    <view wx:for="{{suggestions}}" wx:key="*this" class="assistant-suggestion" data-text="{{item}}" bindtap="pick">{{item}}</view>
-  </view>
-  <view wx:for="{{turns}}" wx:key="key" class="card">
-    <view class="card-title">{{item.label}}</view>
-    <text wx:if="{{item.role==='learner'}}">{{item.text}}</text>
-    <rich-text wx:else nodes="{{item.html}}"/>
-  </view>
-  <view wx:if="{{generating}}" class="card stream">
-    <view class="muted">AI 正在回应…</view>
-    <rich-text nodes="{{streamHtml}}"/>
-  </view>
-  <view class="card">
-    <label class="label" for="assistant-input">想问点什么</label>
-    <textarea id="assistant-input" value="{{input}}" bindinput="input" maxlength="800" placeholder="例如：帮我看看这句话的语法对不对" disabled="{{generating}}"/>
-    <button class="primary" bindtap="send" disabled="{{generating||!input}}">发送</button>
-    <button class="small" bindtap="reset" disabled="{{generating||!turns.length}}">新对话</button>
-  </view>
+  <view class="row"><button class="small" bindtap="toggleHistory" disabled="{{generating}}">{{history?'返回对话':'历史记录'}}</button><button class="small" bindtap="reset" disabled="{{generating||(!turns.length&&!viewing)}}">新对话</button></view>
+  <block wx:if="{{history}}">
+    <view class="card"><label class="label" for="assistant-search">搜索我的聊天记录</label><input id="assistant-search" value="{{q}}" bindinput="searchInput" bindconfirm="loadHistory" confirm-type="search" maxlength="100" placeholder="输入关键词，搜索标题和消息内容"/><button class="primary" bindtap="loadHistory" disabled="{{loadingHistory}}">搜索</button></view>
+    <view wx:for="{{searches}}" wx:key="session_no" class="card" data-no="{{item.session_no}}" bindtap="openSession"><view class="card-title">{{item.display_title}}</view><view class="task-meta">{{item.preview}}</view><view wx:if="{{item.match_excerpt}}" class="notice">{{item.match_excerpt}}</view><view class="muted">{{item.timeLabel}} · {{item.turn_count}} 条消息</view></view>
+    <view wx:if="{{!loadingHistory&&!searches.length}}" class="empty">还没有匹配的聊天记录。</view>
+  </block>
+  <block wx:elif="{{viewing}}">
+    <view wx:for="{{turns}}" wx:key="key" class="card"><view class="card-title">{{item.label}}</view><text wx:if="{{item.role==='learner'}}">{{item.text}}</text><rich-text wx:else nodes="{{item.html}}"/></view>
+    <view wx:if="{{!turns.length}}" class="empty">这条记录还没有消息内容。</view>
+    <view class="muted">历史记录为只读；需要继续追问请点「新对话」。</view>
+  </block>
+  <block wx:else>
+    <view wx:if="{{!turns.length}}" class="card"><view class="card-title">可以这样问我</view><view wx:for="{{suggestions}}" wx:key="*this" class="assistant-suggestion" data-text="{{item}}" bindtap="pick">{{item}}</view></view>
+    <view wx:for="{{turns}}" wx:key="key" class="card"><view class="card-title">{{item.label}}</view><text wx:if="{{item.role==='learner'}}">{{item.text}}</text><rich-text wx:else nodes="{{item.html}}"/></view>
+    <view wx:if="{{generating}}" class="card stream"><view class="muted">AI 正在回应…</view><rich-text nodes="{{streamHtml}}"/></view>
+    <view class="card"><label class="label" for="assistant-input">想问点什么</label><textarea id="assistant-input" value="{{input}}" bindinput="input" maxlength="800" placeholder="例如：帮我看看这句话的语法对不对" disabled="{{generating}}"/><button class="primary" bindtap="send" disabled="{{generating||!input}}">发送</button></view>
+  </block>
+  <view wx:if="{{history}}" class="row"><button class="small" bindtap="back">返回对话</button></view>
 </view>

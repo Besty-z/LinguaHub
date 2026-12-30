@@ -1,20 +1,26 @@
 import {request} from '../../lib/api';
 import {lbl,exams} from '../../lib/labels';
-import {Event,initial,enter,work,id,textValue,confirm,navigate} from '../../lib/page';
+import {Event,initial,enter,work,id,textValue,confirm,prompt,navigate} from '../../lib/page';
 import {pcmToWav,readFile,removeFile,transcribe} from '../../lib/audio';
 interface Plan {planNo:string;exam:string;startLevel:string;targetScore:number;weeks:number;dailyMinutes:number;status:string;examLabel?:string;statusLabel?:string}
-interface Activity {id:string;title:string;done:boolean;skill:string;scheduledDate?:string|null;skillLabel?:string}
+interface Activity {id:string;title:string;done:boolean;status?:string;skill:string;scheduledDate?:string|null;skillLabel?:string;statusLabel?:string;focus?:string;detail?:string;minutes?:number;completion?:string;reason?:string;skipReason?:string|null;achieved?:boolean;questionNo?:string|null}
 interface DayGroup {key:string;label:string;items:Activity[]}
 const activitySkills=['listening','speaking','reading','writing','vocabulary'];
 const activityLabels=['精听','口语','阅读','写作','词汇'];
 const activityLabel=(skill:string)=>activityLabels[activitySkills.indexOf(skill.toLowerCase())]||'学习';
+export const activityStatus=(item:Pick<Activity,'status'|'done'|'achieved'>):string=>{
+  if(item.status==='skipped')return '已跳过';
+  if(item.done)return item.achieved===false?'已完成·未达标':'已达标';
+  if(item.status==='in_progress')return '进行中';
+  return '待完成';
+};
 export function validatePlan(p:{exam:string;startLevel:string;targetScore:number;weeks:number;dailyMinutes:number}):void {
   if(!p.startLevel.trim())throw new Error('请填写英语起点');
   if(!Number.isFinite(p.targetScore)||p.targetScore<=0||p.targetScore>(p.exam==='IELTS'?9:710)||p.targetScore<(p.exam==='IELTS'?0:220)||!Number.isInteger(p.targetScore*(p.exam==='IELTS'?2:1)))throw new Error('目标分数不符合所选考试量尺');
   if(!Number.isInteger(p.weeks)||p.weeks<1||p.weeks>52)throw new Error('备考周期需为 1–52 周');
   if(!Number.isInteger(p.dailyMinutes)||p.dailyMinutes<15||p.dailyMinutes>600)throw new Error('每日学习时间需为 15–600 分钟');
 }
-const decorate=(items:Activity[])=>items.map(item=>Object.assign({},item,{skillLabel:activityLabel(item.skill)}));
+const decorate=(items:Activity[])=>items.map(item=>Object.assign({},item,{skillLabel:activityLabel(item.skill),statusLabel:activityStatus(item)}));
 const dayLabel=(iso:string):string=>{
   const now=new Date();const day=new Date(now.getFullYear(),now.getMonth(),now.getDate());
   const target=new Date(`${iso}T00:00:00`);const diff=Math.round((target.getTime()-day.getTime())/86400000);
@@ -89,6 +95,21 @@ Page({
  },
  stopRecord(){this.recordIntent=false;if(this.data.recording)this.recorder?.stop();this.setData({recording:false});},
  complete(e:WechatMiniprogram.BaseEvent){return work(this,async()=>{const p=this.data.selected;if(!p)return;await request(`/api/plans/${id(p.planNo)}/activities/${id(e.currentTarget.dataset.no)}`,'PATCH',{status:'completed'});this.setData({notice:'活动已完成，今日学习已记录'});await this.refreshActivities(p.planNo);});},
- learn(e:WechatMiniprogram.BaseEvent){const skill=String(e.currentTarget.dataset.skill).toLowerCase();const exam=this.data.selected?.exam||exams[this.data.examIndex];navigate(skill==='vocabulary'?'/pages/vocabulary/index':`/pages/practice/index?skill=${id(skill)}&exam=${id(exam)}`);},
+ async skip(e:WechatMiniprogram.BaseEvent){
+   const planNo=this.data.selected?.planNo;const no=String(e.currentTarget.dataset.no||'');if(!planNo||!no)return;
+   const reason=await prompt('跳过这条学习内容','写一句原因，方便以后回看','今天时间不够');
+   if(reason===null)return;
+   return work(this,async()=>{await request(`/api/plans/${id(planNo)}/activities/${id(no)}`,'PATCH',{status:'skipped',reason:reason.trim()||'未填写原因'});this.setData({notice:'已跳过，不影响其他安排'});await this.refreshActivities(planNo);});
+ },
+ postpone(e:WechatMiniprogram.BaseEvent){return work(this,async()=>{const planNo=this.data.selected?.planNo;const no=String(e.currentTarget.dataset.no||'');if(!planNo||!no)return;const tomorrow=new Date();tomorrow.setDate(tomorrow.getDate()+1);const iso=`${tomorrow.getFullYear()}-${String(tomorrow.getMonth()+1).padStart(2,'0')}-${String(tomorrow.getDate()).padStart(2,'0')}`;await request(`/api/plans/${id(planNo)}/activities/${id(no)}`,'PATCH',{scheduledDate:iso});this.setData({notice:`已顺延到明天（${iso}）`});await this.refreshActivities(planNo);});},
+ async trim(){
+   const planNo=this.data.selected?.planNo;if(!planNo)return;
+   const minutes=await prompt('今天只有几分钟？','输入今天可用的分钟数，其余顺延','10');
+   if(minutes===null)return;
+   const value=Number(minutes.trim()||'10');
+   return work(this,async()=>{if(!Number.isInteger(value)||value<5||value>600)throw new Error('请输入 5–600 分钟');const summary=await request<{kept:number;postponed:number;skipped:number}>(`/api/plans/${id(planNo)}/trim-today`,'POST',{minutes:value});this.setData({notice:`已保留 ${summary.kept} 项，顺延 ${summary.postponed} 项${summary.skipped?`，跳过 ${summary.skipped} 项`:''}`});await this.refreshActivities(planNo);});
+ },
+ learn(e:WechatMiniprogram.BaseEvent){const skill=String(e.currentTarget.dataset.skill).toLowerCase();const exam=this.data.selected?.exam||exams[this.data.examIndex];const question=e.currentTarget.dataset.question?String(e.currentTarget.dataset.question):'';navigate(skill==='vocabulary'?'/pages/vocabulary/index':skill==='speaking'?'/pages/speaking/index':`/pages/practice/index?skill=${id(skill)}&exam=${id(exam)}${question?`&no=${id(question)}`:''}`);},
  close(){this.stopRecord();this.setData({selected:null,editing:false,composing:false,editingActivity:null,activities:[]});},
+ deletePlan(){return work(this,async()=>{const plan=this.data.selected;if(!plan)return;if(!await confirm('删除学习计划','计划及其排期会一并删除，学习记录保留。'))return;await request(`/api/plans/${id(plan.planNo)}`,'DELETE');const plans=await request<Plan[]>('/api/plans');this.setData({selected:null,editing:false,composing:false,editingActivity:null,activities:[],days:[],plans:plans.map(p=>Object.assign({},p,{examLabel:lbl(p.exam),statusLabel:lbl(p.status)})),notice:'学习计划已删除'});});},
 });

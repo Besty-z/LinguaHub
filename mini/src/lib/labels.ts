@@ -12,6 +12,12 @@ export const LBL: Record<string, string> = {
   audio:'音频', video:'视频', text:'文本', pdf:'文档', article:'文章', website:'网站', interactive:'互动练习',
   '站内音频 + 原文':'站内音频与原文', '站内题目':'站内题目', '站内音频 + 话题':'站内音频与话题', '外部链接':'外部链接',
   content:'内容完成', task_completion:'内容完成', grammar:'语法准确', structure:'结构连贯', coherence:'文字连贯',
+  easy:'基础', medium:'进阶', hard:'挑战',
+  long_reading:'长阅读', paragraph_matching:'段落匹配', banked_cloze:'选词填空',
+  short_dialogue:'短对话', long_lecture:'长讲座',
+  argumentative:'议论文', expository:'说明文', applied_writing:'应用文', translation:'汉英翻译',
+  skipped:'已跳过', manual:'手动完成', practice:'练习完成', offline:'线下录入',
+  concise:'简洁翻译', learning:'学习讲解', agent:'自由问答',
   noun:'名词', verb:'动词', adjective:'形容词', adverb:'副词', 'n.':'名词', 'v.':'动词', 'adj.':'形容词', 'adv.':'副词',
 };
 export const lbl = (value: unknown): string => typeof value === 'string' ? (LBL[value] || '未分类') : '暂无';

@@ -102,6 +102,26 @@ test('all registered pages have real handlers, assets and native-only tags',()=>
   assert.ok(!/<(?:br|div|span|iframe|web-view)\b/.test(wxml),route+' has HTML or web-view');
  }
 });
+test('点词查义分词保留标点并可还原常见词形',()=>{
+ const {tokenize,wordCandidates}=require('../dist/lib/words');
+ const tokens=tokenize("Hello, world! It's finished.");
+ assert.deepEqual(tokens.filter(t=>t.word).map(t=>t.text),['Hello','world',"It's",'finished']);
+ assert.equal(tokens.map(t=>t.text).join(''),"Hello, world! It's finished.");
+ assert.ok(wordCandidates('studies').includes('study'));
+ assert.ok(wordCandidates('running').includes('run'));
+ assert.ok(wordCandidates('walked').includes('walk'));
+ assert.ok(wordCandidates("teacher's").includes('teacher'));
+ assert.deepEqual(wordCandidates('a'),['a']);
+});
+test('计划任务状态文案区分达标、未达标与跳过',()=>{
+ const {activityStatus}=require('../dist/pages/plans/index');
+ assert.equal(activityStatus({done:true,achieved:true,status:'completed'}),'已达标');
+ assert.equal(activityStatus({done:true,achieved:false,status:'completed'}),'已完成·未达标');
+ assert.equal(activityStatus({done:false,status:'pending'}),'待完成');
+ assert.equal(activityStatus({done:false,status:'in_progress'}),'进行中');
+ assert.equal(activityStatus({done:false,status:'skipped'}),'已跳过');
+});
+
 test('plan validation enforces examination scale and scheduling bounds',()=>{
  const {validatePlan}=require('../dist/pages/plans/index');
  const valid={exam:'IELTS',startLevel:'初级',targetScore:6.5,weeks:8,dailyMinutes:30};validatePlan(valid);

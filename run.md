@@ -246,11 +246,11 @@ npm run build:production
 
 示例域名/AppID仅占位，不可直接上线。正式构建必须HTTPS且非localhost；真机不能访问电脑127.0.0.1。服务端启用生产认证和强AUTH_SECRET，HTTPS反代必须支持SSE及时flush及足够超时；配置微信request/downloadFile合法域名、TLS、隐私保护指引及录音用途声明。开发者工具报告`app.json`不接受`permission.scope.record`，该字段已移除；用户确认录音处理说明后，小程序再调用微信`wx.authorize(scope.record)`，拒绝时不启动录音。确认的转写文本后才发送；ASR/TTS依赖现有模型服务可用性与微信真机格式兼容。
 
-验证命令：mini的typecheck/test/build；backend的 `.\.venv\Scripts\ruff.exe check app tests` 与 `.\.venv\Scripts\python.exe -m pytest`；web原typecheck/test/build/e2e。原生语法脚本输出到系统临时目录，不混入上传包。当前小程序21项测试通过、微信15模板/3样式编译通过；独立临时PostgreSQL库的邮件登录及首页概览API通过；开发工具里的登录被本地API域名校验拦截。后端全量通过；网页单测58通过，全站E2E 21通过/7失败，详情见专项检查文档。其余原生交互、真机和生产健康检查仍未验收。
+验证命令：mini的typecheck/test/build；backend的 `.\.venv\Scripts\ruff.exe check app tests` 与 `.\.venv\Scripts\python.exe -m pytest`；web原typecheck/test/build/e2e。原生语法脚本输出到系统临时目录，不混入上传包。2026-12-30：小程序24项测试通过、15页构建通过；开启开发者工具服务端口后，用 `miniprogram-automator-next` 逐页实测14页并截图，控制台零报错（官方 `miniprogram-automator` 0.13 与当前工具协议不兼容，需用该替代包）。后端全量通过；网页单测58通过，全站E2E 21通过/7失败，详情见专项检查文档。真机与生产健康检查仍未验收。
 
 迁移/回滚：新增c53f9a20纯微信身份关联表；迁移往返已在独立测试库验证。生产执行前先备份并验证恢复。后续d64a8b31依赖该迁移，**不得直接降级到b42e7d19**，应协调后续迁移和数据影响；优先回退客户端/关闭微信入口，保留共享学习数据。删除身份表会丢绑定，不得未经授权操作。未执行生产迁移、上传、审核或发布。
 
-有效测试AppID已由用户提供并配置在本机忽略文件中；开发工具和临时隔离API已启动验证。域名校验保持开启时，模拟器不能访问本地API；登录API与首页概览在隔离PostgreSQL环境直接请求均返回成功。后续为该AppID配置合法HTTPS API域名后，依 `5-scenario-mini-EL.md`逐页点击留截图、真机验证麦克风/流式/音频，完成覆盖审计和生产配置检查后才能关闭交付门禁。
+有效测试AppID已由用户提供并配置在本机忽略文件中。开发构建关闭 `urlCheck` 后模拟器可访问本机 `http://127.0.0.1:8000`，2026-12-30 已逐页实测14页通过；真机仍需合法 HTTPS API 域名、`request/downloadFile` 合法域名、麦克风与 PCM/ASR/TTS 实测，并按 `5-scenario-mini-EL.md` 完成覆盖审计后才能关闭交付门禁。
 ## CHG-20261221-002：词境小岛运行与回滚
 
 自动确认：用户已授权自动执行全过程。按本文既有方式准备 PostgreSQL、后端与网页，先在 backend 执行 `.\.venv\Scripts\alembic.exe upgrade head`；登录后从首页进入“情境闯关”或访问 `/journey`。小程序按前节构建，首页进入情境闯关；共享同一账号与API。无新增外部服务或密钥。默认开发库不可用时先准备数据库，不重置既有数据。

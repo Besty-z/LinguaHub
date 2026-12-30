@@ -19,6 +19,10 @@ export async function work(page:PageState, action:()=>Promise<void>, loading=fal
 }
 export function theme(page:{setData(data:Record<string,unknown>):void}):void {page.setData({theme:wx.getStorageSync('englishlearn:theme')==='dark'?'dark':'light'});}
 export function confirm(title:string,content:string):Promise<boolean>{return new Promise(resolve=>wx.showModal({title,content,success:r=>resolve(r.confirm),fail:()=>resolve(false)}));}
+/** 带输入框的确认框：返回输入内容，取消返回 null。 */
+export function prompt(title:string,placeholder:string,defaultValue=''):Promise<string|null>{
+  return new Promise(resolve=>wx.showModal({title,content:defaultValue,editable:true,placeholderText:placeholder,success:r=>resolve(r.confirm?(r.content??''):null),fail:()=>resolve(null)}));
+}
 export function enter(page:{setData(data:Record<string,unknown>):void}):boolean {theme(page);return requireLogin();}
 export function navigate(url:string):void {
   if (/^\/pages\/(home|plans|vocabulary|profile)\/index$/.test(url)) wx.switchTab({url});

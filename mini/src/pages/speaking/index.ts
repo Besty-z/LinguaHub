@@ -13,9 +13,11 @@ function feedbackHtml(f:Feedback):string{
 }
 const scenarios=['daily','campus','travel','interview','cet_topic','ielts_topic','free'];
 const difficulties=['beginner','intermediate','advanced'];
+const responseModes=['concise','learning'];
 let recorderOwner: object|null=null;
 Page({
- data:{...initial,scenarioLabels:scenarios.map(lbl),scenarioIndex:0,difficultyLabels:difficulties.map(lbl),difficultyIndex:1,topic:'',input:'',sessions:[] as Session[],session:null as Session|null,turns:[] as Turn[],feedback:[] as Feedback[],history:false,generating:false,streamHtml:'',streamLabel:'',recording:false,transcribing:false,asr:false,tts:true},
+ data:{...initial,scenarioLabels:scenarios.map(lbl),scenarioIndex:0,difficultyLabels:difficulties.map(lbl),difficultyIndex:1,topic:'',input:'',sessions:[] as Session[],session:null as Session|null,turns:[] as Turn[],feedback:[] as Feedback[],history:false,generating:false,streamHtml:'',streamLabel:'',recording:false,transcribing:false,asr:false,tts:true,
+   modeLabels:responseModes.map(lbl),modeIndex:1,chineseHelp:true},
  visible:false,disposed:false,recordIntent:false,recordGeneration:0,stream:null as ReturnType<typeof streamPost>|null,recorder:null as WechatMiniprogram.RecorderManager|null,speech:null as SpeechPlayer|null,partial:'',flush:0 as number,
  onLoad(options:Record<string,string>){this.setData({history:options.history==='1'});this.speech=new SpeechPlayer();},
  onShow(){this.visible=true;if(enter(this))void this.load();},onPullDownRefresh(){void this.load();},
@@ -25,10 +27,12 @@ Page({
  load(){return work(this,async()=>{await this.fetchHistory();if(this.data.session)await this.fetchSession(this.data.session.session_no);},true);},
  async fetchSession(no:string){const s=await request<Session>(`/api/speaking/sessions/${id(no)}`);this.setData({session:{...s,label:lbl(s.scenario_code),statusLabel:lbl(s.status)},turns:(s.turns||[]).map(t=>({...t,html:markdown(t.content),label:lbl(t.speaker)})),feedback:(s.feedback||[]).map(f=>({...f,html:feedbackHtml(f),label:lbl(f.feedback_type)}))});},
  scenario(e:Event){this.setData({scenarioIndex:Number(e.detail.value)});},difficulty(e:Event){this.setData({difficultyIndex:Number(e.detail.value)});},exam(e:Event){this.setData({examIndex:Number(e.detail.value)});},topic(e:Event){this.setData({topic:textValue(e)});},input(e:Event){this.setData({input:textValue(e),asr:false});},
+ mode(e:Event){this.setData({modeIndex:Number(e.detail.value)});},
+ toggleChinese(){this.setData({chineseHelp:!this.data.chineseHelp});},
  toggleHistory(){this.setData({history:!this.data.history});},
  select(e:WechatMiniprogram.BaseEvent){return work(this,async()=>{this.speech?.stop();await this.fetchSession(e.currentTarget.dataset.no);this.setData({history:false,input:'',streamHtml:'',asr:false});});},
  start(){return work(this,async()=>{const s=await request<Session>('/api/speaking/sessions','POST',{scenario_code:scenarios[this.data.scenarioIndex],topic:this.data.topic.trim()||null,exam_track:exams[this.data.examIndex],difficulty:difficulties[this.data.difficultyIndex]});await this.fetchSession(s.session_no);await this.fetchHistory();this.setData({input:'',streamHtml:'',history:false,asr:false});});},
- send(){if(!this.data.input.trim()){this.setData({error:'请先输入或录制英文表达'});return;}return this.generate('turns',{content:this.data.input.trim(),input_source:this.data.asr?'confirmed_asr_transcript':'text'});},
+ send(){if(!this.data.input.trim()){this.setData({error:'请先输入或录制英文表达'});return;}return this.generate('turns',{content:this.data.input.trim(),input_source:this.data.asr?'confirmed_asr_transcript':'text',response_mode:responseModes[this.data.modeIndex],chinese_help:this.data.chineseHelp});},
  async summary(){if(await confirm('结束并生成总结','总结成功后会结束当前练习，之后仍可查看历史和生成文字评分。'))await this.generate('summary',{});},
  score(){return this.generate('score',{});},
  async generate(kind:string,payload:unknown){
