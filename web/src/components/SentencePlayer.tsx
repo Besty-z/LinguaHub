@@ -53,6 +53,9 @@ export default function SentencePlayer({ question }: Props) {
       });
     return () => {
       cancelled = true;
+      // 切换题目或离开页面时停止播放，避免声音延续到下一个页面
+      audioRef.current?.pause();
+      window.speechSynthesis?.cancel();
     };
   }, [question.question_no]);
 

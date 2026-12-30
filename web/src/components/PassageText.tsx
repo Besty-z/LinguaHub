@@ -43,6 +43,11 @@ export default function ClickablePassage({ text }: { text: string }) {
     setNotice("");
   }, []);
 
+  // 离开页面时停止单词朗读，避免声音延续到下一个页面
+  useEffect(() => () => {
+    window.speechSynthesis?.cancel();
+  }, []);
+
   useEffect(() => {
     if (!active) return;
     let cancelled = false;

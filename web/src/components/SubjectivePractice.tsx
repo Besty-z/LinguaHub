@@ -142,6 +142,17 @@ export default function SubjectivePractice({
     }
   };
 
+  const selectQuestion = (question: Question) => {
+    setSelected(question);
+    setText("");
+    setResult(null);
+    setScores([]);
+    setScoreError("");
+    setWritingAttemptNo("");
+    sessionStorage.removeItem("linguahub:writing-attempt");
+    sessionStorage.removeItem("linguahub:writing-question");
+  };
+
   const wordCount = text.trim() ? text.trim().split(/\s+/).length : 0;
 
   return (
@@ -187,25 +198,30 @@ export default function SubjectivePractice({
             <div className="lh-card p-2 h-100">
               <p className="lh-muted small px-2 pt-2 mb-2">题目列表（{questions.length}）</p>
               <div className="d-flex flex-column gap-1">
-                {questions.map((question) => (
-                  <button
-                    key={question.question_no}
-                    type="button"
-                    className={`lh-option ${selected?.question_no === question.question_no ? "lh-option-selected" : ""}`}
-                    onClick={() => {
-                      setSelected(question);
-                      setText("");
-                      setResult(null);
-                      setScores([]);
-                      setScoreError("");
-                      setWritingAttemptNo("");
-                      sessionStorage.removeItem("linguahub:writing-attempt");
-                      sessionStorage.removeItem("linguahub:writing-question");
-                    }}
-                  >
-                    {question.prompt}
-                  </button>
-                ))}
+                {questions.map((question) => {
+                  const active = selected?.question_no === question.question_no;
+                  return (
+                    <div
+                      key={question.question_no}
+                      role="button"
+                      tabIndex={0}
+                      aria-pressed={active}
+                      className={`lh-option ${active ? "lh-option-selected" : ""}`}
+                      onClick={() => selectQuestion(question)}
+                      onKeyDown={(event) => {
+                        // 只响应落在列表项本身上的按键，避免与内部单词按钮冲突
+                        if (event.target !== event.currentTarget) return;
+                        if (event.key === "Enter" || event.key === " ") {
+                          event.preventDefault();
+                          selectQuestion(question);
+                        }
+                      }}
+                    >
+                      {/* 列表题目中的单词同样可点开查词，点词不会切换当前题目 */}
+                      <PassageText text={question.prompt} />
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </div>
