@@ -729,18 +729,6 @@ body {
   color: #fdf2d6;
 }
 
-/* 夜间模式：点词高亮原为浅色底，与浅色文字同色导致看不清，改为金色半透明底 + 亮文字 */
-:root[data-theme='dark'] .lh-word:hover,
-:root[data-theme='dark'] .lh-word:focus-visible {
-  background: rgba(227, 178, 92, 0.26);
-  color: #f7ead0;
-}
-
-:root[data-theme='dark'] .lh-word-active {
-  background: rgba(227, 178, 92, 0.38);
-  color: #fff8e8;
-}
-
 .lh-word-dock {
   position: fixed;
   top: 132px;
