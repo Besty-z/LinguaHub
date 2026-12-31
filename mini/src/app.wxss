@@ -6,3 +6,53 @@ page{background:#f6f8f5;color:#203c30;font-family:system-ui,-apple-system,sans-s
 .night .nav{background:#14221c;border-bottom-color:#2a4234}
 .night .nav-brand{color:#7fd3a8}
 .night .nav-title{color:#e1ede6}
+/* 每日打卡卡片：右侧展示会眨眼的小精灵，底纹用山茶花瓣与绿叶拼出 */
+.checkin-card{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:10rpx;min-height:470rpx;padding:32rpx 24rpx 32rpx 28rpx;background:linear-gradient(135deg,#fff9f4 0%,#f4f9ef 62%,#edf5e7 100%)}
+.night .checkin-card{background:linear-gradient(135deg,#1d332a 0%,#16281f 100%)}
+/* 装饰层：花瓣与绿叶全部由 CSS 形状绘制，不额外增加图片资源 */
+.checkin-deco{position:absolute;top:0;right:0;bottom:0;left:0;z-index:0;overflow:hidden;animation:deco-drift 14s ease-in-out infinite}
+/* 花瓣：柔和粉色，大小与角度错开，边缘被卡片裁掉形成自然飘落感 */
+.deco-petal{position:absolute;border-radius:58% 42% 54% 46%;background:linear-gradient(140deg,rgba(255,240,246,.98) 0%,rgba(246,192,211,.92) 55%,rgba(230,152,180,.84) 100%);box-shadow:inset -8rpx -10rpx 16rpx rgba(206,120,150,.22)}
+.petal-a{width:168rpx;height:124rpx;top:-34rpx;left:2%;transform:rotate(-18deg)}
+.petal-b{width:118rpx;height:88rpx;bottom:-26rpx;left:30%;transform:rotate(24deg);opacity:.92}
+.petal-c{width:146rpx;height:106rpx;top:-40rpx;right:30%;transform:rotate(12deg);opacity:.95}
+.petal-d{width:96rpx;height:72rpx;bottom:4%;left:46%;transform:rotate(-32deg);opacity:.8}
+/* 绿叶：尖头椭圆，与花瓣叠出前后层次 */
+.deco-leaf{position:absolute;border-radius:0 100% 0 100%;background:linear-gradient(120deg,rgba(150,203,118,.96) 0%,rgba(70,124,68,.92) 100%);box-shadow:inset 6rpx 8rpx 14rpx rgba(52,96,54,.18)}
+.leaf-a{width:176rpx;height:80rpx;bottom:-22rpx;left:44%;transform:rotate(14deg)}
+.leaf-b{width:132rpx;height:66rpx;top:8%;left:-26rpx;transform:rotate(52deg);opacity:.9}
+/* 夜间：花瓣与绿叶整体压暗，避免在深底上过亮 */
+.night .deco-petal{background:linear-gradient(140deg,rgba(255,228,236,.44) 0%,rgba(214,158,176,.34) 60%,rgba(190,136,156,.24) 100%);box-shadow:inset -8rpx -10rpx 16rpx rgba(20,34,27,.35)}
+.night .deco-leaf{background:linear-gradient(120deg,rgba(126,176,120,.42) 0%,rgba(78,124,86,.32) 100%);box-shadow:inset 6rpx 8rpx 14rpx rgba(16,28,22,.35)}
+/* 遮罩：左侧提亮保证文字可读，向右渐隐让底纹与精灵透出 */
+.checkin-veil{position:absolute;top:0;right:0;bottom:0;left:0;z-index:1;background:linear-gradient(90deg,rgba(255,250,245,.96) 0%,rgba(255,250,245,.88) 40%,rgba(255,250,245,.3) 62%,rgba(255,250,245,0) 78%)}
+.night .checkin-veil{background:linear-gradient(90deg,rgba(22,40,31,.97) 0%,rgba(22,40,31,.9) 46%,rgba(22,40,31,.32) 72%,rgba(22,40,31,0) 90%)}
+/* 文字层：压在遮罩之上，宽度收窄给精灵留出完整位置 */
+.checkin-content{position:relative;z-index:2;width:52%}
+/* 连续天数：放大数字，作为卡片的信息主锚点 */
+.checkin-streak{display:flex;align-items:baseline;gap:8rpx;margin:6rpx 0 4rpx}
+.checkin-days{font-size:64rpx;font-weight:700;line-height:1.1;color:#18734d}
+.night .checkin-days{color:#7fd6a8}
+.checkin-unit{font-size:24rpx;color:#718478}
+.checkin-btn{margin:18rpx 0 0;max-width:260rpx}
+/* 已打卡状态：禁用按钮给实色底与深色字，避免整块泛白看不见 */
+.checkin-btn[disabled]{background:#e4efe2 !important;color:#4d7159 !important;opacity:1 !important}
+.night .checkin-btn[disabled]{background:#2b4436 !important;color:#9db8a7 !important}
+/* 精灵舞台：按 560×894 原比例留框，aspectFit 展示整只角色不裁切 */
+.spirit-wrap{position:relative;z-index:3;width:262rpx;height:418rpx;flex:none;animation:spirit-breathe 6s ease-in-out infinite}
+.spirit-img{width:100%;height:100%;border-radius:26rpx;box-shadow:0 10rpx 26rpx rgba(63,86,58,.16)}
+/* 眨眼：在眼睛位置盖一层肤色眼睑，双眼同相位、自上方落下闭合 */
+.eye{position:absolute;border-radius:50%;background:linear-gradient(#f6dbc4 0%,#e9c2a4 100%);box-shadow:inset 0 -5rpx 7rpx rgba(116,74,52,.42);transform:scaleY(0);transform-origin:50% 0;animation:blink 5.4s ease-in-out infinite}
+.eye-left{left:25.1%;top:28.1%;width:11%;height:5.6%}
+.eye-right{left:50.1%;top:31.2%;width:11.9%;height:6.1%}
+/* 星点：两颗错峰闪烁的小光点，补充动态细节 */
+.spirit-spark{position:absolute;z-index:4;width:12rpx;height:12rpx;border-radius:50%;background:#ffd79a;box-shadow:0 0 12rpx #ffd79a;opacity:0;animation:spark-twinkle 3.6s ease-in-out infinite}
+.spark-a{top:6%;left:4%}
+.spark-b{top:44%;right:1%;animation-delay:1.2s}
+/* 底纹整体缓慢缩放，让花瓣轻轻“呼吸” */
+@keyframes deco-drift{0%{transform:scale(1)}50%{transform:scale(1.04)}100%{transform:scale(1)}}
+/* 精灵整体轻微上下浮动 */
+@keyframes spirit-breathe{0%{transform:translateY(0)}50%{transform:translateY(-8rpx)}100%{transform:translateY(0)}}
+/* 眨眼节奏：约 5.4s 一次，闭合只占约 4% 时长 */
+@keyframes blink{0%,89%,95%,100%{transform:scaleY(0)}91%,93%{transform:scaleY(1)}}
+@keyframes spark-twinkle{0%,100%{opacity:0;transform:scale(.6)}50%{opacity:1;transform:scale(1.15)}}

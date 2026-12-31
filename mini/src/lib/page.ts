@@ -25,6 +25,6 @@ export function prompt(title:string,placeholder:string,defaultValue=''):Promise<
 }
 export function enter(page:{setData(data:Record<string,unknown>):void}):boolean {theme(page);return requireLogin();}
 export function navigate(url:string):void {
-  if (/^\/pages\/(home|plans|vocabulary|profile)\/index$/.test(url)) wx.switchTab({url});
+  if (/^\/pages\/(home|plans|assistant|vocabulary|profile)\/index$/.test(url)) wx.switchTab({url});
   else wx.navigateTo({url});
 }

@@ -241,6 +241,22 @@ def test_offline_resource_pin_sorts_first_and_title_can_be_updated(client):
     assert empty_title.json()["detail"] == "请填写资料标题"
 
 
+def test_offline_resource_update_accepts_post_alias_for_miniprogram(client):
+    """小程序 wx.request 不支持 PATCH，更新接口需保留 POST 别名。"""
+
+    created = _create_offline(client, title="小程序置顶前的资料")
+    pinned = client.post(f"/api/resources/{created['resource_no']}", json={"pinned": True})
+    assert pinned.status_code == 200, pinned.text
+    assert pinned.json()["pinned"] is True
+    edited = client.post(
+        f"/api/resources/{created['resource_no']}",
+        json={"title": "小程序改名后的资料", "note": "来自小程序编辑"},
+    )
+    assert edited.status_code == 200, edited.text
+    assert edited.json()["title"] == "小程序改名后的资料"
+    assert edited.json()["note"] == "来自小程序编辑"
+
+
 def test_delete_offline_resource(client):
     created = _create_offline(client)
     deleted = client.delete(f"/api/resources/{created['resource_no']}")

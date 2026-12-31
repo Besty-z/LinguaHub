@@ -91,7 +91,7 @@ def test_offline_mistake_validates_title_and_skill(client):
         json={"title": "阅读长难句", "skill_type": "reading", "photo_url": "https://evil.example.com/a.png"},
     )
     assert bad_photo.status_code == 400
-    assert bad_photo.json()["detail"] == "照片地址必须为站内地址"
+    assert bad_photo.json()["detail"] == "附件地址必须为站内地址"
 
 
 def test_offline_photo_upload_and_reject_invalid_type(client):
@@ -119,14 +119,34 @@ def test_offline_photo_upload_and_reject_invalid_type(client):
         files={"file": ("notes.txt", b"hello", "text/plain")},
     )
     assert invalid_type.status_code == 400
-    assert invalid_type.json()["detail"] == "只支持 JPG、PNG 或 WEBP 格式的照片"
+    assert invalid_type.json()["detail"] == "只支持 JPG、PNG、WEBP 图片或 PDF 文档"
 
     too_large = client.post(
         "/api/mistakes/offline/photo",
-        files={"file": ("big.png", PNG_BYTES + b"0" * (5 * 1024 * 1024), "image/png")},
+        files={"file": ("big.png", PNG_BYTES + b"0" * (10 * 1024 * 1024), "image/png")},
     )
     assert too_large.status_code == 400
-    assert too_large.json()["detail"] == "照片大小不能超过 5MB"
+    assert too_large.json()["detail"] == "附件大小不能超过 10MB"
+
+
+def test_offline_mistake_accepts_pdf_attachment(client):
+    """线下错题除拍照外，还允许从文件夹上传 PDF 附件。"""
+
+    pdf_url = client.post(
+        "/api/mistakes/offline/photo",
+        files={"file": ("错题整理.pdf", b"%PDF-1.4 test", "application/pdf")},
+    )
+    assert pdf_url.status_code == 200, pdf_url.text
+    url = pdf_url.json()["photo_url"]
+    assert url.startswith("/media/mistakes/")
+    assert url.endswith(".pdf")
+    saved = Path(settings.media_dir) / url.removeprefix("/media/")
+    try:
+        assert saved.is_file()
+        created = _create_offline(client, photo_url=url)
+        assert created["photo_url"] == url
+    finally:
+        saved.unlink(missing_ok=True)
 
 
 def test_delete_offline_mistake_and_forbid_online(client, db_session):
