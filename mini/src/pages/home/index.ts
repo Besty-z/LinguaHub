@@ -25,9 +25,18 @@ const statusLabel=(item:TaskItem):string=>{
   if(item.done)return item.achieved===false?'已完成·未达标':'已完成';
   return '去学习';
 };
+// 按打开页面的时间问候：5–8 点早上好，8–11 点上午好，11–14 点中午好，14–19 点下午好，其余晚上好
+const greeting=(now=new Date()):string=>{
+  const hour=now.getHours();
+  if(hour>=5&&hour<8)return '早上好';
+  if(hour>=8&&hour<11)return '上午好';
+  if(hour>=11&&hour<14)return '中午好';
+  if(hour>=14&&hour<19)return '下午好';
+  return '晚上好';
+};
 Page({
-  data:{...initial,name:'',overview:null as Overview|null,engagement:null as Engagement|null,board:null as Board|null,top:[] as BoardEntry[],modules,todayTasks:[] as (TaskItem&{statusText:string})[],overdueTasks:[] as (TaskItem&{statusText:string})[]},
-  onShow(){if(enter(this)){this.setData({name:identity()?.display_name||'学习者'});void this.load();}},
+  data:{...initial,name:'',greeting:'你好',overview:null as Overview|null,engagement:null as Engagement|null,board:null as Board|null,top:[] as BoardEntry[],modules,todayTasks:[] as (TaskItem&{statusText:string})[],overdueTasks:[] as (TaskItem&{statusText:string})[]},
+  onShow(){if(enter(this)){this.setData({name:identity()?.display_name||'学习者',greeting:greeting()});void this.load();}},
   onPullDownRefresh(){void this.load();},
   load(){return work(this,async()=>{const [overview,engagement,board]=await Promise.all([request<Overview>('/api/overview'),request<Engagement>('/api/engagement'),request<Board>('/api/engagement/leaderboard?limit=20')]);this.setData({overview,engagement,board,top:board.entries.slice(0,3),todayTasks:(overview.todayTasks||[]).map(item=>({...item,statusText:statusLabel(item)})),overdueTasks:(overview.overdueTasks||[]).map(item=>({...item,statusText:statusLabel(item)}))});},true);},
   checkIn(){return work(this,async()=>{if(this.data.engagement?.checked_in_today)return;const engagement=await request<Engagement>('/api/engagement/check-in','POST',{minutes:30});this.setData({engagement,notice:`打卡成功，已连续学习 ${engagement.current_streak} 天`});});},

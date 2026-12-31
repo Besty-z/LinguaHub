@@ -1,0 +1,9 @@
+.avatar{width:132rpx;height:132rpx;flex:0 0 auto;border-radius:50%;background:#eaf4ec;border:4rpx solid #ffffff;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.avatar-img{width:100%;height:100%}
+.avatar-emoji{font-size:72rpx;line-height:1}
+.hero-text{flex:1;min-width:0}
+.avatar-btn{margin:18rpx 0 0;background:#ffffff26;color:#fff;border:1rpx solid #ffffff4d}
+.avatar-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:16rpx;margin:6rpx 0 22rpx}
+.avatar-item{height:96rpx;border-radius:20rpx;background:#edf4ee;display:flex;align-items:center;justify-content:center;font-size:46rpx;line-height:1}
+.night .avatar{background:#2b4436;border-color:#34513f}
+.night .avatar-item{background:#20362a}

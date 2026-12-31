@@ -1,0 +1,13 @@
+.head-row{align-items:stretch}
+.head-main{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;padding-right:8rpx}
+.head-main .title{font-size:50rpx;margin:0}
+.head-main .subtitle{font-size:26rpx;margin-top:10rpx}
+.checkin-mini{flex:0 0 auto;width:208rpx;margin-left:16rpx;padding:16rpx 14rpx;background:#fff;border:1rpx solid #e1e9e3;border-radius:20rpx;text-align:center;display:flex;flex-direction:column;justify-content:center}
+.checkin-value{font-size:28rpx;font-weight:650;color:#18734d}
+.checkin-meta{font-size:20rpx;color:#718478;line-height:1.4;margin:4rpx 0 2rpx}
+.checkin-btn{margin:10rpx 0 4rpx;padding:12rpx 0;width:100%;font-size:24rpx}
+.cal-link{display:block;font-size:21rpx;color:#18734d;margin-top:2rpx}
+.night .checkin-mini{background:#20362a;border-color:#34513f}
+.night .checkin-value{color:#7fd3a8}
+.night .checkin-meta{color:#9fb8a9}
+.night .cal-link{color:#7fd3a8}

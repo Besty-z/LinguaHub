@@ -1,4 +1,4 @@
-<view class="screen {{theme==='dark'?'night':''}}">
+<view class="screen {{theme==='dark'?'night':''}}"><view class="nav"><text class="nav-brand">英萃 LinguaHub</text><text class="nav-title">登录英语学习助手</text></view>
   <view class="eyebrow">每天一点，离目标更近</view><view class="title"><view>把英语学习</view><view>变成日常。</view></view><view class="subtitle">四六级 · 雅思 · 你的专属学习节奏</view>
   <view class="card">
     <view class="card-title">{{mode==='register'?'创建学习账号':mode==='reset'?'找回密码':'欢迎回来'}}</view>

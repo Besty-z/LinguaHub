@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "学习日历",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "app-status": "/components/status/index"
+  }
+}

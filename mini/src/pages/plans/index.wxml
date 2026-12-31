@@ -1,4 +1,4 @@
-<view class="screen {{theme==='dark'?'night':''}}"><view class="eyebrow">让目标有迹可循</view><view class="title">学习计划</view><app-status loading="{{loading}}" busy="{{busy}}" error="{{error}}" notice="{{notice}}" bind:retry="load"/>
+<view class="screen {{theme==='dark'?'night':''}}"><view class="nav"><text class="nav-brand">英萃 LinguaHub</text><text class="nav-title">学习计划</text></view><view class="eyebrow">让目标有迹可循</view><view class="title">学习计划</view><app-status loading="{{loading}}" busy="{{busy}}" error="{{error}}" notice="{{notice}}" bind:retry="load"/>
 <button wx:if="{{!editing}}" class="primary" bindtap="create">＋ 制定新计划</button>
 <view wx:if="{{editing}}" class="card"><view class="card-title">{{selected?'调整计划':'开始新的学习旅程'}}</view><label class="label">考试方向</label><picker range="{{examLabels}}" value="{{examIndex}}" bindchange="exam"><view class="picker">{{examLabels[examIndex]}} ▾</view></picker>
 <label class="label" for="level">当前英语起点</label><input id="level" value="{{startLevel}}" data-field="startLevel" bindinput="field" placeholder="例如：四级已过，阅读较弱" maxlength="32"/>

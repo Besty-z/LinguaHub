@@ -1,4 +1,4 @@
-<view class="screen journey {{theme==='dark'?'night':''}}">
+<view class="screen journey {{theme==='dark'?'night':''}}"><view class="nav"><text class="nav-brand">英萃 LinguaHub</text><text class="nav-title">词境小岛 · 情境闯关</text></view>
   <app-status loading="{{loading}}" busy="{{busy}}" error="{{error}}" notice="{{notice}}" bind:retry="retry"/>
   <block wx:if="{{!run}}">
     <view class="hero"><view class="eyebrow">学过，也能记得 · 记得，还能用</view><view class="title"><view>每一个词，</view><view>都有它的生活现场。</view></view><view class="fox"><view class="companion-hero" data-index="{{companionIndex}}" bindtap="coachTap"><text class="avatar">{{activeCompanion.emoji}}</text><text>AI旅伴 · {{activeCompanion.name}}</text></view><view class="companion-picker"><button wx:for="{{companions}}" wx:key="id" class="companion-choice {{companionIndex===index?'chosen':''}}" data-index="{{index}}" bindtap="companion" aria-pressed="{{companionIndex===index}}"><text class="avatar small-avatar">{{item.emoji}}</text><text>{{item.name}}</text></button></view></view><view class="body">不背孤单的单词。和旅伴一起，把新表达带进真实生活。</view><view class="muted">约3–5分钟一关 · 难度自由选择</view></view>

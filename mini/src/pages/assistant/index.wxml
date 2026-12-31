@@ -1,4 +1,4 @@
-<view class="screen {{theme==='dark'?'night':''}}">
+<view class="screen {{theme==='dark'?'night':''}}"><view class="nav"><text class="nav-brand">英萃 LinguaHub</text><text class="nav-title">AI 助手</text></view>
   <view class="eyebrow">翻译、语法、聊天，随时问一句</view>
   <view class="title">AI 助手</view>
   <view class="subtitle">不打断节奏，想到就问。</view>

@@ -1,3 +1,4 @@
+from calendar import monthrange
 from datetime import date, timedelta
 from typing import Any
 
@@ -85,6 +86,42 @@ def engagement_summary(db: Session, learner: Learner) -> dict[str, Any]:
         .order_by(LearnerStudyDay.study_date.desc())
     ).scalars().all()
     return {"learner_no": learner.learner_no, "display_name": learner.display_name, **_summary(records, date.today())}
+
+
+def study_calendar(db: Session, learner: Learner, month: str | None = None) -> dict[str, Any]:
+    """返回指定月份（默认当月）的打卡日历数据，供小程序日历视图使用。"""
+    today = date.today()
+    if month:
+        year, mon = (int(part) for part in month.split("-"))
+    else:
+        year, mon = today.year, today.month
+    days_in_month = monthrange(year, mon)[1]
+    first = date(year, mon, 1)
+    last = date(year, mon, days_in_month)
+    records = db.execute(
+        select(LearnerStudyDay)
+        .where(
+            LearnerStudyDay.learner_id == learner.id,
+            LearnerStudyDay.study_date >= first,
+            LearnerStudyDay.study_date <= last,
+        )
+        .order_by(LearnerStudyDay.study_date)
+    ).scalars().all()
+    return {
+        "month": f"{year:04d}-{mon:02d}",
+        # 周日排第一列，方便前端直接按 7 列渲染
+        "first_weekday": (first.weekday() + 1) % 7,
+        "days_in_month": days_in_month,
+        "today": today.isoformat(),
+        "days": [
+            {
+                "date": record.study_date.isoformat(),
+                "minutes": record.minutes,
+                "points": record.points,
+            }
+            for record in records
+        ],
+    }
 
 
 def leaderboard(db: Session, learner: Learner, limit: int = 20) -> dict[str, Any]:

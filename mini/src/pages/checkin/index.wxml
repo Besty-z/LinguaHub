@@ -1,0 +1,18 @@
+﻿<view class="page {{theme==='dark'?'night':''}}"><view class="nav"><text class="nav-brand">英萃 LinguaHub</text><text class="nav-title">学习日历</text></view>
+  <view class="head">
+    <view class="row between">
+      <view class="month">{{calMonthLabel}}</view>
+      <view class="row">
+        <view class="nav" bindtap="prev">‹</view>
+        <view class="nav" bindtap="next">›</view>
+      </view>
+    </view>
+    <view class="head-note">绿色圆点是当天完成打卡的日期</view>
+  </view>
+  <view class="card">
+    <view class="week"><text wx:for="{{weekLabels}}" wx:key="*this" class="week-item">{{item}}</text></view>
+    <view class="grid"><view wx:for="{{calCells}}" wx:key="key" class="cell {{item.checked?'checked':''}} {{item.isToday?'today':''}}">{{item.label}}</view></view>
+  </view>
+  <view class="summary">本月已打卡 {{calCheckedCount}} 天 · 累计 {{calMinutes}} 分钟</view>
+  <app-status busy="{{busy}}" error="{{error}}" notice="{{notice}}" bind:retry="retry"/>
+</view>
