@@ -1,5 +1,5 @@
 import {request} from '../../lib/api';
-import {identity,logout} from '../../lib/session';
+import {identity,logout,saveIdentity} from '../../lib/session';
 import {initial,enter,work,navigate,confirm} from '../../lib/page';
 
 const AVATAR_EMOJI_KEY='englishlearn:avatar';
@@ -29,6 +29,28 @@ Page({
    }
  },
  retry(){this.setData({error:''});},
+ /** 昵称保存在服务端，网页端与小程序共用同一个名字。 */
+ editName(){
+   wx.showModal({
+     title:'设置昵称',
+     editable:true,
+     placeholderText:'请输入昵称，最多 20 个字',
+     content:this.data.name||'',
+     success:(res)=>{
+       if(!res.confirm)return;
+       const value=String(res.content||'').trim();
+       if(!value)return this.setData({notice:'昵称不能为空'});
+       if(value.length>20)return this.setData({notice:'昵称最多 20 个字'});
+       void this.saveName(value);
+     },
+   });
+ },
+ saveName(name:string){return work(this,async()=>{
+   const updated=await request<{learner_no:string;display_name:string}>('/api/me','PATCH',{display_name:name});
+   const me=identity();
+   if(me)saveIdentity({...me,display_name:updated.display_name});
+   this.setData({name:updated.display_name,notice:'昵称已更新'});
+ });},
  avatarMenu(){void wx.showActionSheet({itemList:['选择预设头像','拍照上传','从相册选择'],success:(res)=>{if(res.tapIndex===0)this.setData({avatarOpen:true});else if(res.tapIndex===1)void this.pickPhoto();else if(res.tapIndex===2)void this.pickAlbum();}});},
  closeAvatar(){this.setData({avatarOpen:false});},
  pickEmoji(e:WechatMiniprogram.BaseEvent){

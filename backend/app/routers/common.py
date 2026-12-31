@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -47,6 +48,27 @@ def get_question(db: Session, question_no: str) -> ExerciseQuestion:
 
 @router.get("/me", summary="当前演示学习者")
 def read_me(learner: Learner = Depends(get_learner)) -> dict[str, str]:
+    return {"learner_no": learner.learner_no, "display_name": learner.display_name}
+
+
+class ProfileInput(BaseModel):
+    display_name: str = Field(max_length=20)
+
+
+@router.patch("/me", summary="修改昵称")
+@router.post("/me", summary="小程序修改昵称")
+def update_me(
+    payload: ProfileInput,
+    db: Session = Depends(get_db),
+    learner: Learner = Depends(get_learner),
+) -> dict[str, str]:
+    """只更新昵称，邮箱、密码与学习记录保持不变。"""
+
+    nickname = payload.display_name.strip()
+    if not nickname:
+        raise HTTPException(status_code=422, detail="昵称不能为空")
+    learner.display_name = nickname
+    db.commit()
     return {"learner_no": learner.learner_no, "display_name": learner.display_name}
 
 
